@@ -1,9 +1,111 @@
 <ion-header>
-  <ion-toolbar color="primary">
+  <ion-toolbar>
     <ion-title>Presupuesto</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="segmento()" (ionChange)="cambiarSegmento($event)">
+      <ion-segment-button value="periodo">
+        <ion-label>Periodo</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="metas">
+        <ion-label>Metas</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="pasivos">
+        <ion-label>Pasivos</ion-label>
+      </ion-segment-button>
+    </ion-segment>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <p>Presupuesto — próximamente</p>
+
+  <!-- ── PERIODO ── -->
+  @if (segmento() === 'periodo') {
+    @if (!periodoService.periodoActivo()) {
+      <div class="empty-state">
+        <p>No tienes un periodo activo.</p>
+        <ion-button fill="outline">Crear periodo</ion-button>
+      </div>
+    } @else {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Periodo activo</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="periodo-info">
+            <div class="periodo-row">
+              <span>Inicio</span>
+              <strong>{{ periodoService.periodoActivo()!.fechaInicio | date:'dd/MM/yyyy' }}</strong>
+            </div>
+            <div class="periodo-row">
+              <span>Fin</span>
+              <strong>{{ periodoService.periodoActivo()!.fechaFin | date:'dd/MM/yyyy' }}</strong>
+            </div>
+            <div class="periodo-row">
+              <span>Tipo</span>
+              <strong class="tipo-badge">{{ periodoService.periodoActivo()!.tipo }}</strong>
+            </div>
+            <div class="periodo-row">
+              <span>Presupuesto</span>
+              <strong>{{ periodoService.periodoActivo()!.presupuesto | appCurrency }}</strong>
+            </div>
+            <div class="periodo-row">
+              <span>Gastado</span>
+              <strong>{{ transaccionService.totalGastadoPeriodo() | appCurrency }}</strong>
+            </div>
+            <div class="periodo-row">
+              <span>Ingresado</span>
+              <strong>{{ transaccionService.totalIngresadoPeriodo() | appCurrency }}</strong>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      @if (periodoService.historial().length > 0) {
+        <div class="section-header"><h3>Historial</h3></div>
+        <ion-list>
+          @for (p of periodoService.historial(); track p.id) {
+            <ion-item>
+              <ion-label>
+                <h2>{{ p.fechaInicio | date:'MMM yyyy' }}</h2>
+                <p>{{ p.tipo }} · {{ p.fechaInicio | date:'dd/MM' }} – {{ p.fechaFin | date:'dd/MM' }}</p>
+              </ion-label>
+              <ion-note slot="end" color="danger">{{ p.totalGastado | appCurrency }}</ion-note>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    }
+  }
+
+  <!-- ── METAS ── -->
+  @if (segmento() === 'metas') {
+    <div class="empty-state">
+      <p>Aún no tienes metas de ahorro.</p>
+      <ion-button fill="outline">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        Nueva meta
+      </ion-button>
+    </div>
+  }
+
+  <!-- ── PASIVOS ── -->
+  @if (segmento() === 'pasivos') {
+    <div class="empty-state">
+      <p>No tienes pasivos registrados.</p>
+      <ion-button fill="outline">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        Nuevo pasivo
+      </ion-button>
+    </div>
+  }
+
 </ion-content>
+
+@if (segmento() === 'metas' || segmento() === 'pasivos') {
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button>
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+}
