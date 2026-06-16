@@ -1,37 +1,236 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
-
-/* Core CSS required for Ionic components to work properly */
 @import "@ionic/angular/css/core.css";
-
-/* Basic CSS for apps built with Ionic */
 @import "@ionic/angular/css/normalize.css";
 @import "@ionic/angular/css/structure.css";
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
-
-/* Optional CSS utils that can be commented out */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+// ── Variables globales ────────────────────────────────────────
+:root {
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --ion-color-primary:        #4F6EF7;
+  --ion-color-primary-rgb:    79, 110, 247;
+  --ion-color-primary-shade:  #3a57d4;
+  --ion-color-primary-tint:   #6b85f8;
+
+  --color-success: #2dd36f;
+  --color-danger:  #eb445a;
+  --color-warning: #ffc409;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.18);
+
+  --picker-icon-filter: invert(0.4);
+}
+
+// ── MODO CLARO ────────────────────────────────────────────────
+:root:not(.ion-palette-dark) {
+  --ion-background-color:     #F0F2FA;
+  --ion-background-color-rgb: 240, 242, 250;
+  --ion-text-color:           #0F1123;
+  --ion-text-color-rgb:       15, 17, 35;
+  --ion-color-medium:         #7A7F9A;
+  --ion-card-background:      #FFFFFF;
+  --ion-item-background:      #FFFFFF;
+  --ion-toolbar-background:   #FFFFFF;
+  --ion-border-color:         #E8EAF4;
+  --picker-icon-filter:       invert(0.4);
+  --logo-filter:              none;
+}
+
+// ── MODO OSCURO ───────────────────────────────────────────────
+.ion-palette-dark {
+  --ion-background-color:     #0D0E1A;
+  --ion-background-color-rgb: 13, 14, 26;
+  --ion-text-color:           #E8EAFF;
+  --ion-text-color-rgb:       232, 234, 255;
+  --ion-color-medium:         #6B6F8A;
+  --ion-card-background:      #161828;
+  --ion-item-background:      #161828;
+  --ion-toolbar-background:   #111220;
+  --ion-border-color:         #252740;
+  --picker-icon-filter:       invert(1);
+  --logo-filter:              brightness(0) invert(1);
+}
+
+// ── TIPOGRAFÍA ────────────────────────────────────────────────
+* { font-family: var(--font-family) !important; }
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+// ── FONDO ─────────────────────────────────────────────────────
+ion-content { --background: var(--ion-background-color); }
+
+// ── TOOLBAR ───────────────────────────────────────────────────
+ion-toolbar {
+  --background:   var(--ion-toolbar-background);
+  --color:        var(--ion-text-color);
+  --border-width: 0 !important;
+  box-shadow:     var(--shadow-sm);
+
+  ion-title {
+    font-size:      20px;
+    font-weight:    700;
+    letter-spacing: -0.5px;
+  }
+
+  ion-menu-button,
+  ion-back-button,
+  ion-button { color: var(--ion-text-color); }
+}
+
+// ── CARDS ─────────────────────────────────────────────────────
+ion-card {
+  background:    var(--ion-card-background);
+  color:         var(--ion-text-color);
+  border-radius: var(--radius-lg) !important;
+  box-shadow:    var(--shadow-md) !important;
+  margin:        0 0 16px 0;
+  border:        1px solid var(--ion-border-color);
+
+  ion-card-title {
+    font-size:   17px;
+    font-weight: 700;
+    color:       var(--ion-text-color);
+  }
+
+  ion-card-header {
+    padding-bottom: 4px;
+
+    small {
+      color:       var(--ion-color-medium);
+      font-size:   12px;
+      font-weight: 500;
+    }
+  }
+}
+
+// ── LISTAS E ITEMS ────────────────────────────────────────────
+ion-list {
+  background: transparent !important;
+  padding:    0 !important;
+}
+
+ion-item {
+  --background:   var(--ion-item-background);
+  --color:        var(--ion-text-color);
+  --border-color: var(--ion-border-color);
+  --padding-start: 16px;
+  --padding-end:   16px;
+  --min-height:    56px;
+
+  h2, h3 {
+    font-size:   15px;
+    font-weight: 600;
+    margin:      0;
+  }
+
+  p {
+    font-size: 12px;
+    color:     var(--ion-color-medium);
+    margin:    2px 0 0;
+  }
+}
+
+ion-note {
+  font-size:   15px;
+  font-weight: 700;
+}
+
+ion-label {
+  font-size:   14px;
+  font-weight: 500;
+
+  &[position="stacked"] {
+    font-size:      12px;
+    font-weight:    600;
+    color:          var(--ion-color-medium);
+    margin-bottom:  4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+}
+
+// ── BOTONES ───────────────────────────────────────────────────
+ion-button {
+  --border-radius: var(--radius-md);
+  font-weight:     600;
+  font-size:       14px;
+  letter-spacing:  0.3px;
+  height:          48px;
+  text-transform:  none;
+}
+
+// ── INPUTS ────────────────────────────────────────────────────
+ion-input {
+  font-size:   16px;
+  font-weight: 500;
+}
+
+// ── NATIVE INPUT (fecha/hora) ─────────────────────────────────
+.native-input {
+  background:  transparent;
+  border:      none;
+  outline:     none;
+  color:       var(--ion-text-color);
+  font-size:   16px;
+  font-weight: 500;
+  font-family: var(--font-family) !important;
+  padding:     8px 0;
+  width:       100%;
+
+  &::-webkit-calendar-picker-indicator {
+    filter:  var(--picker-icon-filter);
+    cursor:  pointer;
+    opacity: 0.7;
+  }
+}
+
+// ── SLIDING ITEMS ─────────────────────────────────────────────
+ion-item-option {
+  font-size:   13px;
+  font-weight: 600;
+  min-width:   72px;
+
+  ion-icon {
+    font-size:     24px;
+    margin-bottom: 4px;
+  }
+}
+
+ion-item-sliding {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// ── BADGE ─────────────────────────────────────────────────────
+ion-badge {
+  border-radius: 6px;
+  font-weight:   600;
+  font-size:     11px;
+  padding:       4px 8px;
+}
+
+// ── TRANSICIONES ─────────────────────────────────────────────
+ion-content, ion-card, ion-item, ion-toolbar {
+  transition: background-color 0.25s ease, color 0.2s ease, border-color 0.25s ease;
+}
+
+// ── UTILIDADES ───────────────────────────────────────────────
+.alert-danger  { color: #eb445a !important; font-weight: 600 !important; }
+.alert-cancel  { color: var(--ion-color-medium) !important; }
