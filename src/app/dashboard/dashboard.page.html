@@ -2,7 +2,7 @@
   <ion-toolbar color="primary">
     <ion-title>Finzy</ion-title>
     <ion-buttons slot="end">
-      <ion-button routerLink="/tabs/configuracion">
+      <ion-button (click)="irAConfiguracion()">
         <ion-icon slot="icon-only" name="settings-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -10,5 +10,132 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <p>Dashboard — próximamente</p>
+
+  <!-- Hero -->
+  <div class="hero-card">
+    <h1>Finzy</h1>
+    <p>Mantén el control de tus finanzas</p>
+  </div>
+
+  <!-- Selector de cuenta -->
+  @if (cuentaService.cuentas().length > 0) {
+    <ion-card class="selector-wallet-card">
+      <ion-card-title>Mis cuentas</ion-card-title>
+      <ion-card-content>
+        <div class="cuenta-chips">
+          @for (c of cuentaService.cuentas(); track c.id) {
+            <div
+              class="cuenta-chip"
+              [class.active]="cuentaService.cuentaActiva()?.id === c.id"
+              [style.--chip-color]="c.color"
+              (click)="seleccionarCuenta(c)">
+              <ion-icon [name]="c.icono + '-outline'"></ion-icon>
+              <span>{{ c.nombre }}</span>
+            </div>
+          }
+        </div>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <!-- Resumen general (varias cuentas) -->
+  @if (cuentaService.cuentas().length > 1) {
+    <ion-card class="resumen-total-card">
+      <ion-card-content>
+        <div class="resumen-total-header">
+          <small>Resumen general</small>
+          <strong>{{ transaccionService.totalTodasCuentas() | appCurrency }}</strong>
+        </div>
+        <div class="cuentas-row">
+          @for (c of cuentaService.cuentas(); track c.id) {
+            <div class="cuenta-stat">
+              <div class="cuenta-dot" [style.background]="c.color"></div>
+              <div class="cuenta-stat-info">
+                <span class="cuenta-nombre">{{ c.nombre }}</span>
+                <span class="cuenta-monto">
+                  {{ (transaccionService.totalPorCuenta()[c.id] ?? 0) | appCurrency }}
+                </span>
+              </div>
+            </div>
+          }
+        </div>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <!-- Sin presupuesto -->
+  @if (!periodoService.periodoActivo()) {
+    <div class="empty-state">
+      <p>Aún no tienes un presupuesto configurado.</p>
+      <ion-button fill="outline" (click)="irAPresupuesto()">
+        Configurar presupuesto
+      </ion-button>
+    </div>
+  }
+
+  <!-- Resumen de presupuesto -->
+  @if (periodoService.periodoActivo(); as periodo) {
+    <div class="resumen-card">
+      <div class="resumen-top">
+        <div class="resumen-item">
+          <small>Presupuesto</small>
+          <strong>{{ periodo.presupuesto | appCurrency }}</strong>
+        </div>
+        <div class="divider-v"></div>
+        <div class="resumen-item">
+          <small>Gastado</small>
+          <strong>{{ transaccionService.totalGastadoPeriodo() | appCurrency }}</strong>
+        </div>
+        <div class="divider-v"></div>
+        <div class="resumen-item">
+          <small>Disponible</small>
+          <strong [style.color]="(saldoDisponible() ?? 0) < 0 ? '#eb445a' : '#2dd36f'">
+            {{ (saldoDisponible() ?? 0) | appCurrency }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-labels">
+          <span>{{ porcentajeUsado() | number:'1.0-0' }}% utilizado</span>
+          <span>{{ 100 - porcentajeUsado() | number:'1.0-0' }}% restante</span>
+        </div>
+        <div class="progress-bg">
+          <div
+            class="progress-fill"
+            [style.width.%]="porcentajeUsado()"
+            [style.background]="colorBarra()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Últimos gastos -->
+    <div class="section-header">
+      <h3>Últimos gastos</h3>
+    </div>
+
+    @if (transaccionService.gastosCuentaActiva().length === 0) {
+      <p class="empty-text">Sin gastos registrados aún.</p>
+    } @else {
+      <div class="ultimos-gastos">
+        @for (gasto of transaccionService.gastosCuentaActiva().slice(0, 5); track gasto.id) {
+          <div class="gasto-row">
+            <div class="gasto-info">
+              <strong class="gasto-desc">{{ gasto.descripcion }}</strong>
+              <span class="gasto-meta">{{ gasto.fecha | date:'dd/MM/yyyy' }} · {{ gasto.hora }}</span>
+            </div>
+            <span class="gasto-monto">{{ gasto.monto | appCurrency }}</span>
+          </div>
+        }
+      </div>
+    }
+  }
+
 </ion-content>
+
+<ion-fab slot="fixed" vertical="bottom" horizontal="end">
+  <ion-fab-button (click)="abrirNuevoGasto()">
+    <ion-icon name="add-outline"></ion-icon>
+  </ion-fab-button>
+</ion-fab>
