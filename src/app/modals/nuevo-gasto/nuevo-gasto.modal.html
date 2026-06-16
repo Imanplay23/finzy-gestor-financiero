@@ -1,0 +1,62 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="cancelar()">
+        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ esEdicion ? 'Editar gasto' : 'Nuevo gasto' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card class="form-card">
+    <ion-item lines="full">
+      <ion-label position="stacked">Descripción</ion-label>
+      <ion-input
+        [(ngModel)]="descripcion"
+        placeholder="¿En qué gastaste?"
+        maxlength="60">
+      </ion-input>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-label position="stacked">Monto</ion-label>
+      <ion-input
+        type="number"
+        [(ngModel)]="monto"
+        placeholder="0.00"
+        min="0">
+      </ion-input>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-label position="stacked">Categoría</ion-label>
+      <ion-select
+        [(ngModel)]="categoriaId"
+        placeholder="Seleccionar categoría"
+        interface="popover">
+        @for (cat of categorias; track cat.id) {
+          <ion-select-option [value]="cat.id">{{ cat.nombre }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-label position="stacked">Fecha</ion-label>
+      <input type="date" [(ngModel)]="fechaInput" [max]="hoy" class="native-input" />
+    </ion-item>
+
+    <ion-item lines="none">
+      <ion-label position="stacked">Hora</ion-label>
+      <input type="time" [(ngModel)]="horaInput" class="native-input" />
+    </ion-item>
+  </ion-card>
+</ion-content>
+
+<ion-footer>
+  <ion-button expand="block" (click)="guardar()">
+    <ion-icon slot="start" name="save-outline"></ion-icon>
+    {{ esEdicion ? 'Guardar cambios' : 'Agregar gasto' }}
+  </ion-button>
+</ion-footer>
