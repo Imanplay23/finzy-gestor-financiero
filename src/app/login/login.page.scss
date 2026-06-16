@@ -1,0 +1,54 @@
+.login-content {
+  --background: linear-gradient(135deg, #4A90D9 0%, #7B68EE 100%);
+}
+
+.login-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 60px 32px 48px;
+}
+
+.logo-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  .app-name {
+    font-size: 56px;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -1px;
+    margin: 0;
+  }
+
+  .app-slogan {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.85);
+    margin-top: 8px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+
+  ion-button.google-btn {
+    --background: white;
+    --color: #333;
+    --border-radius: 12px;
+    --box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    font-weight: 600;
+    width: 100%;
+  }
+
+  ion-spinner {
+    color: white;
+    transform: scale(1.5);
+  }
+}

@@ -1,0 +1,30 @@
+import { Component, inject } from '@angular/core';
+import {
+  IonContent, IonButton, IonIcon, IonSpinner,
+} from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { logoGoogle } from 'ionicons/icons';
+import { AuthService } from '../services/auth.service';
+
+@Component({
+  selector: 'app-login',
+  templateUrl: 'login.page.html',
+  imports: [IonContent, IonButton, IonIcon, IonSpinner],
+})
+export class LoginPage {
+  private authService = inject(AuthService);
+  cargando = false;
+
+  constructor() {
+    addIcons({ logoGoogle });
+  }
+
+  async login(): Promise<void> {
+    this.cargando = true;
+    try {
+      await this.authService.loginConGoogle();
+    } finally {
+      this.cargando = false;
+    }
+  }
+}

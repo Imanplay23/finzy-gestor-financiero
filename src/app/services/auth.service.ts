@@ -1,0 +1,63 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { Auth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, User } from '@angular/fire/auth';
+import { Firestore, doc, setDoc, getDoc } from '@angular/fire/firestore';
+import { Router } from '@angular/router';
+import { Usuario, Divisa, TipoPeriodo } from '../models';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private auth = inject(Auth);
+  private firestore = inject(Firestore);
+  private router = inject(Router);
+
+  readonly usuario = signal<Usuario | null>(null);
+  readonly cargando = signal(true);
+
+  constructor() {
+    onAuthStateChanged(this.auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        const usuario = await this.cargarOCrearUsuario(firebaseUser);
+        this.usuario.set(usuario);
+      } else {
+        this.usuario.set(null);
+      }
+      this.cargando.set(false);
+    });
+  }
+
+  async loginConGoogle(): Promise<void> {
+    const provider = new GoogleAuthProvider();
+    const credencial = await signInWithPopup(this.auth, provider);
+    await this.cargarOCrearUsuario(credencial.user);
+    this.router.navigate(['/tabs/dashboard']);
+  }
+
+  async cerrarSesion(): Promise<void> {
+    await signOut(this.auth);
+    this.router.navigate(['/login']);
+  }
+
+  private async cargarOCrearUsuario(firebaseUser: User): Promise<Usuario> {
+    const ref = doc(this.firestore, `usuarios/${firebaseUser.uid}`);
+    const snap = await getDoc(ref);
+
+    if (snap.exists()) {
+      return snap.data() as Usuario;
+    }
+
+    const nuevo: Usuario = {
+      uid: firebaseUser.uid,
+      divisa: 'DOP' as Divisa,
+      tipoPeriodo: 'mensual' as TipoPeriodo,
+      tema: 'claro',
+      creadoEn: Date.now(),
+    };
+
+    await setDoc(ref, nuevo);
+    return nuevo;
+  }
+
+  get uid(): string | null {
+    return this.auth.currentUser?.uid ?? null;
+  }
+}
