@@ -3,12 +3,13 @@ import {
   IonContent, IonButton, IonIcon, IonSpinner,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { logoGoogle } from 'ionicons/icons';
+import { logoGoogle, walletOutline } from 'ionicons/icons';
 import { AuthService } from '../../Core/services/auth.service';
 
 @Component({
   selector: 'app-login',
   templateUrl: 'login.page.html',
+  styleUrls: ['login.page.scss'],
   imports: [IonContent, IonButton, IonIcon, IonSpinner],
 })
 export class LoginPage {
@@ -16,7 +17,7 @@ export class LoginPage {
   cargando = false;
 
   constructor() {
-    addIcons({ logoGoogle });
+    addIcons({ logoGoogle, walletOutline });
   }
 
   async login(): Promise<void> {

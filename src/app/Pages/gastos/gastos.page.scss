@@ -1,13 +1,13 @@
 .filtros-row {
   display: flex;
   gap: 8px;
-  padding: 0 16px 8px;
+  padding: 0 12px 8px;
 
   ion-select {
     flex: 1;
     background: var(--ion-card-background);
-    border-radius: var(--radius-md);
-    padding: 6px 12px;
+    border-radius: 10px;
+    padding: 6px 10px;
     font-size: 13px;
     font-weight: 600;
     border: 1px solid var(--ion-border-color);
@@ -15,31 +15,64 @@
 }
 
 .cat-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
   margin-right: 10px;
   flex-shrink: 0;
 }
 
 .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  padding: 48px 16px;
+  padding: 64px 24px;
   color: var(--ion-color-medium);
+
+  .empty-icon {
+    font-size: 56px;
+    margin-bottom: 12px;
+    opacity: 0.35;
+  }
+
+  p { font-size: 15px; margin: 0; }
 }
 
-ion-content { --padding-bottom: 80px; }
+ion-content { --padding-bottom: 100px; }
+
+ion-list {
+  background: transparent;
+
+  ion-item-sliding {
+    margin: 0 12px 6px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+  }
+
+  ion-item {
+    --border-radius: 12px;
+    --padding-start: 14px;
+    --inner-padding-end: 14px;
+  }
+}
+
+ion-note {
+  font-size: 14px;
+  font-weight: 700;
+}
 
 .eliminados-card {
   margin: 12px;
-  border: 1px solid rgba(235, 68, 90, 0.3);
+  border: 1px solid rgba(235, 68, 90, 0.25);
+  border-radius: 14px;
 
   .card-title-row {
     display: flex;
     align-items: center;
     gap: 8px;
-
     span { font-size: 15px; font-weight: 700; }
-    ion-icon { font-size: 20px; }
+    ion-icon { font-size: 18px; }
   }
 }

@@ -13,7 +13,7 @@ import {
 import { addIcons } from 'ionicons';
 import {
   trashOutline, createOutline, refreshOutline, addOutline,
-  swapHorizontalOutline,
+  swapHorizontalOutline, receiptOutline,
 } from 'ionicons/icons';
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { PeriodoService } from '../../Core/services/periodo.service';
@@ -80,7 +80,7 @@ export class GastosPage implements OnInit, OnDestroy {
   });
 
   constructor() {
-    addIcons({ trashOutline, createOutline, refreshOutline, addOutline, swapHorizontalOutline });
+    addIcons({ trashOutline, createOutline, refreshOutline, addOutline, swapHorizontalOutline, receiptOutline });
   }
 
   async ngOnInit(): Promise<void> {

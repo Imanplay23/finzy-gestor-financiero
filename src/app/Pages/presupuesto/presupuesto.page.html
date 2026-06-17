@@ -23,6 +23,7 @@
   @if (segmento() === 'periodo') {
     @if (!periodoService.periodoActivo()) {
       <div class="empty-state">
+        <ion-icon name="calendar-outline" class="empty-icon"></ion-icon>
         <p>No tienes un periodo activo.</p>
         <ion-button fill="outline">Crear periodo</ion-button>
       </div>
@@ -81,6 +82,7 @@
   <!-- ── METAS ── -->
   @if (segmento() === 'metas') {
     <div class="empty-state">
+      <ion-icon name="trophy-outline" class="empty-icon"></ion-icon>
       <p>Aún no tienes metas de ahorro.</p>
       <ion-button fill="outline">
         <ion-icon slot="start" name="add-outline"></ion-icon>
@@ -92,6 +94,7 @@
   <!-- ── PASIVOS ── -->
   @if (segmento() === 'pasivos') {
     <div class="empty-state">
+      <ion-icon name="card-outline" class="empty-icon"></ion-icon>
       <p>No tienes pasivos registrados.</p>
       <ion-button fill="outline">
         <ion-icon slot="start" name="add-outline"></ion-icon>
