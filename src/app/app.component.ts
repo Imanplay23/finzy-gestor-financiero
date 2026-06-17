@@ -1,8 +1,8 @@
 import { Component, inject, effect } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
-import { NotificationService } from './services/notification.service';
-import { TransaccionService } from './services/transaccion.service';
-import { AuthService } from './services/auth.service';
+import { NotificationService } from './Core/services/notification.service';
+import { TransaccionService } from './Core/services/transaccion.service';
+import { AuthService } from './Core/services/auth.service';
 
 @Component({
   selector: 'app-root',

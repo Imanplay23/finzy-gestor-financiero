@@ -9,10 +9,10 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { addOutline, checkmarkCircleOutline, alertCircleOutline } from 'ionicons/icons';
-import { PeriodoService } from '../services/periodo.service';
-import { TransaccionService } from '../services/transaccion.service';
-import { CuentaService } from '../services/cuenta.service';
-import { AppCurrencyPipe } from '../pipes/currency.pipe';
+import { PeriodoService } from '../../Core/services/periodo.service';
+import { TransaccionService } from '../../Core/services/transaccion.service';
+import { CuentaService } from '../../Core/services/cuenta.service';
+import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 
 type Segmento = 'periodo' | 'metas' | 'pasivos';
 

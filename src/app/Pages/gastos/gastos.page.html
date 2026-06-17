@@ -100,7 +100,7 @@
   }
 
   <!-- ── TRASPASOS ── -->
-  @if (segmento() === 'traspasos') {
+  <!-- @if (segmento() === 'traspasos') {
     <div class="empty-state">
       <ion-icon name="swap-horizontal-outline" class="empty-icon"></ion-icon>
       <p>No hay traspasos registrados.</p>
@@ -109,7 +109,7 @@
         Nuevo traspaso
       </ion-button>
     </div>
-  }
+  } -->
 
   <!-- Lista vacía (gastos/ingresos) -->
   @if (segmento() !== 'traspasos' && movimientosFiltrados().length === 0) {

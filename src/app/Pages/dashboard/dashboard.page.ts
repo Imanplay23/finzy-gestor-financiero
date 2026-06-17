@@ -12,12 +12,12 @@ import {
   walletOutline, cardOutline, cashOutline, businessOutline,
   phonePortraitOutline, briefcaseOutline, homeOutline, carOutline,
 } from 'ionicons/icons';
-import { TransaccionService } from '../services/transaccion.service';
-import { PeriodoService } from '../services/periodo.service';
-import { CuentaService } from '../services/cuenta.service';
-import { AuthService } from '../services/auth.service';
-import { AppCurrencyPipe } from '../pipes/currency.pipe';
-import { Cuenta } from '../models';
+import { TransaccionService } from '../../Core/services/transaccion.service';
+import { PeriodoService } from '../../Core/services/periodo.service';
+import { CuentaService } from '../../Core/services/cuenta.service';
+import { AuthService } from '../../Core/services/auth.service';
+import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
+import { Cuenta } from '../../Core/models';
 
 @Component({
   selector: 'app-dashboard',

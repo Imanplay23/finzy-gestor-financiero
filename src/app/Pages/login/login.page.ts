@@ -4,7 +4,7 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { logoGoogle } from 'ionicons/icons';
-import { AuthService } from '../services/auth.service';
+import { AuthService } from '../../Core/services/auth.service';
 
 @Component({
   selector: 'app-login',

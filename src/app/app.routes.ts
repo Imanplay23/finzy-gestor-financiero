@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './guards/auth.guard';
+import { authGuard } from './Core/guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: 'login',
-    loadComponent: () => import('./login/login.page').then((m) => m.LoginPage),
+    loadComponent: () => import('./Pages/login/login.page').then((m) => m.LoginPage),
   },
   {
     path: 'tabs',
@@ -13,23 +13,23 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-        loadComponent: () => import('./dashboard/dashboard.page').then((m) => m.DashboardPage),
+        loadComponent: () => import('./Pages/dashboard/dashboard.page').then((m) => m.DashboardPage),
       },
       {
         path: 'gastos',
-        loadComponent: () => import('./gastos/gastos.page').then((m) => m.GastosPage),
+        loadComponent: () => import('./Pages/gastos/gastos.page').then((m) => m.GastosPage),
       },
       {
         path: 'presupuesto',
-        loadComponent: () => import('./presupuesto/presupuesto.page').then((m) => m.PresupuestoPage),
+        loadComponent: () => import('./Pages/presupuesto/presupuesto.page').then((m) => m.PresupuestoPage),
       },
       {
         path: 'estadisticas',
-        loadComponent: () => import('./estadisticas/estadisticas.page').then((m) => m.EstadisticasPage),
+        loadComponent: () => import('./Pages/estadisticas/estadisticas.page').then((m) => m.EstadisticasPage),
       },
       {
         path: 'configuracion',
-        loadComponent: () => import('./configuracion/configuracion.page').then((m) => m.ConfiguracionPage),
+        loadComponent: () => import('./Pages/configuracion/configuracion.page').then((m) => m.ConfiguracionPage),
       },
       {
         path: '',

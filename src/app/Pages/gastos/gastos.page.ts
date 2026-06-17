@@ -15,12 +15,12 @@ import {
   trashOutline, createOutline, refreshOutline, addOutline,
   swapHorizontalOutline,
 } from 'ionicons/icons';
-import { TransaccionService } from '../services/transaccion.service';
-import { PeriodoService } from '../services/periodo.service';
-import { CuentaService } from '../services/cuenta.service';
-import { AppCurrencyPipe } from '../pipes/currency.pipe';
-import { NuevoGastoModal } from '../modals/nuevo-gasto/nuevo-gasto.modal';
-import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, Transaccion } from '../models';
+import { TransaccionService } from '../../Core/services/transaccion.service';
+import { PeriodoService } from '../../Core/services/periodo.service';
+import { CuentaService } from '../../Core/services/cuenta.service';
+import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
+import { NuevoGastoModal } from '../../modals/nuevo-gasto/nuevo-gasto.modal';
+import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, Transaccion } from '../../Core/models';
 
 type Segmento = 'gastos' | 'ingresos' | 'traspasos';
 type Orden = 'fecha' | 'monto-desc' | 'monto-asc';

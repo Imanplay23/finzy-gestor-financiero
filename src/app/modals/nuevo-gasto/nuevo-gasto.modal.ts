@@ -8,8 +8,8 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { saveOutline, closeOutline } from 'ionicons/icons';
-import { TransaccionService } from '../../services/transaccion.service';
-import { CATEGORIAS_GASTO, Transaccion } from '../../models';
+import { TransaccionService } from '../../Core/services/transaccion.service';
+import { CATEGORIAS_GASTO, Transaccion } from '../../Core/models';
 
 @Component({
   selector: 'app-nuevo-gasto-modal',
