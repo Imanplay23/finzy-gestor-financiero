@@ -15,7 +15,6 @@
   <div class="hero-card">
     <p class="hero-label">Balance total</p>
     <h2 class="hero-balance">{{ transaccionService.totalTodasCuentas() | appCurrency }}</h2>
-    <p class="hero-sub">{{ authService.usuario()?.nombre }}</p>
   </div>
 
   <!-- Selector de cuenta -->
@@ -66,7 +65,7 @@
   <!-- Sin presupuesto -->
   @if (!periodoService.periodoActivo()) {
     <div class="empty-state">
-      <ion-icon name="wallet-outline" class="empty-icon"></ion-icon>
+
       <p>Aún no tienes un presupuesto configurado.</p>
       <ion-button fill="outline" (click)="irAPresupuesto()">
         Configurar presupuesto
