@@ -8,7 +8,7 @@ import {
   IonFab, IonFabButton,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { addOutline, checkmarkCircleOutline, alertCircleOutline } from 'ionicons/icons';
+import { addOutline, checkmarkCircleOutline, alertCircleOutline, calendarOutline, trophyOutline, cardOutline } from 'ionicons/icons';
 import { PeriodoService } from '../../Core/services/periodo.service';
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
@@ -37,7 +37,7 @@ export class PresupuestoPage implements OnInit {
   segmento = signal<Segmento>('periodo');
 
   constructor() {
-    addIcons({ addOutline, checkmarkCircleOutline, alertCircleOutline });
+    addIcons({ addOutline, checkmarkCircleOutline, alertCircleOutline, calendarOutline, trophyOutline, cardOutline });
   }
 
   async ngOnInit(): Promise<void> {

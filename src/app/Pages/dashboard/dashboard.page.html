@@ -1,5 +1,5 @@
 <ion-header>
-  <ion-toolbar color="primary">
+  <ion-toolbar>
     <ion-title>Finzy</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="irAConfiguracion()">
@@ -11,10 +11,11 @@
 
 <ion-content class="ion-padding">
 
-  <!-- Hero -->
+  <!-- Hero balance -->
   <div class="hero-card">
-    <h1>Finzy</h1>
-    <p>Mantén el control de tus finanzas</p>
+    <p class="hero-label">Balance total</p>
+    <h2 class="hero-balance">{{ transaccionService.totalTodasCuentas() | appCurrency }}</h2>
+    <p class="hero-sub">{{ authService.usuario()?.nombre }}</p>
   </div>
 
   <!-- Selector de cuenta -->
@@ -43,8 +44,7 @@
     <ion-card class="resumen-total-card">
       <ion-card-content>
         <div class="resumen-total-header">
-          <small>Resumen general</small>
-          <strong>{{ transaccionService.totalTodasCuentas() | appCurrency }}</strong>
+          <small>Por cuenta</small>
         </div>
         <div class="cuentas-row">
           @for (c of cuentaService.cuentas(); track c.id) {
@@ -66,6 +66,7 @@
   <!-- Sin presupuesto -->
   @if (!periodoService.periodoActivo()) {
     <div class="empty-state">
+      <ion-icon name="wallet-outline" class="empty-icon"></ion-icon>
       <p>Aún no tienes un presupuesto configurado.</p>
       <ion-button fill="outline" (click)="irAPresupuesto()">
         Configurar presupuesto
