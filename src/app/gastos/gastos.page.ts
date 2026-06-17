@@ -2,7 +2,7 @@ import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular
 import { DatePipe } from '@angular/common';
 import {
   ModalController, ToastController,
-  IonHeader, IonToolbar, IonTitle, IonContent, IonFooter,
+  IonHeader, IonToolbar, IonTitle, IonContent,
   IonButtons, IonButton, IonIcon, IonLabel, IonNote,
   IonSegment, IonSegmentButton,
   IonSearchbar, IonSelect, IonSelectOption,
@@ -13,6 +13,7 @@ import {
 import { addIcons } from 'ionicons';
 import {
   trashOutline, createOutline, refreshOutline, addOutline,
+  swapHorizontalOutline,
 } from 'ionicons/icons';
 import { TransaccionService } from '../services/transaccion.service';
 import { PeriodoService } from '../services/periodo.service';
@@ -21,7 +22,7 @@ import { AppCurrencyPipe } from '../pipes/currency.pipe';
 import { NuevoGastoModal } from '../modals/nuevo-gasto/nuevo-gasto.modal';
 import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, Transaccion } from '../models';
 
-type Segmento = 'gastos' | 'ingresos';
+type Segmento = 'gastos' | 'ingresos' | 'traspasos';
 type Orden = 'fecha' | 'monto-desc' | 'monto-asc';
 
 @Component({
@@ -30,7 +31,7 @@ type Orden = 'fecha' | 'monto-desc' | 'monto-asc';
   styleUrls: ['gastos.page.scss'],
   imports: [
     DatePipe, AppCurrencyPipe,
-    IonHeader, IonToolbar, IonTitle, IonContent, IonFooter,
+    IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonIcon, IonLabel, IonNote,
     IonSegment, IonSegmentButton,
     IonSearchbar, IonSelect, IonSelectOption,
@@ -57,6 +58,8 @@ export class GastosPage implements OnInit, OnDestroy {
   categoriasIngreso = CATEGORIAS_INGRESO;
 
   movimientosFiltrados = computed(() => {
+    if (this.segmento() === 'traspasos') return [];
+
     const lista = this.segmento() === 'gastos'
       ? this.transaccionService.gastosCuentaActiva()
       : this.transaccionService.ingresosCuentaActiva();
@@ -77,7 +80,7 @@ export class GastosPage implements OnInit, OnDestroy {
   });
 
   constructor() {
-    addIcons({ trashOutline, createOutline, refreshOutline, addOutline });
+    addIcons({ trashOutline, createOutline, refreshOutline, addOutline, swapHorizontalOutline });
   }
 
   async ngOnInit(): Promise<void> {
@@ -128,10 +131,7 @@ export class GastosPage implements OnInit, OnDestroy {
     if (!periodo) return;
     const modal = await this.modalCtrl.create({
       component: NuevoGastoModal,
-      componentProps: {
-        periodoId: periodo.id,
-        tipoInicial: this.segmento(),
-      },
+      componentProps: { periodoId: periodo.id, tipoInicial: this.segmento() },
     });
     await modal.present();
   }
