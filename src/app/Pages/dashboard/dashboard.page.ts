@@ -2,17 +2,16 @@ import { Component, inject, computed, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
-  ModalController, AlertController, ToastController,
+  ModalController,
   IonHeader, IonToolbar, IonTitle, IonContent,
   IonButtons, IonButton, IonIcon, IonCard, IonCardContent,
   IonCardTitle,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
-  settingsOutline, addOutline,
+  settingsOutline,
   walletOutline, cardOutline, cashOutline, businessOutline,
   phonePortraitOutline, briefcaseOutline, homeOutline, carOutline,
-  createOutline, trashOutline,
 } from 'ionicons/icons';
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { PeriodoService } from '../../Core/services/periodo.service';
@@ -36,8 +35,6 @@ import { Cuenta } from '../../Core/models';
 export class DashboardPage implements OnInit, OnDestroy {
   private router = inject(Router);
   private modalCtrl = inject(ModalController);
-  private alertCtrl = inject(AlertController);
-  private toastCtrl = inject(ToastController);
 
   transaccionService = inject(TransaccionService);
   periodoService = inject(PeriodoService);
@@ -68,18 +65,22 @@ export class DashboardPage implements OnInit, OnDestroy {
 
   constructor() {
     addIcons({
-      settingsOutline, addOutline,
+      settingsOutline,
       walletOutline, cardOutline, cashOutline, businessOutline,
       phonePortraitOutline, briefcaseOutline, homeOutline, carOutline,
-      createOutline, trashOutline,
     });
   }
 
   async ngOnInit(): Promise<void> {
-    // Si no hay cuentas, forzar onboarding
+    // Onboarding: si no hay cuentas, forzar creación
     if (this.cuentaService.cuentas().length === 0) {
-      await this.abrirNuevaCuenta(false);
-      return;
+      const modal = await this.modalCtrl.create({
+        component: NuevaCuentaModal,
+        componentProps: { canDismiss: false },
+        canDismiss: false,
+      });
+      await modal.present();
+      await modal.onWillDismiss();
     }
     await this.cargarDatosCuentaActiva();
   }
@@ -104,72 +105,11 @@ export class DashboardPage implements OnInit, OnDestroy {
     if (periodo) this.transaccionService.iniciar(periodo.id);
   }
 
-  async abrirNuevaCuenta(canDismiss = true): Promise<void> {
-    const modal = await this.modalCtrl.create({
-      component: NuevaCuentaModal,
-      componentProps: { canDismiss },
-      canDismiss,
-      breakpoints: canDismiss ? [0, 0.9, 1] : undefined,
-      initialBreakpoint: canDismiss ? 0.9 : undefined,
-    });
-    await modal.present();
-    const { data } = await modal.onWillDismiss();
-    if (data?.guardado) {
-      await this.cargarDatosCuentaActiva();
-      this.toast('Cuenta creada', 'success');
-    }
-  }
-
-  async editarCuenta(cuenta: Cuenta, event: Event): Promise<void> {
-    event.stopPropagation();
-    const modal = await this.modalCtrl.create({
-      component: NuevaCuentaModal,
-      componentProps: { cuenta },
-      breakpoints: [0, 0.9, 1],
-      initialBreakpoint: 0.9,
-    });
-    await modal.present();
-    const { data } = await modal.onWillDismiss();
-    if (data?.guardado) this.toast('Cuenta actualizada', 'success');
-  }
-
-  async eliminarCuenta(cuenta: Cuenta, event: Event): Promise<void> {
-    event.stopPropagation();
-    if (this.cuentaService.cuentas().length <= 1) {
-      this.toast('Debes tener al menos una cuenta', 'warning');
-      return;
-    }
-    const alert = await this.alertCtrl.create({
-      header: 'Eliminar cuenta',
-      message: `¿Eliminar "${cuenta.nombre}"? Se perderán todos sus datos.`,
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Eliminar',
-          role: 'destructive',
-          handler: async () => {
-            await this.cuentaService.eliminar(cuenta.id);
-            await this.cargarDatosCuentaActiva();
-            this.toast('Cuenta eliminada', 'dark');
-          },
-        },
-      ],
-    });
-    await alert.present();
-  }
-
   irAConfiguracion(): void {
     this.router.navigate(['/tabs/configuracion']);
   }
 
   irAPresupuesto(): void {
     this.router.navigate(['/tabs/presupuesto']);
-  }
-
-  private async toast(msg: string, color: string): Promise<void> {
-    const t = await this.toastCtrl.create({
-      message: msg, duration: 2000, color, position: 'top',
-    });
-    await t.present();
   }
 }

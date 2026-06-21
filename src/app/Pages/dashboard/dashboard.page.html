@@ -22,11 +22,6 @@
     <ion-card-title>
       <div class="cuentas-header">
         <span>Mis cuentas</span>
-        @if (cuentaService.cuentas().length < 5) {
-          <ion-button fill="clear" size="small" (click)="abrirNuevaCuenta()">
-            <ion-icon slot="icon-only" name="add-outline"></ion-icon>
-          </ion-button>
-        }
       </div>
     </ion-card-title>
     <ion-card-content>
@@ -39,19 +34,13 @@
             (click)="seleccionarCuenta(c)">
             <ion-icon [name]="c.icono + '-outline'"></ion-icon>
             <span>{{ c.nombre }}</span>
-            @if (cuentaService.cuentaActiva()?.id === c.id) {
-              <ion-icon name="create-outline" class="chip-edit" (click)="editarCuenta(c, $event)"></ion-icon>
-              @if (cuentaService.cuentas().length > 1) {
-                <ion-icon name="trash-outline" class="chip-delete" (click)="eliminarCuenta(c, $event)"></ion-icon>
-              }
-            }
           </div>
         }
       </div>
     </ion-card-content>
   </ion-card>
 
-  <!-- Resumen general (varias cuentas) -->
+  <!-- Resumen por cuenta (varias cuentas) -->
   @if (cuentaService.cuentas().length > 1) {
     <ion-card class="resumen-total-card">
       <ion-card-content>
@@ -146,4 +135,3 @@
   }
 
 </ion-content>
-

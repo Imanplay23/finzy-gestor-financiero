@@ -1,53 +1,29 @@
-.coming-soon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 64px 24px 32px;
+ion-card {
+  margin: 0 0 16px;
 
-  .coming-icon-wrap {
-    width: 88px;
-    height: 88px;
-    border-radius: 24px;
-    background: rgba(var(--ion-color-primary-rgb), 0.1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 20px;
-
-    ion-icon {
-      font-size: 44px;
-      color: var(--ion-color-primary);
-    }
+  ion-card-header {
+    padding-bottom: 4px;
   }
 
-  h2 {
-    font-size: 22px;
-    font-weight: 800;
-    margin: 0 0 8px;
-  }
-
-  p {
-    font-size: 14px;
+  ion-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
     color: var(--ion-color-medium);
-    line-height: 1.6;
-    margin: 0 0 24px;
-    max-width: 280px;
   }
 }
 
-.coming-chips {
+.cuenta-preview {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 
-  .chip {
-    background: rgba(var(--ion-color-primary-rgb), 0.1);
-    color: var(--ion-color-primary);
-    font-size: 12px;
-    font-weight: 600;
-    padding: 6px 12px;
-    border-radius: 99px;
+  ion-icon {
+    font-size: 20px;
   }
 }

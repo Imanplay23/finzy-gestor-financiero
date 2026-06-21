@@ -1,24 +1,121 @@
 <ion-header>
   <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/tabs/dashboard"></ion-back-button>
-    </ion-buttons>
     <ion-title>Configuración</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <div class="coming-soon">
-    <div class="coming-icon-wrap">
-      <ion-icon name="settings-outline"></ion-icon>
-    </div>
-    <h2>Configuración</h2>
-    <p>Divisa, tema oscuro/claro, tipo de periodo y gestión de cuentas. Próximamente disponible.</p>
-    <div class="coming-chips">
-      <span class="chip">Divisa</span>
-      <span class="chip">Tema</span>
-      <span class="chip">Cuentas</span>
-      <span class="chip">Periodo</span>
-    </div>
-  </div>
+
+  <!-- Apariencia -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Apariencia</ion-card-title>
+    </ion-card-header>
+
+    <ion-item>
+      <ion-icon
+        slot="start"
+        size="large"
+        [name]="themeService.darkMode() ? 'moon-outline' : 'sunny-outline'"
+        [color]="themeService.darkMode() ? 'primary' : 'warning'">
+      </ion-icon>
+      <ion-label>
+        Modo oscuro
+        <p>{{ themeService.darkMode() ? 'Activado' : 'Desactivado' }}</p>
+      </ion-label>
+      <ion-toggle
+        slot="end"
+        [checked]="themeService.darkMode()"
+        (ionChange)="themeService.toggle()">
+      </ion-toggle>
+    </ion-item>
+  </ion-card>
+
+  <!-- Cuentas -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Cuentas</ion-card-title>
+    </ion-card-header>
+
+    @for (c of cuentaService.cuentas(); track c.id) {
+      <ion-item-sliding>
+        <ion-item>
+          <div slot="start" class="cuenta-preview" [style.background]="c.color + '22'">
+            <ion-icon [name]="c.icono + '-outline'" [style.color]="c.color"></ion-icon>
+          </div>
+          <ion-label>{{ c.nombre }}</ion-label>
+        </ion-item>
+
+        <ion-item-options side="start">
+          <ion-item-option color="primary" (click)="abrirNuevaCuenta(c)">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+
+        @if (cuentaService.cuentas().length > 1) {
+          <ion-item-options side="end">
+            <ion-item-option color="danger" (click)="eliminarCuenta(c)">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        }
+      </ion-item-sliding>
+    }
+
+    @if (cuentaService.cuentas().length < 5) {
+      <ion-item button (click)="abrirNuevaCuenta()">
+        <ion-icon slot="start" name="add-circle-outline" color="primary"></ion-icon>
+        <ion-label color="primary">Agregar cuenta</ion-label>
+      </ion-item>
+    }
+  </ion-card>
+
+  <!-- Notificaciones -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Notificaciones</ion-card-title>
+    </ion-card-header>
+
+    <ion-item button (click)="reprogramarNotificaciones()">
+      <ion-icon slot="start" size="large" name="notifications-outline" color="primary"></ion-icon>
+      <ion-label>
+        Reprogramar notificaciones
+        <p>Recordatorio diario y alertas de presupuesto</p>
+      </ion-label>
+    </ion-item>
+  </ion-card>
+
+  <!-- Mi cuenta -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Mi cuenta</ion-card-title>
+    </ion-card-header>
+
+    <ion-item>
+      <ion-icon slot="start" size="large" name="person-circle-outline" color="primary"></ion-icon>
+      <ion-label>
+        Google
+        <p>{{ authService.uid ?? '' }}</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item button (click)="cerrarSesion()">
+      <ion-icon slot="start" size="large" name="log-out-outline" color="danger"></ion-icon>
+      <ion-label color="danger">Cerrar sesión</ion-label>
+    </ion-item>
+  </ion-card>
+
+  <!-- Información -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Información</ion-card-title>
+    </ion-card-header>
+
+    <ion-item>
+      <ion-icon slot="start" size="large" name="information-circle-outline"></ion-icon>
+      <ion-label>Versión</ion-label>
+      <ion-note slot="end">{{ version }}</ion-note>
+    </ion-item>
+  </ion-card>
+
 </ion-content>
