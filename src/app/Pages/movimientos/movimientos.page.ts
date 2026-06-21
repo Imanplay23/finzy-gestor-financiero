@@ -13,13 +13,15 @@ import {
 import { addIcons } from 'ionicons';
 import {
   trashOutline, createOutline, refreshOutline, addOutline,
-  swapHorizontalOutline, receiptOutline,
+  swapHorizontalOutline, receiptOutline, arrowForwardOutline,
 } from 'ionicons/icons';
 import { TransaccionService } from '../../Core/services/transaccion.service';
+import { TraspasoService } from '../../Core/services/traspaso.service';
 import { PeriodoService } from '../../Core/services/periodo.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 import { NuevoGastoModal } from '../../modals/nuevo-gasto/nuevo-gasto.modal';
+import { NuevoTraspasoModal } from '../../modals/nuevo-traspaso/nuevo-traspaso.modal';
 import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, Transaccion } from '../../Core/models';
 
 type Segmento = 'gastos' | 'ingresos' | 'traspasos';
@@ -45,6 +47,7 @@ export class MovimientosPage implements OnInit, OnDestroy {
   private toastCtrl = inject(ToastController);
 
   transaccionService = inject(TransaccionService);
+  traspasoService = inject(TraspasoService);
   periodoService = inject(PeriodoService);
   cuentaService = inject(CuentaService);
 
@@ -80,16 +83,23 @@ export class MovimientosPage implements OnInit, OnDestroy {
   });
 
   constructor() {
-    addIcons({ trashOutline, createOutline, refreshOutline, addOutline, swapHorizontalOutline, receiptOutline });
+    addIcons({
+      trashOutline, createOutline, refreshOutline, addOutline,
+      swapHorizontalOutline, receiptOutline, arrowForwardOutline,
+    });
   }
 
   async ngOnInit(): Promise<void> {
     const periodo = this.periodoService.periodoActivo();
     if (periodo) this.transaccionService.iniciar(periodo.id);
+
+    const cuenta = this.cuentaService.cuentaActiva();
+    if (cuenta) this.traspasoService.iniciar(cuenta.id);
   }
 
   ngOnDestroy(): void {
     this.transaccionService.detener();
+    this.traspasoService.detener();
   }
 
   cambiarSegmento(ev: CustomEvent): void {
@@ -114,8 +124,9 @@ export class MovimientosPage implements OnInit, OnDestroy {
     this.mostrarEliminados.update((v) => !v);
   }
 
-  getCategoriaColor(id: string): string {
-    return CATEGORIAS_GASTO.find((c) => c.id === id)?.color ?? '#9966FF';
+  getCategoriaColor(t: Transaccion): string {
+    if (t.tipo === 'ingreso') return '#2dd36f';
+    return CATEGORIAS_GASTO.find((c) => c.id === t.categoriaId)?.color ?? '#9966FF';
   }
 
   getCategoriaGastoNombre(id: string): string {
@@ -126,12 +137,48 @@ export class MovimientosPage implements OnInit, OnDestroy {
     return CATEGORIAS_INGRESO.find((c) => c.id === id)?.nombre ?? id;
   }
 
+  getNombreCuenta(id: string): string {
+    return this.cuentaService.cuentas().find((c) => c.id === id)?.nombre ?? id;
+  }
+
   async abrirNuevo(): Promise<void> {
+    const seg = this.segmento();
+
+    if (seg === 'traspasos') {
+      if (this.cuentaService.cuentas().length < 2) {
+        const toast = await this.toastCtrl.create({
+          message: 'Necesitas al menos 2 cuentas para hacer un traspaso.',
+          duration: 2500, color: 'warning', position: 'top',
+        });
+        await toast.present();
+        return;
+      }
+      const modal = await this.modalCtrl.create({
+        component: NuevoTraspasoModal,
+        breakpoints: [0, 0.85, 1],
+        initialBreakpoint: 0.85,
+      });
+      await modal.present();
+      const { data } = await modal.onWillDismiss();
+      if (data?.guardado) this.toast('Traspaso registrado', 'success');
+      return;
+    }
+
     const periodo = this.periodoService.periodoActivo();
-    if (!periodo) return;
+    if (!periodo) {
+      const toast = await this.toastCtrl.create({
+        message: 'Crea un periodo activo antes de registrar movimientos.',
+        duration: 2500, color: 'warning', position: 'top',
+      });
+      await toast.present();
+      return;
+    }
+
     const modal = await this.modalCtrl.create({
       component: NuevoGastoModal,
-      componentProps: { periodoId: periodo.id, tipoInicial: this.segmento() },
+      componentProps: { tipo: seg, periodoId: periodo.id },
+      breakpoints: [0, 0.85, 1],
+      initialBreakpoint: 0.85,
     });
     await modal.present();
   }
@@ -141,7 +188,9 @@ export class MovimientosPage implements OnInit, OnDestroy {
     if (!periodo) return;
     const modal = await this.modalCtrl.create({
       component: NuevoGastoModal,
-      componentProps: { gasto: t, periodoId: periodo.id },
+      componentProps: { transaccion: t, periodoId: periodo.id },
+      breakpoints: [0, 0.85, 1],
+      initialBreakpoint: 0.85,
     });
     await modal.present();
   }
@@ -150,14 +199,24 @@ export class MovimientosPage implements OnInit, OnDestroy {
     await this.transaccionService.eliminar(id);
     const toast = await this.toastCtrl.create({
       message: 'Eliminado. Puedes recuperarlo desde la papelera.',
-      duration: 2500,
-      color: 'dark',
-      position: 'bottom',
+      duration: 2500, color: 'dark', position: 'bottom',
     });
     await toast.present();
   }
 
+  async eliminarTraspaso(id: string): Promise<void> {
+    await this.traspasoService.eliminar(id);
+    this.toast('Traspaso eliminado', 'dark');
+  }
+
   async restaurar(id: string): Promise<void> {
     await this.transaccionService.restaurar(id);
+  }
+
+  private async toast(msg: string, color: string): Promise<void> {
+    const t = await this.toastCtrl.create({
+      message: msg, duration: 2000, color, position: 'top',
+    });
+    await t.present();
   }
 }
