@@ -19,18 +19,7 @@ export const routes: Routes = [
         path: 'movimientos',
         loadComponent: () => import('./Pages/movimientos/movimientos.page').then((m) => m.MovimientosPage),
       },
-      {
-        path: 'gastos',
-        loadComponent: () => import('./Pages/gastos/gastos.page').then((m) => m.GastosPage),
-      },
-      {
-        path: 'ingresos',
-        loadComponent: () => import('./Pages/ingresos/ingresos.page').then((m) => m.IngresosPage),
-      },
-      {
-        path: 'traspasos',
-        loadComponent: () => import('./Pages/traspasos/traspasos.page').then((m) => m.TraspasosPage),
-      },
+
       {
         path: 'presupuesto',
         loadComponent: () => import('./Pages/presupuesto/presupuesto.page').then((m) => m.PresupuestoPage),
