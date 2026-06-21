@@ -9,7 +9,7 @@ import {
 import { addIcons } from 'ionicons';
 import { saveOutline, closeOutline } from 'ionicons/icons';
 import { TransaccionService } from '../../Core/services/transaccion.service';
-import { CATEGORIAS_GASTO, Transaccion } from '../../Core/models';
+import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, Transaccion } from '../../Core/models';
 
 @Component({
   selector: 'app-nuevo-gasto-modal',
@@ -27,10 +27,10 @@ export class NuevoGastoModal implements OnInit {
   private toastCtrl = inject(ToastController);
   private transaccionService = inject(TransaccionService);
 
-  @Input() gasto: Transaccion | null = null;
+  @Input() tipo: 'gasto' | 'ingreso' = 'gasto';
+  @Input() transaccion: Transaccion | null = null;
   @Input() periodoId!: string;
 
-  categorias = CATEGORIAS_GASTO;
   hoy = new Date().toISOString().split('T')[0];
 
   descripcion = '';
@@ -39,8 +39,22 @@ export class NuevoGastoModal implements OnInit {
   fechaInput = new Date().toISOString().split('T')[0];
   horaInput = new Date().toTimeString().slice(0, 5);
 
+  get categorias() {
+    return this.tipo === 'gasto' ? CATEGORIAS_GASTO : CATEGORIAS_INGRESO;
+  }
+
   get esEdicion(): boolean {
-    return !!this.gasto;
+    return !!this.transaccion;
+  }
+
+  get titulo(): string {
+    if (this.esEdicion) return this.tipo === 'gasto' ? 'Editar gasto' : 'Editar ingreso';
+    return this.tipo === 'gasto' ? 'Nuevo gasto' : 'Nuevo ingreso';
+  }
+
+  get labelBoton(): string {
+    if (this.esEdicion) return 'Guardar cambios';
+    return this.tipo === 'gasto' ? 'Agregar gasto' : 'Agregar ingreso';
   }
 
   constructor() {
@@ -48,12 +62,13 @@ export class NuevoGastoModal implements OnInit {
   }
 
   ngOnInit(): void {
-    if (this.gasto) {
-      this.descripcion = this.gasto.descripcion;
-      this.monto = this.gasto.monto;
-      this.categoriaId = this.gasto.categoriaId;
-      this.fechaInput = this.gasto.fecha;
-      this.horaInput = this.transaccionService.hora12aInput(this.gasto.hora);
+    if (this.transaccion) {
+      this.tipo = this.transaccion.tipo;
+      this.descripcion = this.transaccion.descripcion;
+      this.monto = this.transaccion.monto;
+      this.categoriaId = this.transaccion.categoriaId;
+      this.fechaInput = this.transaccion.fecha;
+      this.horaInput = this.transaccionService.hora12aInput(this.transaccion.hora);
     }
   }
 
@@ -68,9 +83,9 @@ export class NuevoGastoModal implements OnInit {
 
     const hora = this.transaccionService.horaInputA12h(this.horaInput);
 
-    if (this.esEdicion && this.gasto) {
+    if (this.esEdicion && this.transaccion) {
       await this.transaccionService.editar({
-        ...this.gasto,
+        ...this.transaccion,
         descripcion: this.descripcion.trim(),
         monto: this.monto!,
         categoriaId: this.categoriaId,
@@ -79,7 +94,7 @@ export class NuevoGastoModal implements OnInit {
       });
     } else {
       await this.transaccionService.agregar({
-        tipo: 'gasto',
+        tipo: this.tipo,
         descripcion: this.descripcion.trim(),
         monto: this.monto!,
         categoriaId: this.categoriaId,
@@ -94,10 +109,7 @@ export class NuevoGastoModal implements OnInit {
 
   private async error(msg: string): Promise<void> {
     const toast = await this.toastCtrl.create({
-      message: msg,
-      duration: 2500,
-      color: 'danger',
-      position: 'top',
+      message: msg, duration: 2500, color: 'danger', position: 'top',
     });
     await toast.present();
   }

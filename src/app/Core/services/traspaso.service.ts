@@ -1,0 +1,64 @@
+import { Injectable, inject, signal } from '@angular/core';
+import {
+  Firestore, collection, collectionData,
+  doc, addDoc, deleteDoc, query, where, orderBy,
+} from '@angular/fire/firestore';
+import { Subscription } from 'rxjs';
+import { Traspaso } from '../models';
+import { AuthService } from './auth.service';
+
+@Injectable({ providedIn: 'root' })
+export class TraspasoService {
+  private firestore = inject(Firestore);
+  private authService = inject(AuthService);
+
+  readonly traspasos = signal<Traspaso[]>([]);
+  private sub: Subscription | null = null;
+
+  iniciar(cuentaId: string): void {
+    this.detener();
+    const uid = this.authService.uid!;
+    const ref = collection(this.firestore, `usuarios/${uid}/traspasos`);
+    const q = query(
+      ref,
+      where('cuentaOrigenId', '==', cuentaId),
+      orderBy('creadoEn', 'desc'),
+    );
+    this.sub = (collectionData(q, { idField: 'id' }) as any).subscribe(
+      (data: Traspaso[]) => this.traspasos.set(data),
+    );
+  }
+
+  detener(): void {
+    this.sub?.unsubscribe();
+    this.sub = null;
+    this.traspasos.set([]);
+  }
+
+  async agregar(
+    cuentaOrigenId: string,
+    cuentaDestinoId: string,
+    monto: number,
+    fecha: string,
+    nota?: string,
+  ): Promise<void> {
+    const uid = this.authService.uid!;
+    const nuevo: Omit<Traspaso, 'id'> = {
+      uid,
+      cuentaOrigenId,
+      cuentaDestinoId,
+      monto,
+      fecha,
+      nota,
+      creadoEn: Date.now(),
+    };
+    const ref = collection(this.firestore, `usuarios/${uid}/traspasos`);
+    await addDoc(ref, nuevo);
+  }
+
+  async eliminar(id: string): Promise<void> {
+    const uid = this.authService.uid!;
+    const ref = doc(this.firestore, `usuarios/${uid}/traspasos/${id}`);
+    await deleteDoc(ref);
+  }
+}

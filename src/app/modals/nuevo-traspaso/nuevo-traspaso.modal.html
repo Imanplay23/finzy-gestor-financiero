@@ -1,0 +1,83 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="cancelar()">
+        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Nuevo traspaso</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- Preview visual de origen → destino -->
+  @if (cuentaOrigen || cuentaDestino) {
+    <div class="preview-transfer">
+      <div class="transfer-cuenta" [style.--c]="cuentaOrigen?.color ?? '#ccc'">
+        <ion-icon [name]="(cuentaOrigen?.icono ?? 'wallet') + '-outline'"></ion-icon>
+        <span>{{ cuentaOrigen?.nombre ?? '—' }}</span>
+      </div>
+      <ion-icon name="arrow-forward-outline" class="transfer-arrow"></ion-icon>
+      <div class="transfer-cuenta" [style.--c]="cuentaDestino?.color ?? '#ccc'">
+        <ion-icon [name]="(cuentaDestino?.icono ?? 'wallet') + '-outline'"></ion-icon>
+        <span>{{ cuentaDestino?.nombre ?? '—' }}</span>
+      </div>
+    </div>
+  }
+
+  <ion-card class="form-card">
+
+    <ion-item lines="full">
+      <ion-label position="stacked">Cuenta origen</ion-label>
+      <ion-select [(ngModel)]="cuentaOrigenId" placeholder="Seleccionar" interface="popover">
+        @for (c of cuentaService.cuentas(); track c.id) {
+          <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-label position="stacked">Cuenta destino</ion-label>
+      <ion-select [(ngModel)]="cuentaDestinoId" placeholder="Seleccionar" interface="popover"
+        [disabled]="!cuentaOrigenId">
+        @for (c of cuentasDestino; track c.id) {
+          <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-label position="stacked">Monto</ion-label>
+      <ion-input
+        type="number"
+        [(ngModel)]="monto"
+        placeholder="0.00"
+        min="0">
+      </ion-input>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-label position="stacked">Fecha</ion-label>
+      <input type="date" [(ngModel)]="fechaInput" [max]="hoy" class="native-input" />
+    </ion-item>
+
+    <ion-item lines="none">
+      <ion-label position="stacked">Nota (opcional)</ion-label>
+      <ion-input
+        [(ngModel)]="nota"
+        placeholder="Ej: Ahorro mensual"
+        maxlength="60">
+      </ion-input>
+    </ion-item>
+
+  </ion-card>
+
+</ion-content>
+
+<ion-footer>
+  <ion-button expand="block" color="tertiary" (click)="guardar()">
+    <ion-icon slot="start" name="swap-horizontal-outline"></ion-icon>
+    Realizar traspaso
+  </ion-button>
+</ion-footer>
