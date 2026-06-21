@@ -33,12 +33,24 @@
   margin: 0 0 12px;
 
   ion-card-title {
-    padding: 14px 16px 0;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--ion-color-medium);
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
+    padding: 10px 8px 0 16px;
+  }
+}
+
+.cuentas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ion-color-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+
+  ion-button {
+    --padding-start: 4px;
+    --padding-end: 4px;
+    margin: 0;
   }
 }
 
@@ -78,6 +90,14 @@
     border-color: var(--chip-color, var(--ion-color-primary));
     ion-icon, span { color: #fff !important; }
   }
+
+  .chip-edit, .chip-delete {
+    font-size: 14px;
+    opacity: 0.85;
+    flex-shrink: 0;
+  }
+
+  .chip-delete { opacity: 0.7; }
 }
 
 .resumen-total-card { margin: 0 0 12px; }

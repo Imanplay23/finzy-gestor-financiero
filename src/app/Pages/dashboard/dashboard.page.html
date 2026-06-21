@@ -18,25 +18,38 @@
   </div>
 
   <!-- Selector de cuenta -->
-  @if (cuentaService.cuentas().length > 0) {
-    <ion-card class="selector-wallet-card">
-      <ion-card-title>Mis cuentas</ion-card-title>
-      <ion-card-content>
-        <div class="cuenta-chips">
-          @for (c of cuentaService.cuentas(); track c.id) {
-            <div
-              class="cuenta-chip"
-              [class.active]="cuentaService.cuentaActiva()?.id === c.id"
-              [style.--chip-color]="c.color"
-              (click)="seleccionarCuenta(c)">
-              <ion-icon [name]="c.icono + '-outline'"></ion-icon>
-              <span>{{ c.nombre }}</span>
-            </div>
-          }
-        </div>
-      </ion-card-content>
-    </ion-card>
-  }
+  <ion-card class="selector-wallet-card">
+    <ion-card-title>
+      <div class="cuentas-header">
+        <span>Mis cuentas</span>
+        @if (cuentaService.cuentas().length < 5) {
+          <ion-button fill="clear" size="small" (click)="abrirNuevaCuenta()">
+            <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+          </ion-button>
+        }
+      </div>
+    </ion-card-title>
+    <ion-card-content>
+      <div class="cuenta-chips">
+        @for (c of cuentaService.cuentas(); track c.id) {
+          <div
+            class="cuenta-chip"
+            [class.active]="cuentaService.cuentaActiva()?.id === c.id"
+            [style.--chip-color]="c.color"
+            (click)="seleccionarCuenta(c)">
+            <ion-icon [name]="c.icono + '-outline'"></ion-icon>
+            <span>{{ c.nombre }}</span>
+            @if (cuentaService.cuentaActiva()?.id === c.id) {
+              <ion-icon name="create-outline" class="chip-edit" (click)="editarCuenta(c, $event)"></ion-icon>
+              @if (cuentaService.cuentas().length > 1) {
+                <ion-icon name="trash-outline" class="chip-delete" (click)="eliminarCuenta(c, $event)"></ion-icon>
+              }
+            }
+          </div>
+        }
+      </div>
+    </ion-card-content>
+  </ion-card>
 
   <!-- Resumen general (varias cuentas) -->
   @if (cuentaService.cuentas().length > 1) {
@@ -65,7 +78,7 @@
   <!-- Sin presupuesto -->
   @if (!periodoService.periodoActivo()) {
     <div class="empty-state">
-
+      <ion-icon name="wallet-outline" class="empty-icon"></ion-icon>
       <p>Aún no tienes un presupuesto configurado.</p>
       <ion-button fill="outline" (click)="irAPresupuesto()">
         Configurar presupuesto
