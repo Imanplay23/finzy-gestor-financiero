@@ -14,7 +14,9 @@ import { addIcons } from 'ionicons';
 import {
   trashOutline, createOutline, refreshOutline, addOutline,
   swapHorizontalOutline, receiptOutline, arrowForwardOutline,
+  removeCircleOutline, addCircleOutline, repeatOutline,
 } from 'ionicons/icons';
+
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { TraspasoService } from '../../Core/services/traspaso.service';
 import { PeriodoService } from '../../Core/services/periodo.service';
@@ -39,7 +41,7 @@ type Orden = 'fecha' | 'monto-desc' | 'monto-asc';
     IonSearchbar, IonSelect, IonSelectOption,
     IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
     IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonBadge,
-    IonFab, IonFabButton,
+    IonFab, IonFabButton, IonFabList,
   ],
 })
 export class MovimientosPage implements OnInit, OnDestroy {
@@ -141,46 +143,46 @@ export class MovimientosPage implements OnInit, OnDestroy {
     return this.cuentaService.cuentas().find((c) => c.id === id)?.nombre ?? id;
   }
 
-  async abrirNuevo(): Promise<void> {
-    const seg = this.segmento();
-
-    if (seg === 'traspasos') {
-      if (this.cuentaService.cuentas().length < 2) {
-        const toast = await this.toastCtrl.create({
-          message: 'Necesitas al menos 2 cuentas para hacer un traspaso.',
-          duration: 2500, color: 'warning', position: 'top',
-        });
-        await toast.present();
-        return;
-      }
-      const modal = await this.modalCtrl.create({
-        component: NuevoTraspasoModal,
-        breakpoints: [0, 0.85, 1],
-        initialBreakpoint: 0.85,
-      });
-      await modal.present();
-      const { data } = await modal.onWillDismiss();
-      if (data?.guardado) this.toast('Traspaso registrado', 'success');
-      return;
-    }
-
+  async abrirGasto(): Promise<void> {
     const periodo = this.periodoService.periodoActivo();
-    if (!periodo) {
-      const toast = await this.toastCtrl.create({
-        message: 'Crea un periodo activo antes de registrar movimientos.',
-        duration: 2500, color: 'warning', position: 'top',
-      });
-      await toast.present();
-      return;
-    }
-
+    if (!periodo) { await this.toast('Crea un periodo activo primero.', 'warning'); return; }
     const modal = await this.modalCtrl.create({
       component: NuevoGastoModal,
-      componentProps: { tipo: seg, periodoId: periodo.id },
+      componentProps: { tipo: 'gasto', periodoId: periodo.id },
       breakpoints: [0, 0.85, 1],
       initialBreakpoint: 0.85,
     });
     await modal.present();
+    this.segmento.set('gastos');
+  }
+
+  async abrirIngreso(): Promise<void> {
+    const periodo = this.periodoService.periodoActivo();
+    if (!periodo) { await this.toast('Crea un periodo activo primero.', 'warning'); return; }
+    const modal = await this.modalCtrl.create({
+      component: NuevoGastoModal,
+      componentProps: { tipo: 'ingreso', periodoId: periodo.id },
+      breakpoints: [0, 0.85, 1],
+      initialBreakpoint: 0.85,
+    });
+    await modal.present();
+    this.segmento.set('ingresos');
+  }
+
+  async abrirTraspaso(): Promise<void> {
+    if (this.cuentaService.cuentas().length < 2) {
+      await this.toast('Necesitas al menos 2 cuentas para hacer un traspaso.', 'warning');
+      return;
+    }
+    const modal = await this.modalCtrl.create({
+      component: NuevoTraspasoModal,
+      breakpoints: [0, 0.85, 1],
+      initialBreakpoint: 0.85,
+    });
+    await modal.present();
+    const { data } = await modal.onWillDismiss();
+    if (data?.guardado) await this.toast('Traspaso registrado', 'success');
+    this.segmento.set('traspasos');
   }
 
   async editar(t: Transaccion): Promise<void> {
