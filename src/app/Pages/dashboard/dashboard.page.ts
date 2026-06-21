@@ -69,9 +69,6 @@ export class DashboardPage implements OnInit, OnDestroy {
   }
 
   async ngOnInit(): Promise<void> {
-    if (this.cuentaService.cuentas().length === 0) {
-      await this.cuentaService.crear({ nombre: 'Principal', icono: 'wallet', color: '#6c63ff' });
-    }
     await this.cargarDatosCuentaActiva();
   }
 
