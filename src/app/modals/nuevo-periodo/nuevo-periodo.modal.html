@@ -46,7 +46,7 @@
   <div class="preview-card">
     <div class="preview-row">
       <span>Inicio</span>
-      <strong>{{ fechaInicio | date:'dd/MM/yyyy' }}</strong>
+      <strong>{{ fechaInicio ? (fechaInicio.slice(8,10) + '/' + fechaInicio.slice(5,7) + '/' + fechaInicio.slice(0,4)) : '' }}</strong>
     </div>
     <div class="preview-row">
       <span>Fin estimado</span>
