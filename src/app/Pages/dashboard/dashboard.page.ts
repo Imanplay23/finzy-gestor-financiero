@@ -2,7 +2,6 @@ import { Component, inject, computed, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
-  ModalController,
   IonHeader, IonToolbar, IonTitle, IonContent,
   IonButtons, IonButton, IonIcon, IonCard, IonCardContent,
   IonCardTitle,
@@ -18,7 +17,6 @@ import { PeriodoService } from '../../Core/services/periodo.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
 import { AuthService } from '../../Core/services/auth.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
-import { NuevaCuentaModal } from '../../modals/nueva-cuenta/nueva-cuenta.modal';
 import { Cuenta } from '../../Core/models';
 
 @Component({
@@ -34,7 +32,6 @@ import { Cuenta } from '../../Core/models';
 })
 export class DashboardPage implements OnInit, OnDestroy {
   private router = inject(Router);
-  private modalCtrl = inject(ModalController);
 
   transaccionService = inject(TransaccionService);
   periodoService = inject(PeriodoService);
@@ -72,15 +69,8 @@ export class DashboardPage implements OnInit, OnDestroy {
   }
 
   async ngOnInit(): Promise<void> {
-    // Onboarding: si no hay cuentas, forzar creación
     if (this.cuentaService.cuentas().length === 0) {
-      const modal = await this.modalCtrl.create({
-        component: NuevaCuentaModal,
-        componentProps: { canDismiss: false },
-        canDismiss: false,
-      });
-      await modal.present();
-      await modal.onWillDismiss();
+      await this.cuentaService.crear({ nombre: 'Mi billetera', icono: 'wallet', color: '#6c63ff' });
     }
     await this.cargarDatosCuentaActiva();
   }
