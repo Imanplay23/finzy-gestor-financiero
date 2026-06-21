@@ -47,6 +47,7 @@ export class AuthService {
 
     const nuevo: Usuario = {
       uid: firebaseUser.uid,
+      email: firebaseUser.email ?? '',
       divisa: 'DOP' as Divisa,
       tipoPeriodo: 'mensual' as TipoPeriodo,
       tema: 'claro',
@@ -59,5 +60,9 @@ export class AuthService {
 
   get uid(): string | null {
     return this.auth.currentUser?.uid ?? null;
+  }
+
+    get email(): string | null {
+    return this.auth.currentUser?.email ?? null;
   }
 }

@@ -1,5 +1,6 @@
 export interface Usuario {
   uid: string;
+  email: string;
   divisa: Divisa;
   tipoPeriodo: TipoPeriodo;
   tema: 'claro' | 'oscuro';
