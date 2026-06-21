@@ -2,6 +2,7 @@ import { Component, inject, computed, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
+  ModalController,
   IonHeader, IonToolbar, IonTitle, IonContent,
   IonButtons, IonButton, IonIcon, IonCard, IonCardContent,
   IonCardTitle,
@@ -17,6 +18,7 @@ import { PeriodoService } from '../../Core/services/periodo.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
 import { AuthService } from '../../Core/services/auth.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
+import { NuevaCuentaModal } from '../../modals/nueva-cuenta/nueva-cuenta.modal';
 import { Cuenta } from '../../Core/models';
 
 @Component({
@@ -32,6 +34,7 @@ import { Cuenta } from '../../Core/models';
 })
 export class DashboardPage implements OnInit, OnDestroy {
   private router = inject(Router);
+  private modalCtrl = inject(ModalController);
 
   transaccionService = inject(TransaccionService);
   periodoService = inject(PeriodoService);
@@ -49,7 +52,7 @@ export class DashboardPage implements OnInit, OnDestroy {
     if (!periodo || periodo.presupuesto === 0) return 0;
     return Math.min(
       (this.transaccionService.totalGastadoPeriodo() / periodo.presupuesto) * 100,
-      100
+      100,
     );
   });
 
@@ -69,25 +72,37 @@ export class DashboardPage implements OnInit, OnDestroy {
   }
 
   async ngOnInit(): Promise<void> {
-    const cuenta = this.cuentaService.cuentaActiva();
-    if (cuenta) {
-      await this.periodoService.cargarPeriodoActivo(cuenta.id);
-      const periodo = this.periodoService.periodoActivo();
-      if (periodo) this.transaccionService.iniciar(periodo.id);
+    // Onboarding: si no hay cuentas, forzar creación
+    if (this.cuentaService.cuentas().length === 0) {
+      const modal = await this.modalCtrl.create({
+        component: NuevaCuentaModal,
+        componentProps: { canDismiss: false },
+        canDismiss: false,
+      });
+      await modal.present();
+      await modal.onWillDismiss();
     }
+    await this.cargarDatosCuentaActiva();
   }
 
   ngOnDestroy(): void {
     this.transaccionService.detener();
   }
 
-  seleccionarCuenta(cuenta: Cuenta): void {
+  private async cargarDatosCuentaActiva(): Promise<void> {
+    const cuenta = this.cuentaService.cuentaActiva();
+    if (!cuenta) return;
+    await this.periodoService.cargarPeriodoActivo(cuenta.id);
+    const periodo = this.periodoService.periodoActivo();
+    if (periodo) this.transaccionService.iniciar(periodo.id);
+  }
+
+  async seleccionarCuenta(cuenta: Cuenta): Promise<void> {
     this.cuentaService.seleccionarCuenta(cuenta);
     this.transaccionService.detener();
-    this.periodoService.cargarPeriodoActivo(cuenta.id).then(() => {
-      const periodo = this.periodoService.periodoActivo();
-      if (periodo) this.transaccionService.iniciar(periodo.id);
-    });
+    await this.periodoService.cargarPeriodoActivo(cuenta.id);
+    const periodo = this.periodoService.periodoActivo();
+    if (periodo) this.transaccionService.iniciar(periodo.id);
   }
 
   irAConfiguracion(): void {

@@ -33,13 +33,16 @@
   margin: 0 0 12px;
 
   ion-card-title {
-    padding: 14px 16px 0;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--ion-color-medium);
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
+    padding: 10px 8px 0 16px;
   }
+}
+
+.cuentas-header {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ion-color-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
 }
 
 .cuenta-chips {
@@ -78,6 +81,8 @@
     border-color: var(--chip-color, var(--ion-color-primary));
     ion-icon, span { color: #fff !important; }
   }
+
+
 }
 
 .resumen-total-card { margin: 0 0 12px; }
