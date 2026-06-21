@@ -3,72 +3,203 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 64px 24px;
+  padding: 64px 24px 32px;
   color: var(--ion-color-medium);
 
   .empty-icon {
-    font-size: 56px;
-    margin-bottom: 12px;
+    font-size: 60px;
+    margin-bottom: 16px;
     opacity: 0.35;
   }
 
-  p { font-size: 15px; margin: 0 0 16px; }
-  ion-button { margin-top: 4px; }
-}
-
-.periodo-info {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.periodo-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--ion-border-color);
-
-  &:last-child { border-bottom: none; }
-
-  span {
-    font-size: 13px;
-    color: var(--ion-color-medium);
-    font-weight: 500;
-  }
-
-  strong {
-    font-size: 14px;
+  h3 {
+    font-size: 18px;
     font-weight: 700;
+    color: var(--ion-text-color);
+    margin: 0 0 8px;
   }
+
+  p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0 0 20px;
+    max-width: 260px;
+  }
+}
+
+// ── Periodo activo card ──────────────────────────────
+.periodo-activo-card {
+  background: var(--ion-card-background);
+  border-radius: 20px;
+  padding: 20px;
+  border: 1px solid var(--ion-border-color);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+  margin-bottom: 20px;
+}
+
+.periodo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.periodo-badge-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .tipo-badge {
   background: rgba(var(--ion-color-primary-rgb), 0.12);
   color: var(--ion-color-primary);
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 99px;
   font-size: 12px;
   font-weight: 700;
   text-transform: capitalize;
 }
 
+.activo-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2dd36f;
+  box-shadow: 0 0 0 3px rgba(45, 211, 111, 0.2);
+}
+
+.activo-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2dd36f;
+}
+
+.periodo-actions {
+  display: flex;
+  gap: 4px;
+
+  ion-button {
+    --padding-start: 6px;
+    --padding-end: 6px;
+  }
+}
+
+.periodo-fechas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+
+  span {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ion-color-medium);
+  }
+
+  .fechas-line {
+    flex: 1;
+    height: 1px;
+    background: var(--ion-border-color);
+  }
+}
+
+// ── Barra de progreso ────────────────────────────────
+.progreso-section {
+  margin-bottom: 20px;
+}
+
+.progreso-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+
+  span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ion-color-medium);
+  }
+}
+
+.progreso-bg {
+  background: rgba(var(--ion-color-medium-rgb), 0.12);
+  border-radius: 99px;
+  height: 12px;
+  overflow: hidden;
+}
+
+.progreso-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  min-width: 4px;
+}
+
+// ── Resumen 3 columnas ───────────────────────────────
+.resumen-cols {
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid var(--ion-border-color);
+  padding-top: 16px;
+}
+
+.resumen-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+
+  ion-icon { font-size: 20px; }
+
+  small {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--ion-color-medium);
+  }
+
+  strong {
+    font-size: 13px;
+    font-weight: 700;
+  }
+}
+
+// ── Historial ────────────────────────────────────────
 .section-header h3 {
   font-size: 16px;
   font-weight: 700;
-  margin: 20px 0 8px;
+  margin: 0 0 8px;
 }
 
 ion-list {
   background: transparent;
-
-  ion-item {
-    --border-radius: 12px;
-    margin: 0 0 4px;
-  }
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--ion-border-color);
+  margin-bottom: 24px;
 }
 
-ion-note {
-  font-size: 14px;
+ion-item {
+  --border-color: var(--ion-border-color);
+}
+
+.historial-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.historial-gasto {
+  font-size: 13px;
   font-weight: 700;
+  color: var(--ion-color-danger);
+}
+
+.historial-ingreso {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ion-color-success);
 }

@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="cancelar()">
+        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Nuevo periodo</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <ion-card class="form-card">
+
+    <ion-item lines="full">
+      <ion-icon name="cash-outline" slot="start" color="primary"></ion-icon>
+      <ion-label position="stacked">Presupuesto</ion-label>
+      <ion-input
+        type="number"
+        [(ngModel)]="presupuesto"
+        placeholder="0.00"
+        min="0">
+      </ion-input>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-icon name="time-outline" slot="start" color="primary"></ion-icon>
+      <ion-label position="stacked">Tipo de periodo</ion-label>
+      <ion-select [(ngModel)]="tipo" interface="popover">
+        @for (t of tipos; track t.value) {
+          <ion-select-option [value]="t.value">{{ t.label }} ({{ t.desc }})</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    <ion-item lines="none">
+      <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+      <ion-label position="stacked">Fecha de inicio</ion-label>
+      <input type="date" [(ngModel)]="fechaInicio" [max]="hoy" class="native-input" />
+    </ion-item>
+
+  </ion-card>
+
+  <!-- Preview de fechas -->
+  <div class="preview-card">
+    <div class="preview-row">
+      <span>Inicio</span>
+      <strong>{{ fechaInicio | date:'dd/MM/yyyy' }}</strong>
+    </div>
+    <div class="preview-row">
+      <span>Fin estimado</span>
+      <strong>{{ fechaFinEstimada }}</strong>
+    </div>
+  </div>
+
+</ion-content>
+
+<ion-footer>
+  <ion-button expand="block" (click)="guardar()">
+    <ion-icon slot="start" name="save-outline"></ion-icon>
+    Crear periodo
+  </ion-button>
+</ion-footer>

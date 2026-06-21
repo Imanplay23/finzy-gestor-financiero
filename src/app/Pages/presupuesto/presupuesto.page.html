@@ -21,61 +21,104 @@
 
   <!-- ── PERIODO ── -->
   @if (segmento() === 'periodo') {
+
     @if (!periodoService.periodoActivo()) {
+      <!-- Sin periodo activo -->
       <div class="empty-state">
         <ion-icon name="calendar-outline" class="empty-icon"></ion-icon>
-        <p>No tienes un periodo activo.</p>
-        <ion-button fill="outline"><ion-icon name="add-outline"></ion-icon>Crear periodo</ion-button>
+        <h3>Sin periodo activo</h3>
+        <p>Crea un periodo para empezar a controlar tu presupuesto.</p>
+        <ion-button (click)="abrirNuevoPeriodo()">
+          <ion-icon slot="start" name="add-outline"></ion-icon>
+          Crear periodo
+        </ion-button>
       </div>
     } @else {
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>Periodo activo</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <div class="periodo-info">
-            <div class="periodo-row">
-              <span>Inicio</span>
-              <strong>{{ periodoService.periodoActivo()!.fechaInicio | date:'dd/MM/yyyy' }}</strong>
-            </div>
-            <div class="periodo-row">
-              <span>Fin</span>
-              <strong>{{ periodoService.periodoActivo()!.fechaFin | date:'dd/MM/yyyy' }}</strong>
-            </div>
-            <div class="periodo-row">
-              <span>Tipo</span>
-              <strong class="tipo-badge">{{ periodoService.periodoActivo()!.tipo }}</strong>
-            </div>
-            <div class="periodo-row">
-              <span>Presupuesto</span>
-              <strong>{{ periodoService.periodoActivo()!.presupuesto | appCurrency }}</strong>
-            </div>
-            <div class="periodo-row">
-              <span>Gastado</span>
-              <strong>{{ transaccionService.totalGastadoPeriodo() | appCurrency }}</strong>
-            </div>
-            <div class="periodo-row">
-              <span>Ingresado</span>
-              <strong>{{ transaccionService.totalIngresadoPeriodo() | appCurrency }}</strong>
+
+      <!-- Card periodo activo -->
+      <div class="periodo-activo-card">
+
+        <!-- Header con badge y acciones -->
+        <div class="periodo-header">
+          <div class="periodo-badge-wrap">
+            <span class="tipo-badge">{{ periodoService.periodoActivo()!.tipo }}</span>
+            <span class="activo-dot"></span>
+            <span class="activo-label">Activo</span>
+          </div>
+          <div class="periodo-actions">
+            <ion-button fill="clear" size="small" (click)="editarPresupuesto()">
+              <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+            </ion-button>
+            <ion-button fill="clear" size="small" color="danger" (click)="cerrarPeriodo()">
+              <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+
+        <!-- Fechas -->
+        <div class="periodo-fechas">
+          <span>{{ periodoService.periodoActivo()!.fechaInicio | date:'dd MMM' }}</span>
+          <div class="fechas-line"></div>
+          <span>{{ periodoService.periodoActivo()!.fechaFin | date:'dd MMM yyyy' }}</span>
+        </div>
+
+        <!-- Barra de progreso -->
+        <div class="progreso-section">
+          <div class="progreso-labels">
+            <span>{{ porcentajeUsado() | number:'1.0-0' }}% usado</span>
+            <span [style.color]="saldoDisponible() < 0 ? '#eb445a' : '#2dd36f'">
+              {{ saldoDisponible() | appCurrency }} disponible
+            </span>
+          </div>
+          <div class="progreso-bg">
+            <div class="progreso-fill"
+              [style.width.%]="porcentajeUsado()"
+              [style.background]="colorBarra()">
             </div>
           </div>
-        </ion-card-content>
-      </ion-card>
+        </div>
 
+        <!-- Resumen 3 cols -->
+        <div class="resumen-cols">
+          <div class="resumen-col">
+            <ion-icon name="wallet-outline" color="primary"></ion-icon>
+            <small>Presupuesto</small>
+            <strong>{{ periodoService.periodoActivo()!.presupuesto | appCurrency }}</strong>
+          </div>
+          <div class="resumen-col">
+            <ion-icon name="trending-down-outline" color="danger"></ion-icon>
+            <small>Gastado</small>
+            <strong>{{ transaccionService.totalGastadoPeriodo() | appCurrency }}</strong>
+          </div>
+          <div class="resumen-col">
+            <ion-icon name="trending-up-outline" color="success"></ion-icon>
+            <small>Ingresado</small>
+            <strong>{{ transaccionService.totalIngresadoPeriodo() | appCurrency }}</strong>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Historial -->
       @if (periodoService.historial().length > 0) {
         <div class="section-header"><h3>Historial</h3></div>
         <ion-list>
           @for (p of periodoService.historial(); track p.id) {
             <ion-item>
+              <ion-icon name="checkmark-circle-outline" slot="start" color="medium"></ion-icon>
               <ion-label>
-                <h2>{{ p.fechaInicio | date:'MMM yyyy' }}</h2>
-                <p>{{ p.tipo }} · {{ p.fechaInicio | date:'dd/MM' }} – {{ p.fechaFin | date:'dd/MM' }}</p>
+                <h2>{{ p.fechaInicio | date:'MMMM yyyy' | titlecase }}</h2>
+                <p>{{ p.tipo | titlecase }} · {{ p.fechaInicio | date:'dd/MM' }} – {{ p.fechaFin | date:'dd/MM' }}</p>
               </ion-label>
-              <ion-note slot="end" color="danger">{{ p.totalGastado | appCurrency }}</ion-note>
+              <div slot="end" class="historial-end">
+                <span class="historial-gasto">-{{ (p.totalGastado ?? 0) | appCurrency }}</span>
+                <span class="historial-ingreso">+{{ (p.totalIngresado ?? 0) | appCurrency }}</span>
+              </div>
             </ion-item>
           }
         </ion-list>
       }
+
     }
   }
 
@@ -83,7 +126,8 @@
   @if (segmento() === 'metas') {
     <div class="empty-state">
       <ion-icon name="trophy-outline" class="empty-icon"></ion-icon>
-      <p>Aún no tienes metas de ahorro.</p>
+      <h3>Sin metas de ahorro</h3>
+      <p>Define cuánto quieres ahorrar y haz seguimiento de tu progreso.</p>
       <ion-button fill="outline">
         <ion-icon slot="start" name="add-outline"></ion-icon>
         Nueva meta
@@ -95,7 +139,8 @@
   @if (segmento() === 'pasivos') {
     <div class="empty-state">
       <ion-icon name="card-outline" class="empty-icon"></ion-icon>
-      <p>No tienes pasivos registrados.</p>
+      <h3>Sin pasivos</h3>
+      <p>Registra tus deudas y cuotas para saber cuánto debes.</p>
       <ion-button fill="outline">
         <ion-icon slot="start" name="add-outline"></ion-icon>
         Nuevo pasivo
