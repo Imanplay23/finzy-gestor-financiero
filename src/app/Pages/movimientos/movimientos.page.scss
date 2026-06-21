@@ -1,102 +1,66 @@
-.filtros-row {
+.hub-grid {
   display: flex;
-  gap: 8px;
-  padding: 0 12px 8px;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+}
 
-  ion-select {
-    flex: 1;
-    background: var(--ion-card-background);
-    border-radius: 10px;
-    padding: 6px 10px;
-    font-size: 13px;
-    font-weight: 600;
-    border: 1px solid var(--ion-border-color);
+.hub-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 18px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  background: var(--ion-card-background);
+
+  &:active { transform: scale(0.98); }
+
+  &.danger {
+    border-color: rgba(235, 68, 90, 0.2);
+    .hub-icon-wrap { background: rgba(235, 68, 90, 0.1); ion-icon { color: #eb445a; } }
+    h2 { color: #eb445a; }
+  }
+
+  &.success {
+    border-color: rgba(45, 211, 111, 0.2);
+    .hub-icon-wrap { background: rgba(45, 211, 111, 0.1); ion-icon { color: #2dd36f; } }
+    h2 { color: #2dd36f; }
+  }
+
+  &.tertiary {
+    border-color: rgba(var(--ion-color-tertiary-rgb), 0.2);
+    .hub-icon-wrap { background: rgba(var(--ion-color-tertiary-rgb), 0.1); ion-icon { color: var(--ion-color-tertiary); } }
+    h2 { color: var(--ion-color-tertiary); }
   }
 }
 
-.cat-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 4px;
-  margin-right: 10px;
-  flex-shrink: 0;
-}
-
-.traspaso-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: rgba(var(--ion-color-tertiary-rgb), 0.12);
+.hub-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: 10px;
   flex-shrink: 0;
 
-  ion-icon {
+  ion-icon { font-size: 28px; }
+}
+
+.hub-info {
+  h2 {
     font-size: 18px;
-    color: var(--ion-color-tertiary);
-  }
-}
-
-.arrow-inline {
-  font-size: 12px;
-  vertical-align: middle;
-  margin: 0 2px;
-  color: var(--ion-color-medium);
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 64px 24px;
-  color: var(--ion-color-medium);
-
-  .empty-icon {
-    font-size: 56px;
-    margin-bottom: 12px;
-    opacity: 0.35;
+    font-weight: 700;
+    margin: 0 0 4px;
   }
 
-  p { font-size: 15px; margin: 0; }
-}
-
-ion-content { --padding-bottom: 100px; }
-
-ion-list {
-  background: transparent;
-
-  ion-item-sliding {
-    margin: 0 12px 6px;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
-  }
-
-  ion-item {
-    --border-radius: 12px;
-    --padding-start: 14px;
-    --inner-padding-end: 14px;
-  }
-}
-
-ion-note {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.eliminados-card {
-  margin: 12px;
-  border: 1px solid rgba(235, 68, 90, 0.25);
-  border-radius: 14px;
-
-  .card-title-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    span { font-size: 15px; font-weight: 700; }
-    ion-icon { font-size: 18px; }
+  p {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ion-color-medium);
+    margin: 0;
   }
 }
