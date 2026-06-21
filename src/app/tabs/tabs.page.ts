@@ -8,14 +8,10 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
-  homeOutline,
-  home,
-  listOutline,
-  list,
-  walletOutline,
-  wallet,
-  barChartOutline,
-  barChart,
+  homeOutline, home,
+  swapHorizontalOutline,
+  walletOutline, wallet,
+  barChartOutline, barChart,
 } from 'ionicons/icons';
 
 @Component({
@@ -27,7 +23,7 @@ export class TabsPage {
   constructor() {
     addIcons({
       homeOutline, home,
-      listOutline, list,
+      swapHorizontalOutline,
       walletOutline, wallet,
       barChartOutline, barChart,
     });

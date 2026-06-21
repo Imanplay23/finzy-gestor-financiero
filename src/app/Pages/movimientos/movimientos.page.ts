@@ -26,9 +26,9 @@ type Segmento = 'gastos' | 'ingresos' | 'traspasos';
 type Orden = 'fecha' | 'monto-desc' | 'monto-asc';
 
 @Component({
-  selector: 'app-gastos',
-  templateUrl: 'gastos.page.html',
-  styleUrls: ['gastos.page.scss'],
+  selector: 'app-movimientos',
+  templateUrl: 'movimientos.page.html',
+  styleUrls: ['movimientos.page.scss'],
   imports: [
     DatePipe, AppCurrencyPipe,
     IonHeader, IonToolbar, IonTitle, IonContent,
@@ -40,7 +40,7 @@ type Orden = 'fecha' | 'monto-desc' | 'monto-asc';
     IonFab, IonFabButton,
   ],
 })
-export class GastosPage implements OnInit, OnDestroy {
+export class MovimientosPage implements OnInit, OnDestroy {
   private modalCtrl = inject(ModalController);
   private toastCtrl = inject(ToastController);
 

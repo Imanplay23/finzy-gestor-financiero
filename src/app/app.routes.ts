@@ -16,8 +16,8 @@ export const routes: Routes = [
         loadComponent: () => import('./Pages/dashboard/dashboard.page').then((m) => m.DashboardPage),
       },
       {
-        path: 'gastos',
-        loadComponent: () => import('./Pages/gastos/gastos.page').then((m) => m.GastosPage),
+        path: 'movimientos',
+        loadComponent: () => import('./Pages/movimientos/movimientos.page').then((m) => m.MovimientosPage),
       },
       {
         path: 'presupuesto',
