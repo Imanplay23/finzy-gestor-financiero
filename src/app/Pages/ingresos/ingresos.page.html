@@ -1,0 +1,76 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/movimientos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Ingresos</ion-title>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Buscar..."
+      [value]="busqueda()"
+      (ionInput)="onBusqueda($event)"
+      animated="true">
+    </ion-searchbar>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <div class="filtros-row">
+      <ion-select placeholder="Categoría" (ionChange)="onCategoria($event)" interface="popover" value="todas">
+        <ion-select-option value="todas">Todas</ion-select-option>
+        @for (cat of categorias; track cat.id) {
+          <ion-select-option [value]="cat.id">{{ cat.nombre }}</ion-select-option>
+        }
+      </ion-select>
+      <ion-select placeholder="Ordenar" (ionChange)="onOrden($event)" interface="popover" value="fecha">
+        <ion-select-option value="fecha">Más reciente</ion-select-option>
+        <ion-select-option value="monto-desc">Mayor monto</ion-select-option>
+        <ion-select-option value="monto-asc">Menor monto</ion-select-option>
+      </ion-select>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  @if (ingresosFiltrados().length === 0) {
+    <div class="empty-state">
+      <ion-icon name="trending-up-outline" class="empty-icon"></ion-icon>
+      <p>Sin ingresos que mostrar</p>
+    </div>
+  }
+
+  <ion-list>
+    @for (t of ingresosFiltrados(); track t.id) {
+      <ion-item-sliding>
+        <ion-item>
+          <ion-label>
+            <h2>{{ t.descripcion }}</h2>
+            <p>{{ getCategoriaIngresoNombre(t.categoriaId) }} · {{ t.fecha | date:'dd/MM/yyyy' }} {{ t.hora }}</p>
+          </ion-label>
+          <ion-note slot="end" color="success">+{{ t.monto | appCurrency }}</ion-note>
+        </ion-item>
+
+        <ion-item-options side="start">
+          <ion-item-option color="primary" (click)="editar(t)">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+
+        <ion-item-options side="end">
+          <ion-item-option color="danger" (click)="eliminar(t.id)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    }
+  </ion-list>
+
+</ion-content>
+
+<ion-fab slot="fixed" vertical="bottom" horizontal="end">
+  <ion-fab-button color="success" (click)="abrirNuevo()">
+    <ion-icon name="add-outline"></ion-icon>
+  </ion-fab-button>
+</ion-fab>
