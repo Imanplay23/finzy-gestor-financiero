@@ -1,4 +1,4 @@
-import { Injectable, signal, effect } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 const STORAGE_KEY = 'finzy-dark-mode';
 
@@ -9,18 +9,16 @@ export class ThemeService {
   constructor() {
     const saved = localStorage.getItem(STORAGE_KEY);
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    this.darkMode.set(saved !== null ? saved === 'true' : prefersDark);
-    this.applyTheme(this.darkMode());
-
-    effect(() => {
-      const dark = this.darkMode();
-      this.applyTheme(dark);
-      localStorage.setItem(STORAGE_KEY, String(dark));
-    });
+    const initial = saved !== null ? saved === 'true' : prefersDark;
+    this.darkMode.set(initial);
+    this.applyTheme(initial);
   }
 
   toggle(): void {
-    this.darkMode.set(!this.darkMode());
+    const next = !this.darkMode();
+    this.darkMode.set(next);
+    this.applyTheme(next);
+    localStorage.setItem(STORAGE_KEY, String(next));
   }
 
   private applyTheme(dark: boolean): void {

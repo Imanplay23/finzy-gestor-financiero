@@ -1,16 +1,18 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
   Firestore, collection, collectionData,
-  doc, addDoc, deleteDoc, query, where, orderBy,
+  doc, addDoc, deleteDoc, getDoc, query, where, orderBy,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Traspaso } from '../models';
 import { AuthService } from './auth.service';
+import { CuentaService } from './cuenta.service';
 
 @Injectable({ providedIn: 'root' })
 export class TraspasoService {
   private firestore = inject(Firestore);
   private authService = inject(AuthService);
+  private cuentaService = inject(CuentaService);
 
   readonly traspasos = signal<Traspaso[]>([]);
   private sub: Subscription | null = null;
@@ -19,8 +21,7 @@ export class TraspasoService {
     this.detener();
     const uid = this.authService.uid!;
     const ref = collection(this.firestore, `usuarios/${uid}/traspasos`);
-    const q = query(
-      ref,
+    const q = query(ref,
       where('cuentaOrigenId', '==', cuentaId),
       orderBy('creadoEn', 'desc'),
     );
@@ -54,11 +55,24 @@ export class TraspasoService {
     };
     const ref = collection(this.firestore, `usuarios/${uid}/traspasos`);
     await addDoc(ref, nuevo);
+
+    // Débitar origen, acreditar destino
+    await this.cuentaService.actualizarSaldo(cuentaOrigenId, -monto);
+    await this.cuentaService.actualizarSaldo(cuentaDestinoId, monto);
   }
 
   async eliminar(id: string): Promise<void> {
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/traspasos/${id}`);
+
+    // Leer el traspaso antes de eliminar para revertir saldos
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const t = snap.data() as Omit<Traspaso, 'id'>;
+      await this.cuentaService.actualizarSaldo(t.cuentaOrigenId, t.monto);
+      await this.cuentaService.actualizarSaldo(t.cuentaDestinoId, -t.monto);
+    }
+
     await deleteDoc(ref);
   }
 }

@@ -4,6 +4,7 @@ export interface Cuenta {
   nombre: string;
   icono: IconoCuenta;
   color: string;
+  saldo: number;
   creadoEn: number;
 }
 

@@ -57,9 +57,18 @@ export class CuentaService {
     }
 
     const ref = collection(this.firestore, `usuarios/${uid}/cuentas`);
-    const nueva = { ...datos, uid, creadoEn: Date.now() };
+    const nueva = { ...datos, saldo: datos.saldo ?? 0, uid, creadoEn: Date.now() };
     const docRef = await addDoc(ref, nueva);
     return docRef.id;
+  }
+
+  async actualizarSaldo(id: string, delta: number): Promise<void> {
+    const uid = this.authService.uid!;
+    const cuenta = this.cuentas().find((c) => c.id === id);
+    if (!cuenta) return;
+    const nuevoSaldo = (cuenta.saldo ?? 0) + delta;
+    const ref = doc(this.firestore, `usuarios/${uid}/cuentas/${id}`);
+    await updateDoc(ref, { saldo: nuevoSaldo });
   }
 
   async actualizar(id: string, datos: Partial<Pick<Cuenta, 'nombre' | 'icono' | 'color'>>): Promise<void> {

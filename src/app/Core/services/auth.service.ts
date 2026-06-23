@@ -12,13 +12,27 @@ export class AuthService {
 
   readonly usuario = signal<Usuario | null>(null);
   readonly cargando = signal(true);
+  readonly displayName = signal<string>('Usuario');
+  readonly email = signal<string>('');
+
+  private _uid: string | null = null;
+
+  get uid(): string | null {
+    return this._uid;
+  }
 
   constructor() {
     onAuthStateChanged(this.auth, async (firebaseUser) => {
       if (firebaseUser) {
+        this._uid = firebaseUser.uid;
+        this.displayName.set(firebaseUser.displayName ?? 'Usuario');
+        this.email.set(firebaseUser.email ?? '');
         const usuario = await this.cargarOCrearUsuario(firebaseUser);
         this.usuario.set(usuario);
       } else {
+        this._uid = null;
+        this.displayName.set('Usuario');
+        this.email.set('');
         this.usuario.set(null);
       }
       this.cargando.set(false);
@@ -55,9 +69,5 @@ export class AuthService {
 
     await setDoc(ref, nuevo);
     return nuevo;
-  }
-
-  get uid(): string | null {
-    return this.auth.currentUser?.uid ?? null;
   }
 }
