@@ -31,7 +31,10 @@ export class CuentaService {
       const cuentas = data as Cuenta[];
       if (primeraVez && cuentas.length === 0) {
         primeraVez = false;
-        this.crear({ nombre: 'Principal', icono: 'wallet', color: '#6c63ff' });
+        this.crear({
+          nombre: 'Principal', icono: 'wallet', color: '#6c63ff',
+          saldo: 0
+        });
         return;
       }
       primeraVez = false;

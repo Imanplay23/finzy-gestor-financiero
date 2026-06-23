@@ -67,6 +67,7 @@ export class NuevaCuentaModal implements OnInit {
         nombre: this.nombre.trim(),
         icono: this.iconoSeleccionado,
         color: this.colorSeleccionado,
+        saldo: 0
       });
     }
 
