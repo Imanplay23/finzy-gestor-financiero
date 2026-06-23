@@ -12,20 +12,14 @@
     margin: 0 0 4px;
   }
 
-  .hero-balance {
-    font-size: 38px;
+  .hero-name {
+    font-size: 32px;
     font-weight: 900;
     letter-spacing: -1px;
     margin: 0 0 4px;
     background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-primary-tint));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-  }
-
-  .hero-sub {
-    color: var(--ion-color-medium);
-    font-size: 13px;
-    margin: 0;
   }
 }
 

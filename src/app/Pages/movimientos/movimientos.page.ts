@@ -97,11 +97,16 @@ export class MovimientosPage implements OnInit, OnDestroy {
     });
   }
 
-  ngOnInit(): void {
-    const periodo = this.periodoService.periodoActivo();
-    if (periodo) this.transaccionService.iniciar(periodo.id);
+  async ngOnInit(): Promise<void> {
     const cuenta = this.cuentaService.cuentaActiva();
-    if (cuenta) this.traspasoService.iniciar(cuenta.id);
+    if (cuenta) {
+      if (!this.periodoService.periodoActivo()) {
+        await this.periodoService.cargarPeriodoActivo(cuenta.id);
+      }
+      const periodo = this.periodoService.periodoActivo();
+      if (periodo) this.transaccionService.iniciar(periodo.id);
+      this.traspasoService.iniciar(cuenta.id);
+    }
   }
 
   ngOnDestroy(): void {

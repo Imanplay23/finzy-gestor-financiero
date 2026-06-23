@@ -11,10 +11,10 @@
 
 <ion-content class="ion-padding">
 
-  <!-- Hero balance -->
+  <!-- Bienvenida -->
   <div class="hero-card">
-    <p class="hero-label">Balance total</p>
-    <h2 class="hero-balance">{{ transaccionService.totalTodasCuentas() | appCurrency }}</h2>
+    <p class="hero-label">Bienvenido</p>
+    <h2 class="hero-name">{{ authService.displayName() }}</h2>
   </div>
 
   <!-- Selector de cuenta -->
