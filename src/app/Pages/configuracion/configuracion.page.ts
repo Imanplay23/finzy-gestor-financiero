@@ -101,7 +101,7 @@ export class ConfiguracionPage {
   }
 
   async reprogramarNotificaciones(): Promise<void> {
-    await this.notificationService.programarRecordatorios();
+    await this.notificationService.resetearAlertas();
     await this.mostrarToast('Notificaciones reprogramadas', 'success');
   }
 

@@ -61,6 +61,7 @@ export class AuthService {
 
     const nuevo: Usuario = {
       uid: firebaseUser.uid,
+      email: firebaseUser.email ?? '',
       divisa: 'DOP' as Divisa,
       tipoPeriodo: 'mensual' as TipoPeriodo,
       tema: 'claro',

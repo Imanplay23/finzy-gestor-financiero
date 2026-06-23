@@ -107,8 +107,8 @@
             <ion-item>
               <ion-icon name="checkmark-circle-outline" slot="start" color="medium"></ion-icon>
               <ion-label>
-                <h2>{{ p.fechaInicio | date:'MMMM yyyy' | titlecase }}</h2>
-                <p>{{ p.tipo | titlecase }} · {{ p.fechaInicio | date:'dd/MM' }} – {{ p.fechaFin | date:'dd/MM' }}</p>
+                <h2>{{ p.fechaInicio | date:'MMMM yyyy' }}</h2>
+                <p>{{ p.tipo }} · {{ p.fechaInicio | date:'dd/MM' }} – {{ p.fechaFin | date:'dd/MM' }}</p>
               </ion-label>
               <div slot="end" class="historial-end">
                 <span class="historial-gasto">-{{ (p.totalGastado ?? 0) | appCurrency }}</span>
