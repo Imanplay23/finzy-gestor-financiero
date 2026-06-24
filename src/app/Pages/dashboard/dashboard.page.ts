@@ -41,7 +41,9 @@ export class DashboardPage {
   saldoDisponible = computed<number | null>(() => {
     const periodo = this.periodoService.periodoActivo();
     if (!periodo) return null;
-    return periodo.presupuesto - this.transaccionService.totalGastadoPeriodo();
+    return periodo.presupuesto
+      + this.transaccionService.totalIngresadoPeriodo()
+      - this.transaccionService.totalGastadoPeriodo();
   });
 
   porcentajeUsado = computed(() => {

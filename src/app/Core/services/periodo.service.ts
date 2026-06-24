@@ -77,6 +77,25 @@ export class PeriodoService {
     this.periodoActivo.set(null);
   }
 
+  async ajustarPresupuestoPorTraspaso(cuentaId: string, delta: number): Promise<void> {
+    const uid = this.authService.uid!;
+    const ref = collection(this.firestore, `usuarios/${uid}/periodos`);
+    const q = query(ref, where('cuentaId', '==', cuentaId), where('activo', '==', true), limit(1));
+    const snap = await getDocs(q);
+    if (snap.empty) return;
+
+    const periodoDoc = snap.docs[0];
+    const datos = periodoDoc.data() as Periodo;
+    const nuevo = (datos.presupuesto ?? 0) + delta;
+    await updateDoc(periodoDoc.ref, { presupuesto: nuevo });
+
+    // Actualizar signal local si es el periodo actualmente activo
+    const actual = this.periodoActivo();
+    if (actual?.id === periodoDoc.id) {
+      this.periodoActivo.set({ ...actual, presupuesto: nuevo });
+    }
+  }
+
   async actualizarPresupuesto(periodoId: string, presupuesto: number): Promise<void> {
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/periodos/${periodoId}`);

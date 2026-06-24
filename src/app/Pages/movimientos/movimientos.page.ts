@@ -159,7 +159,7 @@ export class MovimientosPage {
     }
     const modal = await this.modalCtrl.create({
       component: NuevoGastoModal,
-      componentProps: { tipo: seg, periodoId: periodo.id },
+      componentProps: { tipo: seg === 'gastos' ? 'gasto' : 'ingreso', periodoId: periodo.id },
       breakpoints: [0, 0.85, 1],
       initialBreakpoint: 0.85,
     });
