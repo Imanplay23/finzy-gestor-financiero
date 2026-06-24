@@ -2,7 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   ModalController, ToastController,
-  IonHeader, IonToolbar, IonTitle, IonContent, IonFooter,
+  IonHeader, IonToolbar, IonTitle, IonContent,
   IonButtons, IonButton, IonItem, IonLabel, IonInput,
   IonSelect, IonSelectOption, IonIcon, IonCard, IonCardContent, IonNote,
 } from '@ionic/angular/standalone';
@@ -18,7 +18,7 @@ import { Cuenta } from '../../Core/models';
   styleUrls: ['nuevo-traspaso.modal.scss'],
   imports: [
     FormsModule,
-    IonHeader, IonToolbar, IonTitle, IonContent, IonFooter,
+    IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput,
     IonSelect, IonSelectOption, IonIcon, IonCard, IonCardContent, IonNote,
   ],

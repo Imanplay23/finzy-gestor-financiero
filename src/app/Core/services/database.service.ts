@@ -25,7 +25,7 @@ export class DatabaseService {
         this.cuentaService.iniciar();
       } else {
         this.cuentaService.detener();
-        this.periodoService.periodoActivo.set(null);
+        this.periodoService.detenerPeriodo();
         this.transaccionService.detener();
         this.traspasoService.detener();
       }
@@ -37,7 +37,7 @@ export class DatabaseService {
       if (!cuenta) return;
 
       this.traspasoService.iniciar(cuenta.id);
-      this.periodoService.cargarPeriodoActivo(cuenta.id);
+      this.periodoService.iniciarPeriodoActivo(cuenta.id);
       this.periodoService.cargarHistorial(cuenta.id);
     });
 
