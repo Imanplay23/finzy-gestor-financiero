@@ -2,7 +2,7 @@ import { Component, inject, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   ModalController, ToastController,
-  IonHeader, IonToolbar, IonTitle, IonContent, IonFooter,
+  IonHeader, IonToolbar, IonTitle, IonContent,
   IonButtons, IonButton, IonItem, IonLabel, IonInput, IonIcon,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -16,7 +16,7 @@ import { Cuenta, IconoCuenta, ICONOS_CUENTA, COLORES_CUENTA } from '../../Core/m
   styleUrls: ['nueva-cuenta.modal.scss'],
   imports: [
     FormsModule,
-    IonHeader, IonToolbar, IonTitle, IonContent, IonFooter,
+    IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput, IonIcon,
   ],
 })

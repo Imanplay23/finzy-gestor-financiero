@@ -164,6 +164,13 @@ export class MovimientosPage {
     );
   });
 
+  ionViewWillEnter(): void {
+    this.mostrarEliminados.set(false);
+    this.busqueda.set('');
+    this.busquedaTraspaso.set('');
+    this.categoriaFiltro.set('todas');
+  }
+
   constructor() {
     addIcons({
       trashOutline,
@@ -270,14 +277,30 @@ export class MovimientosPage {
       initialBreakpoint: 0.85,
     });
     await modal.present();
+    const { data } = await modal.onWillDismiss();
+    if (data?.guardado) {
+      await this.toast(t.tipo === 'gasto' ? 'Gasto actualizado' : 'Ingreso actualizado', 'success');
+    }
   }
 
-  async eliminar(id: string): Promise<void> {
-    await this.transaccionService.eliminar(id);
-    await this.toast(
-      'Eliminado. Puedes recuperarlo desde la papelera.',
-      'dark',
-    );
+  async eliminar(t: Transaccion): Promise<void> {
+    const label = t.tipo === 'gasto' ? 'gasto' : 'ingreso';
+    const alert = await this.alertCtrl.create({
+      header: `Eliminar ${label}`,
+      message: `¿Seguro que deseas eliminar este ${label}?`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Eliminar',
+          role: 'destructive',
+          handler: async () => {
+            await this.transaccionService.eliminar(t.id);
+            await this.toast('Eliminado. Puedes recuperarlo desde la papelera.', 'dark');
+          },
+        },
+      ],
+    });
+    await alert.present();
   }
 
   async eliminarTraspaso(id: string): Promise<void> {

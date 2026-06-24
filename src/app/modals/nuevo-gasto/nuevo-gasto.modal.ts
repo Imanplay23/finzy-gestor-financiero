@@ -2,7 +2,7 @@ import { Component, inject, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   ModalController, ToastController,
-  IonHeader, IonToolbar, IonTitle, IonContent, IonFooter,
+  IonHeader, IonToolbar, IonTitle, IonContent,
   IonButtons, IonButton, IonItem, IonLabel, IonInput,
   IonSelect, IonSelectOption, IonIcon, IonCard,
 } from '@ionic/angular/standalone';
@@ -17,7 +17,7 @@ import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, Transaccion } from '../../Core/mo
   styleUrls: ['nuevo-gasto.modal.scss'],
   imports: [
     FormsModule,
-    IonHeader, IonToolbar, IonTitle, IonContent, IonFooter,
+    IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput,
     IonSelect, IonSelectOption, IonIcon, IonCard,
   ],

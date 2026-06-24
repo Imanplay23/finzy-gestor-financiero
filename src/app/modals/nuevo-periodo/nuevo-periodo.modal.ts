@@ -2,7 +2,7 @@ import { Component, inject, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   ModalController, ToastController,
-  IonHeader, IonToolbar, IonTitle, IonContent, IonFooter,
+  IonHeader, IonToolbar, IonTitle, IonContent,
   IonButtons, IonButton, IonItem, IonLabel, IonInput,
   IonSelect, IonSelectOption, IonIcon, IonCard, IonCardContent,
   IonNote,
@@ -18,7 +18,7 @@ import { TipoPeriodo } from '../../Core/models';
   styleUrls: ['nuevo-periodo.modal.scss'],
   imports: [
     FormsModule,
-    IonHeader, IonToolbar, IonTitle, IonContent, IonFooter,
+    IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput,
     IonSelect, IonSelectOption, IonIcon, IonCard, IonCardContent,
     IonNote,

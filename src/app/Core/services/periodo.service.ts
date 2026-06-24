@@ -3,6 +3,7 @@ import {
   Firestore, collection, collectionData,
   doc, addDoc, updateDoc, query, where, orderBy, limit, getDocs,
 } from '@angular/fire/firestore';
+import { Subscription } from 'rxjs';
 import { Periodo, TipoPeriodo } from '../models';
 import { AuthService } from './auth.service';
 
@@ -11,10 +12,14 @@ export class PeriodoService {
   private firestore = inject(Firestore);
   private authService = inject(AuthService);
 
-  readonly periodoActivo = signal<Periodo | null>(null); // WritableSignal — DatabaseService lo resetea en logout
+  readonly periodoActivo = signal<Periodo | null>(null);
   readonly historial = signal<Periodo[]>([]);
 
-  async cargarPeriodoActivo(cuentaId: string): Promise<void> {
+  private periodoSub?: Subscription;
+
+  // Suscripción real-time: usa caché local de Firestore → respuesta inmediata
+  iniciarPeriodoActivo(cuentaId: string): void {
+    this.periodoSub?.unsubscribe();
     const uid = this.authService.uid!;
     const ref = collection(this.firestore, `usuarios/${uid}/periodos`);
     const q = query(ref,
@@ -22,13 +27,15 @@ export class PeriodoService {
       where('activo', '==', true),
       limit(1),
     );
-    const snap = await getDocs(q);
-    if (!snap.empty) {
-      const data = snap.docs[0].data() as Periodo;
-      this.periodoActivo.set({ ...data, id: snap.docs[0].id });
-    } else {
-      this.periodoActivo.set(null);
-    }
+    this.periodoSub = (collectionData(q, { idField: 'id' }) as any).subscribe(
+      (data: Periodo[]) => this.periodoActivo.set(data.length > 0 ? data[0] : null),
+    );
+  }
+
+  detenerPeriodo(): void {
+    this.periodoSub?.unsubscribe();
+    this.periodoSub = undefined;
+    this.periodoActivo.set(null);
   }
 
   async cargarHistorial(cuentaId: string): Promise<void> {
@@ -86,24 +93,15 @@ export class PeriodoService {
 
     const periodoDoc = snap.docs[0];
     const datos = periodoDoc.data() as Periodo;
-    const nuevo = (datos.presupuesto ?? 0) + delta;
-    await updateDoc(periodoDoc.ref, { presupuesto: nuevo });
-
-    // Actualizar signal local si es el periodo actualmente activo
-    const actual = this.periodoActivo();
-    if (actual?.id === periodoDoc.id) {
-      this.periodoActivo.set({ ...actual, presupuesto: nuevo });
-    }
+    await updateDoc(periodoDoc.ref, { presupuesto: (datos.presupuesto ?? 0) + delta });
+    // El listener real-time actualiza periodoActivo automáticamente
   }
 
   async actualizarPresupuesto(periodoId: string, presupuesto: number): Promise<void> {
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/periodos/${periodoId}`);
     await updateDoc(ref, { presupuesto });
-    const actual = this.periodoActivo();
-    if (actual?.id === periodoId) {
-      this.periodoActivo.set({ ...actual, presupuesto });
-    }
+    // El listener real-time actualiza periodoActivo automáticamente
   }
 
   porcentajeGastado(gastado: number, presupuesto: number): number {
