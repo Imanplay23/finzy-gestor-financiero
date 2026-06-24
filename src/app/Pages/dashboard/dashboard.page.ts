@@ -1,4 +1,4 @@
-import { Component, inject, computed, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
@@ -30,7 +30,7 @@ import { Cuenta } from '../../Core/models';
     IonCardTitle,
   ],
 })
-export class DashboardPage implements OnInit, OnDestroy {
+export class DashboardPage {
   private router = inject(Router);
 
   transaccionService = inject(TransaccionService);
@@ -68,28 +68,9 @@ export class DashboardPage implements OnInit, OnDestroy {
     });
   }
 
-  async ngOnInit(): Promise<void> {
-    await this.cargarDatosCuentaActiva();
-  }
-
-  ngOnDestroy(): void {
-    this.transaccionService.detener();
-  }
-
-  private async cargarDatosCuentaActiva(): Promise<void> {
-    const cuenta = this.cuentaService.cuentaActiva();
-    if (!cuenta) return;
-    await this.periodoService.cargarPeriodoActivo(cuenta.id);
-    const periodo = this.periodoService.periodoActivo();
-    if (periodo) this.transaccionService.iniciar(periodo.id);
-  }
-
-  async seleccionarCuenta(cuenta: Cuenta): Promise<void> {
+  seleccionarCuenta(cuenta: Cuenta): void {
     this.cuentaService.seleccionarCuenta(cuenta);
-    this.transaccionService.detener();
-    await this.periodoService.cargarPeriodoActivo(cuenta.id);
-    const periodo = this.periodoService.periodoActivo();
-    if (periodo) this.transaccionService.iniciar(periodo.id);
+    // DatabaseService reacciona al cambio de cuentaActiva automáticamente
   }
 
   irAConfiguracion(): void {

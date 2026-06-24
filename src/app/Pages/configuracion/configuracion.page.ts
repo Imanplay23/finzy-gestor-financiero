@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   AlertController, ToastController, ModalController,
   IonHeader, IonToolbar, IonTitle, IonContent,
@@ -21,7 +21,7 @@ import { CuentaService } from '../../Core/services/cuenta.service';
 import { AuthService } from '../../Core/services/auth.service';
 import { NotificationService } from '../../Core/services/notification.service';
 import { NuevaCuentaModal } from '../../modals/nueva-cuenta/nueva-cuenta.modal';
-import { Cuenta, TipoPeriodo } from '../../Core/models';
+import { Cuenta } from '../../Core/models';
 
 @Component({
   selector: 'app-configuracion',
@@ -46,6 +46,8 @@ export class ConfiguracionPage {
 
   readonly version = '1.0.0';
 
+  // displayName y email se leen directamente de authService.displayName() y authService.email() en el template
+
   constructor() {
     addIcons({
       moonOutline, sunnyOutline, calendarOutline, cashOutline,
@@ -55,15 +57,6 @@ export class ConfiguracionPage {
       briefcaseOutline, homeOutline, carOutline,
       notificationsOutline,
     });
-  }
-
-  get displayName(): string {
-    return this.authService.usuario()?.uid ? 'Usuario' : 'Usuario';
-  }
-
-  get email(): string {
-    const uid = this.authService.uid;
-    return uid ? uid.slice(0, 16) + '...' : '';
   }
 
   async abrirNuevaCuenta(cuenta?: Cuenta): Promise<void> {
