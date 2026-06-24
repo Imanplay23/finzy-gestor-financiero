@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
   Firestore, collection, collectionData,
-  doc, addDoc, deleteDoc, getDoc, query, where, orderBy, or,
+  doc, addDoc, deleteDoc, getDoc, query, where, or,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Traspaso } from '../models';
@@ -28,10 +28,12 @@ export class TraspasoService {
         where('cuentaOrigenId', '==', cuentaId),
         where('cuentaDestinoId', '==', cuentaId),
       ),
-      orderBy('creadoEn', 'desc'),
     );
     this.sub = (collectionData(q, { idField: 'id' }) as any).subscribe(
-      (data: Traspaso[]) => this.traspasos.set(data),
+      (data: Traspaso[]) => {
+        const ordenados = [...data].sort((a, b) => b.creadoEn - a.creadoEn);
+        this.traspasos.set(ordenados);
+      },
     );
   }
 

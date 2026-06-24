@@ -62,11 +62,8 @@
     }
   </div>
 
-</ion-content>
-
-<ion-footer>
-  <ion-button expand="block" (click)="guardar()">
+  <ion-button expand="block" (click)="guardar()" class="modal-btn">
     <ion-icon slot="start" name="save-outline"></ion-icon>
     {{ esEdicion ? 'Guardar cambios' : 'Crear cuenta' }}
   </ion-button>
-</ion-footer>
+</ion-content>

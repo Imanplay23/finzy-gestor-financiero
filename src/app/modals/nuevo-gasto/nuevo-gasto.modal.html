@@ -54,11 +54,9 @@
     </ion-item>
 
   </ion-card>
-</ion-content>
 
-<ion-footer>
-  <ion-button expand="block" [color]="tipo === 'gasto' ? 'danger' : 'success'" (click)="guardar()">
+  <ion-button expand="block" [color]="tipo === 'gasto' ? 'danger' : 'success'" (click)="guardar()" class="modal-btn">
     <ion-icon slot="start" name="save-outline"></ion-icon>
     {{ labelBoton }}
   </ion-button>
-</ion-footer>
+</ion-content>

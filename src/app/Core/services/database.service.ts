@@ -41,11 +41,11 @@ export class DatabaseService {
       this.periodoService.cargarHistorial(cuenta.id);
     });
 
-    // 3. Cuando cambia el periodo activo → suscribirse a sus transacciones
+    // 3. Solo re-suscribir cuando cambia el ID del periodo (no al cambiar presupuesto u otros campos)
     effect(() => {
-      const periodo = this.periodoService.periodoActivo();
-      if (periodo) {
-        this.transaccionService.iniciar(periodo.id);
+      const periodoId = this.periodoService.periodoActivo()?.id ?? null;
+      if (periodoId) {
+        this.transaccionService.iniciar(periodoId);
       } else {
         this.transaccionService.detener();
       }
