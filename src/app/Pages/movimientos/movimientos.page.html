@@ -179,47 +179,6 @@
       }
     </ion-list>
   }
-  <!-- ── GASTOS / INGRESOS ── -->
-
-  <ion-list>
-    @for (t of movimientosFiltrados(); track t.id) {
-    <ion-item-sliding>
-      <ion-item>
-        <div
-          slot="start"
-          class="cat-dot"
-          [style.background]="getCategoriaColor(t)"
-        ></div>
-        <ion-label>
-          <h2>{{ t.descripcion }}</h2>
-          <p>
-            {{ segmento() === 'gastos' ? getCategoriaGastoNombre(t.categoriaId)
-            : getCategoriaIngresoNombre(t.categoriaId) }} · {{ t.fecha |
-            date:'dd/MM/yyyy' }} {{ t.hora }}
-          </p>
-        </ion-label>
-        <ion-note
-          slot="end"
-          [style.color]="segmento() === 'ingresos' ? '#2dd36f' : 'var(--ion-color-danger)'"
-        >
-          {{ segmento() === 'ingresos' ? '+' : '-' }}{{ t.monto | appCurrency }}
-        </ion-note>
-      </ion-item>
-
-      <ion-item-options side="start">
-        <ion-item-option color="primary" (click)="editar(t)">
-          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
-        </ion-item-option>
-      </ion-item-options>
-
-      <ion-item-options side="end">
-        <ion-item-option color="danger" (click)="eliminar(t.id)">
-          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-        </ion-item-option>
-      </ion-item-options>
-    </ion-item-sliding>
-    }
-  </ion-list>
 </ion-content>
 
 <!-- FAB contextual: color e icono cambian según el segmento activo -->

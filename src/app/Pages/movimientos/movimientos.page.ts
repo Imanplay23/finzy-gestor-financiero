@@ -1,28 +1,59 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import {
-  ModalController, ToastController,
-  IonHeader, IonToolbar, IonTitle, IonContent,
-  IonButtons, IonButton, IonIcon, IonLabel, IonNote,
-  IonSegment, IonSegmentButton,
-  IonSearchbar, IonSelect, IonSelectOption,
-  IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
-  IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonBadge,
-  IonFab, IonFabButton,
+  ModalController,
+  ToastController,
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonContent,
+  IonButtons,
+  IonButton,
+  IonIcon,
+  IonLabel,
+  IonNote,
+  IonSegment,
+  IonSegmentButton,
+  IonSearchbar,
+  IonSelect,
+  IonSelectOption,
+  IonList,
+  IonItem,
+  IonItemSliding,
+  IonItemOptions,
+  IonItemOption,
+  IonCard,
+  IonCardHeader,
+  IonCardTitle,
+  IonCardContent,
+  IonBadge,
+  IonFab,
+  IonFabButton,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
-  trashOutline, createOutline, refreshOutline,
-  removeCircleOutline, addCircleOutline, swapHorizontalOutline,
-  receiptOutline, arrowForwardOutline, trendingUpOutline,
-} from 'ionicons/icons';import { TransaccionService } from '../../Core/services/transaccion.service';
+  trashOutline,
+  createOutline,
+  refreshOutline,
+  removeCircleOutline,
+  addCircleOutline,
+  swapHorizontalOutline,
+  receiptOutline,
+  arrowForwardOutline,
+  trendingUpOutline,
+} from 'ionicons/icons';
+import { TransaccionService } from '../../Core/services/transaccion.service';
 import { TraspasoService } from '../../Core/services/traspaso.service';
 import { PeriodoService } from '../../Core/services/periodo.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 import { NuevoGastoModal } from '../../modals/nuevo-gasto/nuevo-gasto.modal';
 import { NuevoTraspasoModal } from '../../modals/nuevo-traspaso/nuevo-traspaso.modal';
-import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, Transaccion } from '../../Core/models';
+import {
+  CATEGORIAS_GASTO,
+  CATEGORIAS_INGRESO,
+  Transaccion,
+} from '../../Core/models';
 
 type Segmento = 'gastos' | 'ingresos' | 'traspasos';
 type Orden = 'fecha' | 'monto-desc' | 'monto-asc';
@@ -32,14 +63,34 @@ type Orden = 'fecha' | 'monto-desc' | 'monto-asc';
   templateUrl: 'movimientos.page.html',
   styleUrls: ['movimientos.page.scss'],
   imports: [
-    DatePipe, AppCurrencyPipe,
-    IonHeader, IonToolbar, IonTitle, IonContent,
-    IonButtons, IonButton, IonIcon, IonLabel, IonNote,
-    IonSegment, IonSegmentButton,
-    IonSearchbar, IonSelect, IonSelectOption,
-    IonList, IonItem, IonItemSliding, IonItemOptions, IonItemOption,
-    IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonBadge,
-    IonFab, IonFabButton,
+    DatePipe,
+    AppCurrencyPipe,
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonContent,
+    IonButtons,
+    IonButton,
+    IonIcon,
+    IonLabel,
+    IonNote,
+    IonSegment,
+    IonSegmentButton,
+    IonSearchbar,
+    IonSelect,
+    IonSelectOption,
+    IonList,
+    IonItem,
+    IonItemSliding,
+    IonItemOptions,
+    IonItemOption,
+    IonCard,
+    IonCardHeader,
+    IonCardTitle,
+    IonCardContent,
+    IonBadge,
+    IonFab,
+    IonFabButton,
   ],
 })
 export class MovimientosPage {
@@ -79,8 +130,10 @@ export class MovimientosPage {
     const cat = this.categoriaFiltro();
     if (cat !== 'todas') lista = lista.filter((t) => t.categoriaId === cat);
     const ord = this.orden();
-    if (ord === 'monto-desc') lista = [...lista].sort((a, b) => b.monto - a.monto);
-    else if (ord === 'monto-asc') lista = [...lista].sort((a, b) => a.monto - b.monto);
+    if (ord === 'monto-desc')
+      lista = [...lista].sort((a, b) => b.monto - a.monto);
+    else if (ord === 'monto-asc')
+      lista = [...lista].sort((a, b) => a.monto - b.monto);
     return lista;
   });
 
@@ -91,19 +144,26 @@ export class MovimientosPage {
     const cat = this.categoriaFiltro();
     if (cat !== 'todas') lista = lista.filter((t) => t.categoriaId === cat);
     const ord = this.orden();
-    if (ord === 'monto-desc') lista = [...lista].sort((a, b) => b.monto - a.monto);
-    else if (ord === 'monto-asc') lista = [...lista].sort((a, b) => a.monto - b.monto);
+    if (ord === 'monto-desc')
+      lista = [...lista].sort((a, b) => b.monto - a.monto);
+    else if (ord === 'monto-asc')
+      lista = [...lista].sort((a, b) => a.monto - b.monto);
     return lista;
   });
 
   constructor() {
     addIcons({
-      trashOutline, createOutline, refreshOutline,
-      removeCircleOutline, addCircleOutline, swapHorizontalOutline,
-      receiptOutline, arrowForwardOutline, trendingUpOutline,
+      trashOutline,
+      createOutline,
+      refreshOutline,
+      removeCircleOutline,
+      addCircleOutline,
+      swapHorizontalOutline,
+      receiptOutline,
+      arrowForwardOutline,
+      trendingUpOutline,
     });
   }
-
 
   cambiarSegmento(ev: CustomEvent): void {
     this.segmento.set(ev.detail.value as Segmento);
@@ -111,14 +171,24 @@ export class MovimientosPage {
     this.categoriaFiltro.set('todas');
   }
 
-  onBusqueda(ev: CustomEvent): void { this.busqueda.set(ev.detail.value ?? ''); }
-  onCategoria(ev: CustomEvent): void { this.categoriaFiltro.set(ev.detail.value); }
-  onOrden(ev: CustomEvent): void { this.orden.set(ev.detail.value); }
-  toggleEliminados(): void { this.mostrarEliminados.update((v) => !v); }
+  onBusqueda(ev: CustomEvent): void {
+    this.busqueda.set(ev.detail.value ?? '');
+  }
+  onCategoria(ev: CustomEvent): void {
+    this.categoriaFiltro.set(ev.detail.value);
+  }
+  onOrden(ev: CustomEvent): void {
+    this.orden.set(ev.detail.value);
+  }
+  toggleEliminados(): void {
+    this.mostrarEliminados.update((v) => !v);
+  }
 
   getCategoriaColor(t: Transaccion): string {
     if (t.tipo === 'ingreso') return '#2dd36f';
-    return CATEGORIAS_GASTO.find((c) => c.id === t.categoriaId)?.color ?? '#9966FF';
+    return (
+      CATEGORIAS_GASTO.find((c) => c.id === t.categoriaId)?.color ?? '#9966FF'
+    );
   }
 
   getCategoriaGastoNombre(id: string): string {
@@ -138,7 +208,10 @@ export class MovimientosPage {
 
     if (seg === 'traspasos') {
       if (this.cuentaService.cuentas().length < 2) {
-        await this.toast('Necesitas al menos 2 cuentas para hacer un traspaso.', 'warning');
+        await this.toast(
+          'Necesitas al menos 2 cuentas para hacer un traspaso.',
+          'warning',
+        );
         return;
       }
       const modal = await this.modalCtrl.create({
@@ -154,12 +227,18 @@ export class MovimientosPage {
 
     const periodo = this.periodoService.periodoActivo();
     if (!periodo) {
-      await this.toast('Crea un periodo activo antes de registrar movimientos.', 'warning');
+      await this.toast(
+        'Crea un periodo activo antes de registrar movimientos.',
+        'warning',
+      );
       return;
     }
     const modal = await this.modalCtrl.create({
       component: NuevoGastoModal,
-      componentProps: { tipo: seg, periodoId: periodo.id },
+      componentProps: {
+        tipo: seg === 'gastos' ? 'gasto' : 'ingreso',
+        periodoId: periodo.id,
+      },
       breakpoints: [0, 0.85, 1],
       initialBreakpoint: 0.85,
     });
@@ -180,7 +259,10 @@ export class MovimientosPage {
 
   async eliminar(id: string): Promise<void> {
     await this.transaccionService.eliminar(id);
-    await this.toast('Eliminado. Puedes recuperarlo desde la papelera.', 'dark');
+    await this.toast(
+      'Eliminado. Puedes recuperarlo desde la papelera.',
+      'dark',
+    );
   }
 
   async eliminarTraspaso(id: string): Promise<void> {
@@ -193,7 +275,12 @@ export class MovimientosPage {
   }
 
   private async toast(msg: string, color: string): Promise<void> {
-    const t = await this.toastCtrl.create({ message: msg, duration: 2000, color, position: 'top' });
+    const t = await this.toastCtrl.create({
+      message: msg,
+      duration: 2000,
+      color,
+      position: 'top',
+    });
     await t.present();
   }
 }
