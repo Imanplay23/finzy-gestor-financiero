@@ -1,9 +1,9 @@
-import { Component, inject, effect } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
+import { DatabaseService } from './Core/services/database.service';
 import { NotificationService } from './Core/services/notification.service';
-import { TransaccionService } from './Core/services/transaccion.service';
 import { AuthService } from './Core/services/auth.service';
-import { CuentaService } from './Core/services/cuenta.service';
+import { TransaccionService } from './Core/services/transaccion.service';
 
 @Component({
   selector: 'app-root',
@@ -11,24 +11,11 @@ import { CuentaService } from './Core/services/cuenta.service';
   imports: [IonApp, IonRouterOutlet],
 })
 export class AppComponent {
-  private notificationService = inject(NotificationService);
-  private transaccionService = inject(TransaccionService);
-  private authService = inject(AuthService);
-  private cuentaService = inject(CuentaService);
-
-  constructor() {
-    effect(() => {
-      if (this.authService.usuario()) {
-        this.cuentaService.iniciar();
-        this.notificationService.init();
-      }
-    });
-
-    effect(() => {
-      const total = this.transaccionService.totalGastadoPeriodo();
-      if (total > 0) {
-        this.notificationService.verificarPresupuesto();
-      }
-    });
-  }
+  // Inyectar DatabaseService para que sus efectos arranquen al iniciar la app
+  constructor(
+    private db: DatabaseService,
+    private notificationService: NotificationService,
+    private authService: AuthService,
+    private transaccionService: TransaccionService,
+  ) {}
 }

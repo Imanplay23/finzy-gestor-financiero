@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
   ModalController, AlertController, ToastController,
@@ -35,7 +35,7 @@ type Segmento = 'periodo' | 'metas' | 'pasivos';
     IonFab, IonFabButton,
   ],
 })
-export class PresupuestoPage implements OnInit {
+export class PresupuestoPage {
   private modalCtrl = inject(ModalController);
   private alertCtrl = inject(AlertController);
   private toastCtrl = inject(ToastController);
@@ -74,16 +74,6 @@ export class PresupuestoPage implements OnInit {
       closeCircleOutline, createOutline, checkmarkCircleOutline,
       trendingDownOutline, trendingUpOutline, walletOutline,
     });
-  }
-
-  async ngOnInit(): Promise<void> {
-    const cuenta = this.cuentaService.cuentaActiva();
-    if (cuenta) {
-      await this.periodoService.cargarPeriodoActivo(cuenta.id);
-      await this.periodoService.cargarHistorial(cuenta.id);
-      const periodo = this.periodoService.periodoActivo();
-      if (periodo) this.transaccionService.iniciar(periodo.id);
-    }
   }
 
   cambiarSegmento(ev: CustomEvent): void {

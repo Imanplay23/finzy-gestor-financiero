@@ -11,7 +11,7 @@ export class PeriodoService {
   private firestore = inject(Firestore);
   private authService = inject(AuthService);
 
-  readonly periodoActivo = signal<Periodo | null>(null);
+  readonly periodoActivo = signal<Periodo | null>(null); // WritableSignal — DatabaseService lo resetea en logout
   readonly historial = signal<Periodo[]>([]);
 
   async cargarPeriodoActivo(cuentaId: string): Promise<void> {

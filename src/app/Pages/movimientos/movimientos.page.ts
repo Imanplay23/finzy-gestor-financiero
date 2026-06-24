@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import {
   ModalController, ToastController,
@@ -43,7 +43,7 @@ type Orden = 'fecha' | 'monto-desc' | 'monto-asc';
     IonFab, IonFabButton,
   ],
 })
-export class MovimientosPage implements OnInit, OnDestroy {
+export class MovimientosPage {
   private modalCtrl = inject(ModalController);
   private toastCtrl = inject(ToastController);
 
@@ -97,22 +97,6 @@ export class MovimientosPage implements OnInit, OnDestroy {
     });
   }
 
-  async ngOnInit(): Promise<void> {
-    const cuenta = this.cuentaService.cuentaActiva();
-    if (cuenta) {
-      if (!this.periodoService.periodoActivo()) {
-        await this.periodoService.cargarPeriodoActivo(cuenta.id);
-      }
-      const periodo = this.periodoService.periodoActivo();
-      if (periodo) this.transaccionService.iniciar(periodo.id);
-      this.traspasoService.iniciar(cuenta.id);
-    }
-  }
-
-  ngOnDestroy(): void {
-    this.transaccionService.detener();
-    this.traspasoService.detener();
-  }
 
   cambiarSegmento(ev: CustomEvent): void {
     this.segmento.set(ev.detail.value as Segmento);
