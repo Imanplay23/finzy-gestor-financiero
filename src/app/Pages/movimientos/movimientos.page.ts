@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import {
   ModalController,
   ToastController,
+  AlertController,
   IonHeader,
   IonToolbar,
   IonTitle,
@@ -96,6 +97,7 @@ type Orden = 'fecha' | 'monto-desc' | 'monto-asc';
 export class MovimientosPage {
   private modalCtrl = inject(ModalController);
   private toastCtrl = inject(ToastController);
+  private alertCtrl = inject(AlertController);
 
   transaccionService = inject(TransaccionService);
   traspasoService = inject(TraspasoService);
@@ -279,8 +281,22 @@ export class MovimientosPage {
   }
 
   async eliminarTraspaso(id: string): Promise<void> {
-    await this.traspasoService.eliminar(id);
-    await this.toast('Traspaso eliminado', 'dark');
+    const alert = await this.alertCtrl.create({
+      header: 'Eliminar traspaso',
+      message: '¿Seguro que deseas eliminar este traspaso? Se revertirán los saldos.',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Eliminar',
+          role: 'destructive',
+          handler: async () => {
+            await this.traspasoService.eliminar(id);
+            await this.toast('Traspaso eliminado', 'dark');
+          },
+        },
+      ],
+    });
+    await alert.present();
   }
 
   async restaurar(id: string): Promise<void> {

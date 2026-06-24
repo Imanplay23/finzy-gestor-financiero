@@ -54,7 +54,7 @@
               <div class="cuenta-stat-info">
                 <span class="cuenta-nombre">{{ c.nombre }}</span>
                 <span class="cuenta-monto">
-                  {{ (transaccionService.totalPorCuenta()[c.id] ?? 0) | appCurrency }}
+                  {{ (c.saldo ?? 0) | appCurrency }}
                 </span>
               </div>
             </div>

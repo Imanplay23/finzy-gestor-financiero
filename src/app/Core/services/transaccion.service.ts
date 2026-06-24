@@ -75,6 +75,7 @@ export class TransaccionService {
   private sub?: Subscription;
 
   iniciar(periodoId: string): void {
+    this.sub?.unsubscribe();
     const uid = this.authService.uid;
     if (!uid) return;
 
