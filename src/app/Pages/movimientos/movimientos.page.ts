@@ -14,9 +14,8 @@ import { addIcons } from 'ionicons';
 import {
   trashOutline, createOutline, refreshOutline,
   removeCircleOutline, addCircleOutline, swapHorizontalOutline,
-  receiptOutline, arrowForwardOutline,
-} from 'ionicons/icons';
-import { TransaccionService } from '../../Core/services/transaccion.service';
+  receiptOutline, arrowForwardOutline, trendingUpOutline,
+} from 'ionicons/icons';import { TransaccionService } from '../../Core/services/transaccion.service';
 import { TraspasoService } from '../../Core/services/traspaso.service';
 import { PeriodoService } from '../../Core/services/periodo.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
@@ -73,12 +72,20 @@ export class MovimientosPage {
     return 'swap-horizontal-outline';
   });
 
-  movimientosFiltrados = computed(() => {
-    const seg = this.segmento();
-    let lista = seg === 'gastos'
-      ? this.transaccionService.gastosCuentaActiva()
-      : this.transaccionService.ingresosCuentaActiva();
+  gastosFiltrados = computed(() => {
+    let lista = this.transaccionService.gastosCuentaActiva();
+    const b = this.busqueda().toLowerCase();
+    if (b) lista = lista.filter((t) => t.descripcion.toLowerCase().includes(b));
+    const cat = this.categoriaFiltro();
+    if (cat !== 'todas') lista = lista.filter((t) => t.categoriaId === cat);
+    const ord = this.orden();
+    if (ord === 'monto-desc') lista = [...lista].sort((a, b) => b.monto - a.monto);
+    else if (ord === 'monto-asc') lista = [...lista].sort((a, b) => a.monto - b.monto);
+    return lista;
+  });
 
+  ingresosFiltrados = computed(() => {
+    let lista = this.transaccionService.ingresosCuentaActiva();
     const b = this.busqueda().toLowerCase();
     if (b) lista = lista.filter((t) => t.descripcion.toLowerCase().includes(b));
     const cat = this.categoriaFiltro();
@@ -93,7 +100,7 @@ export class MovimientosPage {
     addIcons({
       trashOutline, createOutline, refreshOutline,
       removeCircleOutline, addCircleOutline, swapHorizontalOutline,
-      receiptOutline, arrowForwardOutline,
+      receiptOutline, arrowForwardOutline, trendingUpOutline,
     });
   }
 
