@@ -7,12 +7,14 @@ import { Subscription } from 'rxjs';
 import { Traspaso } from '../models';
 import { AuthService } from './auth.service';
 import { CuentaService } from './cuenta.service';
+import { PeriodoService } from './periodo.service';
 
 @Injectable({ providedIn: 'root' })
 export class TraspasoService {
   private firestore = inject(Firestore);
   private authService = inject(AuthService);
   private cuentaService = inject(CuentaService);
+  private periodoService = inject(PeriodoService);
 
   readonly traspasos = signal<Traspaso[]>([]);
   private sub: Subscription | null = null;
@@ -56,9 +58,11 @@ export class TraspasoService {
     const ref = collection(this.firestore, `usuarios/${uid}/traspasos`);
     await addDoc(ref, nuevo);
 
-    // Débitar origen, acreditar destino
+    // Débitar origen, acreditar destino (saldo y presupuesto del periodo)
     await this.cuentaService.actualizarSaldo(cuentaOrigenId, -monto);
     await this.cuentaService.actualizarSaldo(cuentaDestinoId, monto);
+    await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaOrigenId, -monto);
+    await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaDestinoId, monto);
   }
 
   async eliminar(id: string): Promise<void> {
@@ -71,6 +75,8 @@ export class TraspasoService {
       const t = snap.data() as Omit<Traspaso, 'id'>;
       await this.cuentaService.actualizarSaldo(t.cuentaOrigenId, t.monto);
       await this.cuentaService.actualizarSaldo(t.cuentaDestinoId, -t.monto);
+      await this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaOrigenId, t.monto);
+      await this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaDestinoId, -t.monto);
     }
 
     await deleteDoc(ref);
