@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
   Firestore, collection, collectionData,
-  doc, addDoc, deleteDoc, getDoc, query, where, orderBy,
+  doc, addDoc, deleteDoc, getDoc, query, where, orderBy, or,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Traspaso } from '../models';
@@ -24,7 +24,10 @@ export class TraspasoService {
     const uid = this.authService.uid!;
     const ref = collection(this.firestore, `usuarios/${uid}/traspasos`);
     const q = query(ref,
-      where('cuentaOrigenId', '==', cuentaId),
+      or(
+        where('cuentaOrigenId', '==', cuentaId),
+        where('cuentaDestinoId', '==', cuentaId),
+      ),
       orderBy('creadoEn', 'desc'),
     );
     this.sub = (collectionData(q, { idField: 'id' }) as any).subscribe(
