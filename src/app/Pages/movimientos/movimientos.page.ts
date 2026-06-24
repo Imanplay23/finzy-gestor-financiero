@@ -104,6 +104,7 @@ export class MovimientosPage {
 
   segmento = signal<Segmento>('gastos');
   busqueda = signal('');
+  busquedaTraspaso = signal('');
   categoriaFiltro = signal('todas');
   orden = signal<Orden>('fecha');
   mostrarEliminados = signal(false);
@@ -151,6 +152,16 @@ export class MovimientosPage {
     return lista;
   });
 
+  traspasosFiltrados = computed(() => {
+    const b = this.busquedaTraspaso().toLowerCase();
+    if (!b) return this.traspasoService.traspasos();
+    return this.traspasoService.traspasos().filter((t) =>
+      this.getNombreCuenta(t.cuentaOrigenId).toLowerCase().includes(b) ||
+      this.getNombreCuenta(t.cuentaDestinoId).toLowerCase().includes(b) ||
+      (t.nota ?? '').toLowerCase().includes(b),
+    );
+  });
+
   constructor() {
     addIcons({
       trashOutline,
@@ -168,11 +179,16 @@ export class MovimientosPage {
   cambiarSegmento(ev: CustomEvent): void {
     this.segmento.set(ev.detail.value as Segmento);
     this.busqueda.set('');
+    this.busquedaTraspaso.set('');
     this.categoriaFiltro.set('todas');
   }
 
   onBusqueda(ev: CustomEvent): void {
     this.busqueda.set(ev.detail.value ?? '');
+  }
+
+  onBusquedaTraspaso(ev: CustomEvent): void {
+    this.busquedaTraspaso.set(ev.detail.value ?? '');
   }
   onCategoria(ev: CustomEvent): void {
     this.categoriaFiltro.set(ev.detail.value);
