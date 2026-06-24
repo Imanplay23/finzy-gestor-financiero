@@ -131,38 +131,63 @@
     }
   }
 
-  <!-- ── GASTOS / INGRESOS ── -->
-  @if (segmento() !== 'traspasos') {
-    @if (movimientosFiltrados().length === 0) {
+  <!-- ── GASTOS ── -->
+  @if (segmento() === 'gastos') {
+    @if (gastosFiltrados().length === 0) {
       <div class="empty-state">
         <ion-icon name="receipt-outline" class="empty-icon"></ion-icon>
-        <p>Sin {{ segmento() }} que mostrar</p>
+        <p>Sin gastos que mostrar</p>
       </div>
     }
     <ion-list>
-      @for (t of movimientosFiltrados(); track t.id) {
+      @for (t of gastosFiltrados(); track t.id) {
         <ion-item-sliding>
           <ion-item>
             <div slot="start" class="cat-dot" [style.background]="getCategoriaColor(t)"></div>
             <ion-label>
               <h2>{{ t.descripcion }}</h2>
-              <p>
-                {{ segmento() === 'gastos' ? getCategoriaGastoNombre(t.categoriaId) : getCategoriaIngresoNombre(t.categoriaId) }}
-                · {{ t.fecha | date:'dd/MM/yyyy' }} {{ t.hora }}
-              </p>
+              <p>{{ getCategoriaGastoNombre(t.categoriaId) }} · {{ t.fecha | date:'dd/MM/yyyy' }} {{ t.hora }}</p>
             </ion-label>
-            <ion-note slot="end"
-              [style.color]="segmento() === 'ingresos' ? '#2dd36f' : 'var(--ion-color-danger)'">
-              {{ segmento() === 'ingresos' ? '+' : '-' }}{{ t.monto | appCurrency }}
-            </ion-note>
+            <ion-note slot="end" color="danger">-{{ t.monto | appCurrency }}</ion-note>
           </ion-item>
-
           <ion-item-options side="start">
             <ion-item-option color="primary" (click)="editar(t)">
               <ion-icon slot="icon-only" name="create-outline"></ion-icon>
             </ion-item-option>
           </ion-item-options>
+          <ion-item-options side="end">
+            <ion-item-option color="danger" (click)="eliminar(t.id)">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      }
+    </ion-list>
+  }
 
+  <!-- ── INGRESOS ── -->
+  @if (segmento() === 'ingresos') {
+    @if (ingresosFiltrados().length === 0) {
+      <div class="empty-state">
+        <ion-icon name="trending-up-outline" class="empty-icon"></ion-icon>
+        <p>Sin ingresos que mostrar</p>
+      </div>
+    }
+    <ion-list>
+      @for (t of ingresosFiltrados(); track t.id) {
+        <ion-item-sliding>
+          <ion-item>
+            <ion-label>
+              <h2>{{ t.descripcion }}</h2>
+              <p>{{ getCategoriaIngresoNombre(t.categoriaId) }} · {{ t.fecha | date:'dd/MM/yyyy' }} {{ t.hora }}</p>
+            </ion-label>
+            <ion-note slot="end" style="color: #2dd36f">+{{ t.monto | appCurrency }}</ion-note>
+          </ion-item>
+          <ion-item-options side="start">
+            <ion-item-option color="primary" (click)="editar(t)">
+              <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+            </ion-item-option>
+          </ion-item-options>
           <ion-item-options side="end">
             <ion-item-option color="danger" (click)="eliminar(t.id)">
               <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
