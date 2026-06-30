@@ -17,6 +17,7 @@ import { ThemeService } from '../../Core/services/theme.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 
 @Component({
+  standalone: true,
   selector: 'app-estadisticas',
   templateUrl: 'estadisticas.page.html',
   styleUrls: ['estadisticas.page.scss'],
