@@ -33,7 +33,10 @@
             [style.--chip-color]="c.color"
             (click)="seleccionarCuenta(c)">
             <ion-icon [name]="c.icono + '-outline'"></ion-icon>
-            <span>{{ c.nombre }}</span>
+            <div class="cuenta-chip-info">
+              <span class="cuenta-chip-nombre">{{ c.nombre }}</span>
+              <span class="cuenta-chip-saldo">{{ (c.saldo ?? 0) | appCurrency }}</span>
+            </div>
           </div>
         }
       </div>
@@ -51,30 +54,6 @@
       <span>Pasivos</span>
     </div>
   </div>
-
-  <!-- Resumen por cuenta (varias cuentas) -->
-  @if (cuentaService.cuentas().length > 1) {
-    <ion-card class="resumen-total-card">
-      <ion-card-content>
-        <div class="resumen-total-header">
-          <small>Por cuenta</small>
-        </div>
-        <div class="cuentas-row">
-          @for (c of cuentaService.cuentas(); track c.id) {
-            <div class="cuenta-stat">
-              <div class="cuenta-dot" [style.background]="c.color"></div>
-              <div class="cuenta-stat-info">
-                <span class="cuenta-nombre">{{ c.nombre }}</span>
-                <span class="cuenta-monto">
-                  {{ (c.saldo ?? 0) | appCurrency }}
-                </span>
-              </div>
-            </div>
-          }
-        </div>
-      </ion-card-content>
-    </ion-card>
-  }
 
   <!-- Sin presupuesto -->
   @if (!periodoService.periodoActivo()) {
@@ -110,10 +89,6 @@
       </div>
 
       <div class="progress-section">
-        <div class="progress-labels">
-          <span>{{ porcentajeUsado() | number:'1.0-0' }}% utilizado</span>
-          <span>{{ 100 - porcentajeUsado() | number:'1.0-0' }}% restante</span>
-        </div>
         <div class="progress-bg">
           <div
             class="progress-fill"
@@ -121,19 +96,19 @@
             [style.background]="colorBarra()">
           </div>
         </div>
+        <span class="progress-caption">{{ porcentajeUsado() | number:'1.0-0' }}% del presupuesto utilizado</span>
       </div>
     </div>
 
     <!-- Últimos gastos -->
-    <div class="section-header">
-      <h3>Últimos gastos</h3>
-    </div>
+    @if (transaccionService.gastosCuentaActiva().length > 0) {
+      <div class="section-header">
+        <h3>Últimos gastos</h3>
+        <button class="ver-todos" (click)="irAMovimientos()">Ver todos</button>
+      </div>
 
-    @if (transaccionService.gastosCuentaActiva().length === 0) {
-      <p class="empty-text">Sin gastos registrados aún.</p>
-    } @else {
       <div class="ultimos-gastos">
-        @for (gasto of transaccionService.gastosCuentaActiva().slice(0, 5); track gasto.id) {
+        @for (gasto of transaccionService.gastosCuentaActiva().slice(0, 3); track gasto.id) {
           <div class="gasto-row">
             <div class="gasto-info">
               <strong class="gasto-desc">{{ gasto.descripcion }}</strong>

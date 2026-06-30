@@ -14,7 +14,7 @@ import {
   createOutline, trashOutline, addCircleOutline,
   walletOutline, cardOutline, businessOutline, phonePortraitOutline,
   briefcaseOutline, homeOutline, carOutline,
-  notificationsOutline, pricetagsOutline, chevronForwardOutline,
+  notificationsOutline, pricetagsOutline, chevronForwardOutline, logoGoogle,
 } from 'ionicons/icons';
 import { ThemeService } from '../../Core/services/theme.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
@@ -56,7 +56,7 @@ export class ConfiguracionPage {
       createOutline, trashOutline, addCircleOutline,
       walletOutline, cardOutline, businessOutline, phonePortraitOutline,
       briefcaseOutline, homeOutline, carOutline,
-      notificationsOutline, pricetagsOutline, chevronForwardOutline,
+      notificationsOutline, pricetagsOutline, chevronForwardOutline, logoGoogle,
     });
   }
 
@@ -107,6 +107,15 @@ export class ConfiguracionPage {
   async reprogramarNotificaciones(): Promise<void> {
     await this.notificationService.resetearAlertas();
     await this.mostrarToast('Notificaciones reprogramadas', 'success');
+  }
+
+  async vincularConGoogle(): Promise<void> {
+    try {
+      await this.authService.vincularConGoogle();
+      await this.mostrarToast('Cuenta vinculada con Google', 'success');
+    } catch (e: any) {
+      await this.mostrarToast(e.message ?? 'No se pudo vincular la cuenta', 'danger');
+    }
   }
 
   async cerrarSesion(): Promise<void> {

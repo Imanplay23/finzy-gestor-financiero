@@ -25,3 +25,57 @@
   border: 1px dashed var(--ion-color-primary);
   border-radius: 12px;
 }
+
+.edit-panel {
+  background: var(--ion-card-background);
+  border: 1px solid var(--ion-border-color);
+  border-radius: 14px;
+  padding: 10px 12px 12px;
+  margin-bottom: 10px;
+
+  &.nuevo-panel {
+    border: 1px dashed var(--ion-color-primary);
+  }
+}
+
+.edit-input-item {
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+}
+
+.color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 4px 0 10px;
+}
+
+.color-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, box-shadow 0.15s;
+
+  ion-icon {
+    font-size: 16px;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  &.selected {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 2px var(--ion-background-color), 0 0 0 4px currentColor;
+  }
+}
+
+.edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
