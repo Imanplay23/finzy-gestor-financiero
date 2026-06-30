@@ -92,4 +92,8 @@ export class DashboardPage {
   irAPasivos(): void {
     this.router.navigate(['/tabs/pasivos']);
   }
+
+  irAMovimientos(): void {
+    this.router.navigate(['/tabs/movimientos']);
+  }
 }

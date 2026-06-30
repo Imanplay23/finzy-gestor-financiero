@@ -1,5 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Auth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, User } from '@angular/fire/auth';
+import {
+  Auth, GoogleAuthProvider, signInWithPopup, signInAnonymously,
+  linkWithPopup, signOut, onAuthStateChanged, User,
+} from '@angular/fire/auth';
 import { Firestore, doc, setDoc, getDoc } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
 import { Usuario, Divisa, TipoPeriodo } from '../models';
@@ -14,6 +17,7 @@ export class AuthService {
   readonly cargando = signal(true);
   readonly displayName = signal<string>('Usuario');
   readonly email = signal<string>('');
+  readonly esInvitado = signal(false);
 
   private _uid: string | null = null;
 
@@ -25,12 +29,14 @@ export class AuthService {
     onAuthStateChanged(this.auth, async (firebaseUser) => {
       if (firebaseUser) {
         this._uid = firebaseUser.uid;
-        this.displayName.set(firebaseUser.displayName ?? 'Usuario');
+        this.esInvitado.set(firebaseUser.isAnonymous);
+        this.displayName.set(firebaseUser.isAnonymous ? 'Invitado' : (firebaseUser.displayName ?? 'Usuario'));
         this.email.set(firebaseUser.email ?? '');
         const usuario = await this.cargarOCrearUsuario(firebaseUser);
         this.usuario.set(usuario);
       } else {
         this._uid = null;
+        this.esInvitado.set(false);
         this.displayName.set('Usuario');
         this.email.set('');
         this.usuario.set(null);
@@ -44,6 +50,19 @@ export class AuthService {
     const credencial = await signInWithPopup(this.auth, provider);
     await this.cargarOCrearUsuario(credencial.user);
     this.router.navigate(['/tabs/dashboard']);
+  }
+
+  async entrarComoInvitado(): Promise<void> {
+    const credencial = await signInAnonymously(this.auth);
+    await this.cargarOCrearUsuario(credencial.user);
+    this.router.navigate(['/tabs/dashboard']);
+  }
+
+  async vincularConGoogle(): Promise<void> {
+    if (!this.auth.currentUser) return;
+    const provider = new GoogleAuthProvider();
+    const credencial = await linkWithPopup(this.auth.currentUser, provider);
+    await this.cargarOCrearUsuario(credencial.user);
   }
 
   async cerrarSesion(): Promise<void> {

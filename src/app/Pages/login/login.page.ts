@@ -28,4 +28,13 @@ export class LoginPage {
       this.cargando = false;
     }
   }
+
+  async continuarSinCuenta(): Promise<void> {
+    this.cargando = true;
+    try {
+      await this.authService.entrarComoInvitado();
+    } finally {
+      this.cargando = false;
+    }
+  }
 }
