@@ -1,0 +1,122 @@
+import { Injectable, inject, signal, computed } from '@angular/core';
+import {
+  Firestore, collection, collectionData,
+  doc, addDoc, updateDoc, deleteDoc, query, orderBy, writeBatch,
+} from '@angular/fire/firestore';
+import { Subscription } from 'rxjs';
+import { AuthService } from './auth.service';
+import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, CATEGORIA_DIFERENCIA_CAJA } from '../models';
+
+export interface CategoriaDoc {
+  id: string;
+  uid: string;
+  tipo: 'gasto' | 'ingreso';
+  nombre: string;
+  icono: string;
+  color: string;
+  protegida: boolean;
+  especial?: 'diferencia_caja';
+  creadoEn: number;
+}
+
+export const MAX_CATEGORIAS = 10;
+
+@Injectable({ providedIn: 'root' })
+export class CategoriaService {
+  private firestore = inject(Firestore);
+  private authService = inject(AuthService);
+
+  private _categorias = signal<CategoriaDoc[]>([]);
+
+  readonly categoriasGasto = computed(() =>
+    this._categorias().filter((c) => c.tipo === 'gasto' && !c.especial));
+  readonly categoriasIngreso = computed(() =>
+    this._categorias().filter((c) => c.tipo === 'ingreso'));
+  readonly categoriaDiferenciaCaja = computed(() =>
+    this._categorias().find((c) => c.especial === 'diferencia_caja'));
+
+  private sub?: Subscription;
+  private sembrando = false;
+
+  iniciar(): void {
+    this.sub?.unsubscribe();
+    const uid = this.authService.uid;
+    if (!uid) return;
+
+    const ref = collection(this.firestore, `usuarios/${uid}/categorias`);
+    const q = query(ref, orderBy('creadoEn', 'asc'));
+
+    this.sub = collectionData(q, { idField: 'id' }).subscribe((data) => {
+      const cats = data as CategoriaDoc[];
+      if (cats.length === 0 && !this.sembrando) {
+        this.sembrando = true;
+        this.sembrarDefaults(uid).finally(() => (this.sembrando = false));
+        return;
+      }
+      this._categorias.set(cats);
+    });
+  }
+
+  detener(): void {
+    this.sub?.unsubscribe();
+    this._categorias.set([]);
+  }
+
+  private async sembrarDefaults(uid: string): Promise<void> {
+    const ref = collection(this.firestore, `usuarios/${uid}/categorias`);
+    const batch = writeBatch(this.firestore);
+    let t = Date.now();
+
+    for (const c of CATEGORIAS_GASTO) {
+      batch.set(doc(ref), {
+        uid, tipo: 'gasto', nombre: c.nombre, icono: c.icono, color: c.color,
+        protegida: c.id === 'otros', creadoEn: t++,
+      });
+    }
+    batch.set(doc(ref), {
+      uid, tipo: 'gasto', nombre: CATEGORIA_DIFERENCIA_CAJA.nombre,
+      icono: CATEGORIA_DIFERENCIA_CAJA.icono, color: CATEGORIA_DIFERENCIA_CAJA.color,
+      protegida: true, especial: 'diferencia_caja', creadoEn: t++,
+    });
+    for (const c of CATEGORIAS_INGRESO) {
+      batch.set(doc(ref), {
+        uid, tipo: 'ingreso', nombre: c.nombre, icono: 'cash-outline', color: '#2dd36f',
+        protegida: c.id === 'otros', creadoEn: t++,
+      });
+    }
+
+    await batch.commit();
+  }
+
+  async agregar(tipo: 'gasto' | 'ingreso', nombre: string, icono: string, color: string): Promise<void> {
+    const uid = this.authService.uid!;
+    const actuales = tipo === 'gasto' ? this.categoriasGasto() : this.categoriasIngreso();
+    if (actuales.length >= MAX_CATEGORIAS) {
+      throw new Error(`Máximo ${MAX_CATEGORIAS} categorías de ${tipo === 'gasto' ? 'gastos' : 'ingresos'}`);
+    }
+    const ref = collection(this.firestore, `usuarios/${uid}/categorias`);
+    await addDoc(ref, { uid, tipo, nombre, icono, color, protegida: false, creadoEn: Date.now() });
+  }
+
+  async editar(id: string, datos: Partial<Pick<CategoriaDoc, 'nombre' | 'icono' | 'color'>>): Promise<void> {
+    const uid = this.authService.uid!;
+    const ref = doc(this.firestore, `usuarios/${uid}/categorias/${id}`);
+    await updateDoc(ref, datos);
+  }
+
+  async eliminar(id: string): Promise<void> {
+    const cat = this._categorias().find((c) => c.id === id);
+    if (cat?.protegida) throw new Error('Esta categoría no se puede eliminar');
+    const uid = this.authService.uid!;
+    const ref = doc(this.firestore, `usuarios/${uid}/categorias/${id}`);
+    await deleteDoc(ref);
+  }
+
+  nombrePorId(id: string): string {
+    return this._categorias().find((c) => c.id === id)?.nombre ?? id;
+  }
+
+  colorPorId(id: string): string {
+    return this._categorias().find((c) => c.id === id)?.color ?? '#9966FF';
+  }
+}

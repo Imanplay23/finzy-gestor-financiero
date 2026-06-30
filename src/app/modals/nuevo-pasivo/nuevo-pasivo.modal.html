@@ -1,0 +1,45 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="cancelar()">
+        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ esEdicion ? 'Editar pasivo' : 'Nuevo pasivo' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card class="form-card">
+
+    <ion-item lines="full">
+      <ion-label position="stacked">Descripción</ion-label>
+      <ion-input
+        [(ngModel)]="descripcion"
+        placeholder="Ej: Préstamo del carro, Tarjeta de crédito"
+        maxlength="40">
+      </ion-input>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-label position="stacked">Monto total</ion-label>
+      <ion-input
+        type="number"
+        [(ngModel)]="montoTotal"
+        placeholder="0.00"
+        min="0">
+      </ion-input>
+    </ion-item>
+
+    <ion-item lines="none">
+      <ion-label position="stacked">Fecha de vencimiento</ion-label>
+      <input type="date" [(ngModel)]="fechaVencimiento" [min]="hoy" class="native-input" />
+    </ion-item>
+
+  </ion-card>
+
+  <ion-button expand="block" color="warning" (click)="guardar()" class="modal-btn">
+    <ion-icon slot="start" name="save-outline"></ion-icon>
+    {{ esEdicion ? 'Guardar cambios' : 'Crear pasivo' }}
+  </ion-button>
+</ion-content>

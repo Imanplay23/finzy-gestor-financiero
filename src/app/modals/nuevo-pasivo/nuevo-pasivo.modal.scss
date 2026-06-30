@@ -1,0 +1,46 @@
+.form-card {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--ion-border-color);
+  box-shadow: var(--shadow-sm);
+  margin: 0 0 16px;
+
+  ion-item {
+    --background: var(--ion-card-background);
+    --border-color: var(--ion-border-color);
+    --min-height: 60px;
+  }
+
+  ion-label {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--ion-color-medium) !important;
+  }
+}
+
+.native-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--ion-text-color);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 8px 0;
+  width: 100%;
+
+  &::-webkit-calendar-picker-indicator {
+    filter: var(--picker-icon-filter);
+    cursor: pointer;
+    opacity: 0.6;
+  }
+}
+
+.modal-btn {
+  --border-radius: 14px;
+  font-weight: 700;
+  font-size: 15px;
+  height: 52px;
+  margin: 0 0 8px;
+}

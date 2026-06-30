@@ -42,19 +42,17 @@ import {
   receiptOutline,
   arrowForwardOutline,
   trendingUpOutline,
+  helpCircleOutline,
 } from 'ionicons/icons';
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { TraspasoService } from '../../Core/services/traspaso.service';
 import { PeriodoService } from '../../Core/services/periodo.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
+import { CategoriaService } from '../../Core/services/categoria.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 import { NuevoGastoModal } from '../../modals/nuevo-gasto/nuevo-gasto.modal';
 import { NuevoTraspasoModal } from '../../modals/nuevo-traspaso/nuevo-traspaso.modal';
-import {
-  CATEGORIAS_GASTO,
-  CATEGORIAS_INGRESO,
-  Transaccion,
-} from '../../Core/models';
+import { Transaccion } from '../../Core/models';
 
 type Segmento = 'gastos' | 'ingresos' | 'traspasos';
 type Orden = 'fecha' | 'monto-desc' | 'monto-asc';
@@ -103,6 +101,7 @@ export class MovimientosPage {
   traspasoService = inject(TraspasoService);
   periodoService = inject(PeriodoService);
   cuentaService = inject(CuentaService);
+  categoriaService = inject(CategoriaService);
 
   segmento = signal<Segmento>('gastos');
   busqueda = signal('');
@@ -111,8 +110,8 @@ export class MovimientosPage {
   orden = signal<Orden>('fecha');
   mostrarEliminados = signal(false);
 
-  readonly categoriasGasto = CATEGORIAS_GASTO;
-  readonly categoriasIngreso = CATEGORIAS_INGRESO;
+  get categoriasGasto() { return this.categoriaService.categoriasGasto(); }
+  get categoriasIngreso() { return this.categoriaService.categoriasIngreso(); }
 
   fabColor = computed(() => {
     if (this.segmento() === 'gastos') return 'danger';
@@ -182,6 +181,7 @@ export class MovimientosPage {
       receiptOutline,
       arrowForwardOutline,
       trendingUpOutline,
+      helpCircleOutline,
     });
   }
 
@@ -211,17 +211,15 @@ export class MovimientosPage {
 
   getCategoriaColor(t: Transaccion): string {
     if (t.tipo === 'ingreso') return '#2dd36f';
-    return (
-      CATEGORIAS_GASTO.find((c) => c.id === t.categoriaId)?.color ?? '#9966FF'
-    );
+    return this.categoriaService.colorPorId(t.categoriaId);
   }
 
   getCategoriaGastoNombre(id: string): string {
-    return CATEGORIAS_GASTO.find((c) => c.id === id)?.nombre ?? id;
+    return this.categoriaService.nombrePorId(id);
   }
 
   getCategoriaIngresoNombre(id: string): string {
-    return CATEGORIAS_INGRESO.find((c) => c.id === id)?.nombre ?? id;
+    return this.categoriaService.nombrePorId(id);
   }
 
   getNombreCuenta(id: string): string {
@@ -265,6 +263,28 @@ export class MovimientosPage {
       initialBreakpoint: 0.85,
     });
     await modal.present();
+  }
+
+  async abrirDiferenciaCaja(): Promise<void> {
+    const periodo = this.periodoService.periodoActivo();
+    if (!periodo) {
+      await this.toast('Crea un periodo activo antes de registrar movimientos.', 'warning');
+      return;
+    }
+    const diferencia = this.categoriaService.categoriaDiferenciaCaja();
+    if (!diferencia) {
+      await this.toast('No se encontró la categoría de diferencia de caja.', 'danger');
+      return;
+    }
+    const modal = await this.modalCtrl.create({
+      component: NuevoGastoModal,
+      componentProps: { tipo: 'gasto', periodoId: periodo.id, categoriaIdPreset: diferencia.id },
+      breakpoints: [0, 0.85, 1],
+      initialBreakpoint: 0.85,
+    });
+    await modal.present();
+    const { data } = await modal.onWillDismiss();
+    if (data?.guardado) await this.toast('Diferencia de caja registrada', 'success');
   }
 
   async editar(t: Transaccion): Promise<void> {

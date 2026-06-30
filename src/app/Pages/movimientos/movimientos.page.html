@@ -218,3 +218,11 @@
     <ion-icon [name]="fabIcon()"></ion-icon>
   </ion-fab-button>
 </ion-fab>
+
+@if (segmento() === 'gastos') {
+  <ion-fab slot="fixed" vertical="bottom" horizontal="start">
+    <ion-fab-button size="small" color="medium" (click)="abrirDiferenciaCaja()">
+      <ion-icon name="help-circle-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+}

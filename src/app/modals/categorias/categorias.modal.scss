@@ -1,0 +1,27 @@
+.contador {
+  font-size: 12px;
+  color: var(--ion-color-medium);
+  font-weight: 600;
+  margin: 0 0 12px 4px;
+}
+
+.cat-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tag-protegida {
+  font-size: 10px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.nuevo-item {
+  margin-top: 8px;
+  --border-radius: 12px;
+  border: 1px dashed var(--ion-color-primary);
+  border-radius: 12px;
+}

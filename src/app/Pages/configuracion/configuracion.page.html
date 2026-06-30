@@ -62,12 +62,29 @@
       </ion-item-sliding>
     }
 
-    @if (cuentaService.cuentas().length < 5) {
-      <ion-item button (click)="abrirNuevaCuenta()">
-        <ion-icon slot="start" name="add-circle-outline" color="primary"></ion-icon>
-        <ion-label color="primary">Agregar cuenta</ion-label>
-      </ion-item>
-    }
+    <ion-item button (click)="abrirNuevaCuenta()">
+      <ion-icon slot="start" name="add-circle-outline" color="primary"></ion-icon>
+      <ion-label color="primary">Agregar cuenta</ion-label>
+    </ion-item>
+  </ion-card>
+
+  <!-- Categorías -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Categorías</ion-card-title>
+    </ion-card-header>
+
+    <ion-item button (click)="abrirCategorias('gasto')">
+      <ion-icon slot="start" name="pricetags-outline" color="danger"></ion-icon>
+      <ion-label>Categorías de gastos</ion-label>
+      <ion-icon slot="end" name="chevron-forward-outline" color="medium"></ion-icon>
+    </ion-item>
+
+    <ion-item button lines="none" (click)="abrirCategorias('ingreso')">
+      <ion-icon slot="start" name="pricetags-outline" color="success"></ion-icon>
+      <ion-label>Categorías de ingresos</ion-label>
+      <ion-icon slot="end" name="chevron-forward-outline" color="medium"></ion-icon>
+    </ion-item>
   </ion-card>
 
   <!-- Notificaciones -->

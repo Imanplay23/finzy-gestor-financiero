@@ -11,6 +11,7 @@ import {
   settingsOutline,
   walletOutline, cardOutline, cashOutline, businessOutline,
   phonePortraitOutline, briefcaseOutline, homeOutline, carOutline,
+  flagOutline,
 } from 'ionicons/icons';
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { PeriodoService } from '../../Core/services/periodo.service';
@@ -67,6 +68,7 @@ export class DashboardPage {
       settingsOutline,
       walletOutline, cardOutline, cashOutline, businessOutline,
       phonePortraitOutline, briefcaseOutline, homeOutline, carOutline,
+      flagOutline,
     });
   }
 
@@ -81,5 +83,13 @@ export class DashboardPage {
 
   irAPresupuesto(): void {
     this.router.navigate(['/tabs/presupuesto']);
+  }
+
+  irAMetas(): void {
+    this.router.navigate(['/tabs/metas']);
+  }
+
+  irAPasivos(): void {
+    this.router.navigate(['/tabs/pasivos']);
   }
 }

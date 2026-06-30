@@ -9,7 +9,8 @@ import {
 import { addIcons } from 'ionicons';
 import { saveOutline, closeOutline } from 'ionicons/icons';
 import { TransaccionService } from '../../Core/services/transaccion.service';
-import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, Transaccion } from '../../Core/models';
+import { CategoriaService } from '../../Core/services/categoria.service';
+import { Transaccion } from '../../Core/models';
 
 @Component({
   selector: 'app-nuevo-gasto-modal',
@@ -26,10 +27,12 @@ export class NuevoGastoModal implements OnInit {
   private modalCtrl = inject(ModalController);
   private toastCtrl = inject(ToastController);
   private transaccionService = inject(TransaccionService);
+  categoriaService = inject(CategoriaService);
 
   @Input() tipo: 'gasto' | 'ingreso' = 'gasto';
   @Input() transaccion: Transaccion | null = null;
   @Input() periodoId!: string;
+  @Input() categoriaIdPreset: string | null = null;
 
   hoy = new Date().toISOString().split('T')[0];
 
@@ -40,7 +43,7 @@ export class NuevoGastoModal implements OnInit {
   horaInput = new Date().toTimeString().slice(0, 5);
 
   get categorias() {
-    return this.tipo === 'gasto' ? CATEGORIAS_GASTO : CATEGORIAS_INGRESO;
+    return this.tipo === 'gasto' ? this.categoriaService.categoriasGasto() : this.categoriaService.categoriasIngreso();
   }
 
   get esEdicion(): boolean {
@@ -69,6 +72,9 @@ export class NuevoGastoModal implements OnInit {
       this.categoriaId = this.transaccion.categoriaId;
       this.fechaInput = this.transaccion.fecha;
       this.horaInput = this.transaccionService.hora12aInput(this.transaccion.hora);
+    } else if (this.categoriaIdPreset) {
+      this.categoriaId = this.categoriaIdPreset;
+      this.descripcion = 'Diferencia de caja';
     }
   }
 
