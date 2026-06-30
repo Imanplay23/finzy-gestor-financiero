@@ -40,6 +40,18 @@
     </ion-card-content>
   </ion-card>
 
+  <!-- Accesos rápidos -->
+  <div class="quick-links">
+    <div class="quick-link" (click)="irAMetas()">
+      <ion-icon name="flag-outline"></ion-icon>
+      <span>Metas</span>
+    </div>
+    <div class="quick-link" (click)="irAPasivos()">
+      <ion-icon name="card-outline"></ion-icon>
+      <span>Pasivos</span>
+    </div>
+  </div>
+
   <!-- Resumen por cuenta (varias cuentas) -->
   @if (cuentaService.cuentas().length > 1) {
     <ion-card class="resumen-total-card">

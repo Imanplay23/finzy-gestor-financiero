@@ -7,8 +7,6 @@ import { Subscription } from 'rxjs';
 import { Cuenta } from '../models';
 import { AuthService } from './auth.service';
 
-const MAX_CUENTAS = 5;
-
 @Injectable({ providedIn: 'root' })
 export class CuentaService {
   private firestore = inject(Firestore);
@@ -55,10 +53,6 @@ export class CuentaService {
 
   async crear(datos: Omit<Cuenta, 'id' | 'uid' | 'creadoEn'>): Promise<string> {
     const uid = this.authService.uid!;
-    if (this.cuentas().length >= MAX_CUENTAS) {
-      throw new Error(`Máximo ${MAX_CUENTAS} cuentas permitidas`);
-    }
-
     const ref = collection(this.firestore, `usuarios/${uid}/cuentas`);
     const nueva = { ...datos, saldo: datos.saldo ?? 0, uid, creadoEn: Date.now() };
     const docRef = await addDoc(ref, nueva);

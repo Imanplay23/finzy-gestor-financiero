@@ -1,0 +1,95 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Pasivos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  @if (pasivoService.pasivos().length === 0) {
+    <div class="empty-state">
+      <ion-icon name="card-outline" class="empty-icon"></ion-icon>
+      <p>No tienes pasivos registrados.</p>
+      <p class="empty-sub">Registra préstamos o deudas para llevar su seguimiento.</p>
+    </div>
+  }
+
+  @if (pasivoService.pasivosActivos().length > 0) {
+    <ion-card class="resumen-deuda">
+      <ion-card-content>
+        <small>Deuda total pendiente</small>
+        <strong>{{ pasivoService.totalDeuda() | appCurrency }}</strong>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="section-header">
+      <h3>Pendientes</h3>
+    </div>
+    @for (p of pasivoService.pasivosActivos(); track p.id) {
+      <ion-item-sliding>
+        <ion-item class="pasivo-card" lines="none" button (click)="abonar(p)">
+          <ion-label>
+            <div class="pasivo-top">
+              <h2>{{ p.descripcion }}</h2>
+              @if (vencido(p)) {
+                <ion-icon name="alert-circle-outline" color="danger" class="vencido-icon"></ion-icon>
+              }
+              <span class="pasivo-fecha" [class.vencido]="vencido(p)">
+                Vence {{ p.fechaVencimiento | date:'dd/MM/yyyy' }}
+              </span>
+            </div>
+            <div class="pasivo-progress-bg">
+              <div class="pasivo-progress-fill" [style.width.%]="porcentaje(p)"></div>
+            </div>
+            <div class="pasivo-bottom">
+              <span>{{ p.montoPagado | appCurrency }} de {{ p.montoTotal | appCurrency }}</span>
+              <span class="pasivo-pct">{{ porcentaje(p) | number:'1.0-0' }}%</span>
+            </div>
+          </ion-label>
+        </ion-item>
+        <ion-item-options side="end">
+          <ion-item-option color="primary" (click)="editar(p)">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-item-option>
+          <ion-item-option color="danger" (click)="eliminar(p)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    }
+  }
+
+  @if (pasivoService.pasivosLiquidados().length > 0) {
+    <div class="section-header">
+      <h3>Liquidados</h3>
+    </div>
+    @for (p of pasivoService.pasivosLiquidados(); track p.id) {
+      <ion-item-sliding>
+        <ion-item class="pasivo-card liquidado" lines="none">
+          <ion-icon name="checkmark-circle-outline" slot="start" color="success"></ion-icon>
+          <ion-label>
+            <h2>{{ p.descripcion }}</h2>
+            <p>{{ p.montoTotal | appCurrency }} pagado</p>
+          </ion-label>
+        </ion-item>
+        <ion-item-options side="end">
+          <ion-item-option color="danger" (click)="eliminar(p)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    }
+  }
+
+</ion-content>
+
+<ion-fab slot="fixed" vertical="bottom" horizontal="end">
+  <ion-fab-button color="warning" (click)="abrirNuevo()">
+    <ion-icon name="add-outline"></ion-icon>
+  </ion-fab-button>
+</ion-fab>

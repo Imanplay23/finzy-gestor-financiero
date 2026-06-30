@@ -29,6 +29,14 @@ export const routes: Routes = [
         loadComponent: () => import('./Pages/estadisticas/estadisticas.page').then((m) => m.EstadisticasPage),
       },
       {
+        path: 'metas',
+        loadComponent: () => import('./Pages/metas/metas.page').then((m) => m.MetasPage),
+      },
+      {
+        path: 'pasivos',
+        loadComponent: () => import('./Pages/pasivos/pasivos.page').then((m) => m.PasivosPage),
+      },
+      {
         path: 'configuracion',
         loadComponent: () => import('./Pages/configuracion/configuracion.page').then((m) => m.ConfiguracionPage),
       },

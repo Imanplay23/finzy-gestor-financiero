@@ -14,13 +14,14 @@ import {
   createOutline, trashOutline, addCircleOutline,
   walletOutline, cardOutline, businessOutline, phonePortraitOutline,
   briefcaseOutline, homeOutline, carOutline,
-  notificationsOutline,
+  notificationsOutline, pricetagsOutline, chevronForwardOutline,
 } from 'ionicons/icons';
 import { ThemeService } from '../../Core/services/theme.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
 import { AuthService } from '../../Core/services/auth.service';
 import { NotificationService } from '../../Core/services/notification.service';
 import { NuevaCuentaModal } from '../../modals/nueva-cuenta/nueva-cuenta.modal';
+import { CategoriasModal } from '../../modals/categorias/categorias.modal';
 import { Cuenta } from '../../Core/models';
 
 @Component({
@@ -55,8 +56,18 @@ export class ConfiguracionPage {
       createOutline, trashOutline, addCircleOutline,
       walletOutline, cardOutline, businessOutline, phonePortraitOutline,
       briefcaseOutline, homeOutline, carOutline,
-      notificationsOutline,
+      notificationsOutline, pricetagsOutline, chevronForwardOutline,
     });
+  }
+
+  async abrirCategorias(tipo: 'gasto' | 'ingreso'): Promise<void> {
+    const modal = await this.modalCtrl.create({
+      component: CategoriasModal,
+      componentProps: { tipo },
+      breakpoints: [0, 0.9, 1],
+      initialBreakpoint: 0.9,
+    });
+    await modal.present();
   }
 
   async abrirNuevaCuenta(cuenta?: Cuenta): Promise<void> {

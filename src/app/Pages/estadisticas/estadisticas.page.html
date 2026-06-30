@@ -5,16 +5,96 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <div class="coming-soon">
-    <div class="coming-icon-wrap">
-      <ion-icon name="bar-chart-outline"></ion-icon>
+
+  @if (!periodoService.periodoActivo()) {
+    <div class="empty-state">
+      <ion-icon name="bar-chart-outline" class="empty-icon"></ion-icon>
+      <p>Configura un presupuesto para ver tus estadísticas.</p>
     </div>
-    <h2>Estadísticas</h2>
-    <p>Visualiza tus gastos por categoría, evolución mensual y tendencias de gasto. Próximamente disponible.</p>
-    <div class="coming-chips">
-      <span class="chip">Gráfico circular</span>
-      <span class="chip">Tendencias</span>
-      <span class="chip">Por categoría</span>
-    </div>
-  </div>
+  } @else {
+
+    <!-- Resumen de presupuesto -->
+    <ion-card class="resumen-card">
+      <ion-card-content>
+        <div class="resumen-row">
+          <div class="resumen-item">
+            <ion-icon name="wallet-outline" color="primary"></ion-icon>
+            <div>
+              <small>Presupuesto</small>
+              <strong>{{ periodoService.periodoActivo()!.presupuesto | appCurrency }}</strong>
+            </div>
+          </div>
+          <div class="resumen-item">
+            <ion-icon name="trending-up-outline" color="danger"></ion-icon>
+            <div>
+              <small>Gastado</small>
+              <strong>{{ transaccionService.totalGastadoPeriodo() | appCurrency }}</strong>
+            </div>
+          </div>
+          <div class="resumen-item">
+            <ion-icon name="cash-outline" [color]="(saldoDisponible() ?? 0) < 0 ? 'danger' : 'success'"></ion-icon>
+            <div>
+              <small>Disponible</small>
+              <strong [style.color]="(saldoDisponible() ?? 0) < 0 ? 'var(--ion-color-danger)' : 'var(--ion-color-success)'">
+                {{ (saldoDisponible() ?? 0) | appCurrency }}
+              </strong>
+            </div>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Gastos por categoría -->
+    @if (gastosPorCategoria().length > 0) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="pie-chart-outline"></ion-icon>
+            Gastos por categoría
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          @for (item of gastosPorCategoria(); track item.id) {
+            <div class="cat-row">
+              <div class="cat-row-top">
+                <span class="cat-dot" [style.background]="item.color"></span>
+                <span class="cat-nombre">{{ item.nombre }}</span>
+                <span class="cat-monto">{{ item.monto | appCurrency }}</span>
+              </div>
+              <div class="cat-bar-bg">
+                <div class="cat-bar-fill" [style.width.%]="item.porcentaje" [style.background]="item.color"></div>
+              </div>
+              <span class="cat-pct">{{ item.porcentaje | number:'1.0-0' }}% del total</span>
+            </div>
+          }
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Mayores gastos -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="trophy-outline"></ion-icon>
+            Top categorías
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content class="top-list">
+          @for (item of mayoresGastos(); track item.id; let i = $index) {
+            <div class="top-item">
+              <span class="top-rank">{{ i + 1 }}</span>
+              <span class="cat-dot" [style.background]="item.color"></span>
+              <span class="top-nombre">{{ item.nombre }}</span>
+              <strong class="top-monto">{{ item.monto | appCurrency }}</strong>
+            </div>
+          }
+        </ion-card-content>
+      </ion-card>
+    } @else {
+      <div class="empty-state">
+        <ion-icon name="pie-chart-outline" class="empty-icon"></ion-icon>
+        <p>Sin gastos registrados en este periodo.</p>
+      </div>
+    }
+  }
+
 </ion-content>
