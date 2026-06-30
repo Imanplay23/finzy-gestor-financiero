@@ -21,6 +21,11 @@ export interface CategoriaDoc {
 
 export const MAX_CATEGORIAS = 10;
 
+export const COLORES_CATEGORIA: string[] = [
+  '#FF6384', '#36A2EB', '#CC65FE', '#FF9F40', '#4BC0C0',
+  '#FFCE56', '#9966FF', '#2dd36f', '#eb445a', '#8c8c8c',
+];
+
 @Injectable({ providedIn: 'root' })
 export class CategoriaService {
   private firestore = inject(Firestore);

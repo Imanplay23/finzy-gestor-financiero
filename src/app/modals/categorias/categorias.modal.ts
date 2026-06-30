@@ -7,8 +7,8 @@ import {
   IonItemOptions, IonItemOption, IonLabel, IonInput,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { closeOutline, createOutline, trashOutline, addCircleOutline, saveOutline } from 'ionicons/icons';
-import { CategoriaService, MAX_CATEGORIAS } from '../../Core/services/categoria.service';
+import { closeOutline, createOutline, trashOutline, addCircleOutline, saveOutline, checkmarkOutline } from 'ionicons/icons';
+import { CategoriaService, CategoriaDoc, MAX_CATEGORIAS, COLORES_CATEGORIA } from '../../Core/services/categoria.service';
 
 @Component({
   selector: 'app-categorias-modal',
@@ -30,10 +30,14 @@ export class CategoriasModal {
   @Input() tipo: 'gasto' | 'ingreso' = 'gasto';
 
   readonly max = MAX_CATEGORIAS;
+  readonly colores = COLORES_CATEGORIA;
 
   editandoId: string | null = null;
   nombreEdicion = '';
+  colorEdicion = '';
+
   nuevoNombre = '';
+  colorNuevo = COLORES_CATEGORIA[0];
   mostrarFormNuevo = false;
 
   categorias = computed(() =>
@@ -44,23 +48,29 @@ export class CategoriasModal {
   }
 
   constructor() {
-    addIcons({ closeOutline, createOutline, trashOutline, addCircleOutline, saveOutline });
+    addIcons({ closeOutline, createOutline, trashOutline, addCircleOutline, saveOutline, checkmarkOutline });
   }
 
   cerrar(): void {
     this.modalCtrl.dismiss();
   }
 
-  iniciarEdicion(id: string, nombreActual: string): void {
-    this.editandoId = id;
-    this.nombreEdicion = nombreActual;
+  iniciarEdicion(cat: CategoriaDoc): void {
+    this.mostrarFormNuevo = false;
+    this.editandoId = cat.id;
+    this.nombreEdicion = cat.nombre;
+    this.colorEdicion = cat.color;
   }
 
   async guardarEdicion(): Promise<void> {
     if (!this.editandoId || !this.nombreEdicion.trim()) return;
-    await this.categoriaService.editar(this.editandoId, { nombre: this.nombreEdicion.trim() });
+    await this.categoriaService.editar(this.editandoId, {
+      nombre: this.nombreEdicion.trim(),
+      color: this.colorEdicion,
+    });
     this.editandoId = null;
     this.nombreEdicion = '';
+    await this.toast('Categoría actualizada', 'success');
   }
 
   cancelarEdicion(): void {
@@ -68,10 +78,10 @@ export class CategoriasModal {
     this.nombreEdicion = '';
   }
 
-  async eliminar(id: string, nombre: string): Promise<void> {
+  async eliminar(cat: CategoriaDoc): Promise<void> {
     const alert = await this.alertCtrl.create({
       header: 'Eliminar categoría',
-      message: `¿Eliminar "${nombre}"? Las transacciones existentes con esta categoría no se modificarán.`,
+      message: `¿Eliminar "${cat.nombre}"? Las transacciones existentes con esta categoría no se modificarán.`,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
         {
@@ -79,7 +89,7 @@ export class CategoriasModal {
           role: 'destructive',
           handler: async () => {
             try {
-              await this.categoriaService.eliminar(id);
+              await this.categoriaService.eliminar(cat.id);
               await this.toast('Categoría eliminada', 'dark');
             } catch (e: any) {
               await this.toast(e.message ?? 'No se pudo eliminar', 'danger');
@@ -91,18 +101,28 @@ export class CategoriasModal {
     await alert.present();
   }
 
+  abrirNuevo(): void {
+    this.editandoId = null;
+    this.mostrarFormNuevo = true;
+    this.colorNuevo = this.colores[Math.floor(Math.random() * this.colores.length)];
+  }
+
   async agregar(): Promise<void> {
     if (!this.nuevoNombre.trim()) return;
-    const colorPorDefecto = this.tipo === 'gasto' ? '#9966FF' : '#2dd36f';
     const iconoPorDefecto = this.tipo === 'gasto' ? 'pricetag-outline' : 'cash-outline';
     try {
-      await this.categoriaService.agregar(this.tipo, this.nuevoNombre.trim(), iconoPorDefecto, colorPorDefecto);
+      await this.categoriaService.agregar(this.tipo, this.nuevoNombre.trim(), iconoPorDefecto, this.colorNuevo);
       this.nuevoNombre = '';
       this.mostrarFormNuevo = false;
       await this.toast('Categoría agregada', 'success');
     } catch (e: any) {
       await this.toast(e.message ?? 'No se pudo agregar', 'danger');
     }
+  }
+
+  cancelarNuevo(): void {
+    this.mostrarFormNuevo = false;
+    this.nuevoNombre = '';
   }
 
   private async toast(msg: string, color: string): Promise<void> {
