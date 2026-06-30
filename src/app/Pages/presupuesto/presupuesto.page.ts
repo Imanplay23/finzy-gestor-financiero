@@ -6,19 +6,25 @@ import {
   IonSegment, IonSegmentButton, IonLabel,
   IonCard, IonCardContent, IonCardHeader, IonCardTitle,
   IonItem, IonNote, IonList, IonButton, IonIcon, IonBadge,
-  IonFab, IonFabButton,
+  IonFab, IonFabButton, IonItemSliding, IonItemOptions, IonItemOption,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   addOutline, calendarOutline, trophyOutline, cardOutline,
   closeCircleOutline, createOutline, checkmarkCircleOutline,
   trendingDownOutline, trendingUpOutline, walletOutline,
+  trashOutline, flagOutline, alertCircleOutline,
 } from 'ionicons/icons';
 import { PeriodoService } from '../../Core/services/periodo.service';
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
+import { MetaService } from '../../Core/services/meta.service';
+import { PasivoService } from '../../Core/services/pasivo.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 import { NuevoPeriodoModal } from '../../modals/nuevo-periodo/nuevo-periodo.modal';
+import { NuevaMetaModal } from '../../modals/nueva-meta/nueva-meta.modal';
+import { NuevoPasivoModal } from '../../modals/nuevo-pasivo/nuevo-pasivo.modal';
+import { MetaAhorro, Pasivo } from '../../Core/models';
 
 type Segmento = 'periodo' | 'metas' | 'pasivos';
 
@@ -32,7 +38,7 @@ type Segmento = 'periodo' | 'metas' | 'pasivos';
     IonSegment, IonSegmentButton, IonLabel,
     IonCard, IonCardContent, IonCardHeader, IonCardTitle,
     IonItem, IonNote, IonList, IonButton, IonIcon, IonBadge,
-    IonFab, IonFabButton,
+    IonFab, IonFabButton, IonItemSliding, IonItemOptions, IonItemOption,
   ],
 })
 export class PresupuestoPage {
@@ -43,6 +49,8 @@ export class PresupuestoPage {
   periodoService = inject(PeriodoService);
   transaccionService = inject(TransaccionService);
   cuentaService = inject(CuentaService);
+  metaService = inject(MetaService);
+  pasivoService = inject(PasivoService);
 
   segmento = signal<Segmento>('periodo');
 
@@ -73,7 +81,153 @@ export class PresupuestoPage {
       addOutline, calendarOutline, trophyOutline, cardOutline,
       closeCircleOutline, createOutline, checkmarkCircleOutline,
       trendingDownOutline, trendingUpOutline, walletOutline,
+      trashOutline, flagOutline, alertCircleOutline,
     });
+  }
+
+  porcentajeMeta(m: MetaAhorro): number {
+    if (m.montoObjetivo <= 0) return 0;
+    return Math.min((m.montoActual / m.montoObjetivo) * 100, 100);
+  }
+
+  porcentajePasivo(p: Pasivo): number {
+    if (p.montoTotal <= 0) return 0;
+    return Math.min((p.montoPagado / p.montoTotal) * 100, 100);
+  }
+
+  pasivoVencido(p: Pasivo): boolean {
+    return new Date(p.fechaVencimiento) < new Date(new Date().toDateString());
+  }
+
+  async abrirNuevaMeta(): Promise<void> {
+    const modal = await this.modalCtrl.create({
+      component: NuevaMetaModal,
+      breakpoints: [0, 0.85, 1],
+      initialBreakpoint: 0.85,
+    });
+    await modal.present();
+    const { data } = await modal.onWillDismiss();
+    if (data?.guardado) this.toast('Meta creada', 'success');
+  }
+
+  async editarMeta(m: MetaAhorro): Promise<void> {
+    const modal = await this.modalCtrl.create({
+      component: NuevaMetaModal,
+      componentProps: { meta: m },
+      breakpoints: [0, 0.85, 1],
+      initialBreakpoint: 0.85,
+    });
+    await modal.present();
+    const { data } = await modal.onWillDismiss();
+    if (data?.guardado) this.toast('Meta actualizada', 'success');
+  }
+
+  async aportarMeta(m: MetaAhorro): Promise<void> {
+    const alert = await this.alertCtrl.create({
+      header: `Aportar a "${m.nombre}"`,
+      inputs: [{ name: 'monto', type: 'number', placeholder: '0.00', min: 0 }],
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Aportar',
+          handler: async (data) => {
+            const monto = parseFloat(data.monto);
+            if (!monto || monto <= 0) return false;
+            await this.metaService.aportar(m.id, monto);
+            this.toast('Aporte registrado', 'success');
+            return true;
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  async eliminarMeta(m: MetaAhorro): Promise<void> {
+    const alert = await this.alertCtrl.create({
+      header: 'Eliminar meta',
+      message: `¿Eliminar "${m.nombre}"?`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Eliminar',
+          role: 'destructive',
+          handler: async () => {
+            await this.metaService.eliminar(m.id);
+            this.toast('Meta eliminada', 'dark');
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  async abrirNuevoPasivo(): Promise<void> {
+    const modal = await this.modalCtrl.create({
+      component: NuevoPasivoModal,
+      breakpoints: [0, 0.85, 1],
+      initialBreakpoint: 0.85,
+    });
+    await modal.present();
+    const { data } = await modal.onWillDismiss();
+    if (data?.guardado) this.toast('Pasivo registrado', 'success');
+  }
+
+  async editarPasivo(p: Pasivo): Promise<void> {
+    const modal = await this.modalCtrl.create({
+      component: NuevoPasivoModal,
+      componentProps: { pasivo: p },
+      breakpoints: [0, 0.85, 1],
+      initialBreakpoint: 0.85,
+    });
+    await modal.present();
+    const { data } = await modal.onWillDismiss();
+    if (data?.guardado) this.toast('Pasivo actualizado', 'success');
+  }
+
+  async abonarPasivo(p: Pasivo): Promise<void> {
+    const alert = await this.alertCtrl.create({
+      header: `Abonar a "${p.descripcion}"`,
+      inputs: [{ name: 'monto', type: 'number', placeholder: '0.00', min: 0 }],
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Abonar',
+          handler: async (data) => {
+            const monto = parseFloat(data.monto);
+            if (!monto || monto <= 0) return false;
+            await this.pasivoService.abonar(p.id, monto);
+            this.toast('Abono registrado', 'success');
+            return true;
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  async eliminarPasivo(p: Pasivo): Promise<void> {
+    const alert = await this.alertCtrl.create({
+      header: 'Eliminar pasivo',
+      message: `¿Eliminar "${p.descripcion}"?`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Eliminar',
+          role: 'destructive',
+          handler: async () => {
+            await this.pasivoService.eliminar(p.id);
+            this.toast('Pasivo eliminado', 'dark');
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  abrirNuevo(): void {
+    if (this.segmento() === 'metas') this.abrirNuevaMeta();
+    else if (this.segmento() === 'pasivos') this.abrirNuevoPasivo();
   }
 
   cambiarSegmento(ev: CustomEvent): void {
