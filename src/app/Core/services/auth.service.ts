@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
-  Auth, GoogleAuthProvider, signInWithPopup, signInAnonymously,
-  linkWithPopup, signOut, onAuthStateChanged, User,
+  Auth, GoogleAuthProvider, signInWithRedirect, signInAnonymously,
+  linkWithRedirect, getRedirectResult, signOut, onAuthStateChanged, User,
 } from '@angular/fire/auth';
 import { Firestore, doc, setDoc, getDoc } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
@@ -34,6 +34,9 @@ export class AuthService {
         this.email.set(firebaseUser.email ?? '');
         const usuario = await this.cargarOCrearUsuario(firebaseUser);
         this.usuario.set(usuario);
+        if (this.router.url.startsWith('/login')) {
+          this.router.navigate(['/tabs/dashboard']);
+        }
       } else {
         this._uid = null;
         this.esInvitado.set(false);
@@ -43,13 +46,16 @@ export class AuthService {
       }
       this.cargando.set(false);
     });
+
+    // Captura errores del flujo de redirect (ej: cuenta ya vinculada a otro usuario)
+    getRedirectResult(this.auth).catch((e) => {
+      console.error('Error en redirect de autenticación:', e);
+    });
   }
 
   async loginConGoogle(): Promise<void> {
     const provider = new GoogleAuthProvider();
-    const credencial = await signInWithPopup(this.auth, provider);
-    await this.cargarOCrearUsuario(credencial.user);
-    this.router.navigate(['/tabs/dashboard']);
+    await signInWithRedirect(this.auth, provider);
   }
 
   async entrarComoInvitado(): Promise<void> {
@@ -61,8 +67,7 @@ export class AuthService {
   async vincularConGoogle(): Promise<void> {
     if (!this.auth.currentUser) return;
     const provider = new GoogleAuthProvider();
-    const credencial = await linkWithPopup(this.auth.currentUser, provider);
-    await this.cargarOCrearUsuario(credencial.user);
+    await linkWithRedirect(this.auth.currentUser, provider);
   }
 
   async cerrarSesion(): Promise<void> {
