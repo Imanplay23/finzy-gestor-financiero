@@ -79,7 +79,6 @@ export class PeriodoService {
       activo: false,
       totalGastado,
       totalIngresado,
-      creadoEn: Date.now(),
     });
     this.periodoActivo.set(null);
   }
