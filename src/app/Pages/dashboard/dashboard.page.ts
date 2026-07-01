@@ -62,6 +62,12 @@ export class DashboardPage {
     return '#2dd36f';
   });
 
+  ultimosGastosOperativos = computed(() => {
+    return this.transaccionService.gastosCuentaActiva()
+    .filter(t => !t.refTipo)
+    .slice(0, 5);
+    });
+
   constructor() {
     addIcons({
       settingsOutline,

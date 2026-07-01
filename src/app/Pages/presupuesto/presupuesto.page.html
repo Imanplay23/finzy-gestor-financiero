@@ -19,11 +19,9 @@
 
 <ion-content class="ion-padding">
 
-  <!-- ── PERIODO ── -->
   @if (segmento() === 'periodo') {
 
     @if (!periodoService.periodoActivo()) {
-      <!-- Sin periodo activo -->
       <div class="empty-state">
         <ion-icon name="calendar-outline" class="empty-icon"></ion-icon>
         <h3>Sin periodo activo</h3>
@@ -35,10 +33,8 @@
       </div>
     } @else {
 
-      <!-- Card periodo activo -->
       <div class="periodo-activo-card">
 
-        <!-- Header con badge y acciones -->
         <div class="periodo-header">
           <div class="periodo-badge-wrap">
             <span class="tipo-badge">{{ periodoService.periodoActivo()!.tipo }}</span>
@@ -55,14 +51,12 @@
           </div>
         </div>
 
-        <!-- Fechas -->
         <div class="periodo-fechas">
           <span>{{ periodoService.periodoActivo()!.fechaInicio | date:'dd MMM' }}</span>
           <div class="fechas-line"></div>
           <span>{{ periodoService.periodoActivo()!.fechaFin | date:'dd MMM yyyy' }}</span>
         </div>
 
-        <!-- Barra de progreso -->
         <div class="progreso-section">
           <div class="progreso-labels">
             <span>{{ porcentajeUsado() | number:'1.0-0' }}% usado</span>
@@ -78,7 +72,6 @@
           </div>
         </div>
 
-        <!-- Resumen 3 cols -->
         <div class="resumen-cols">
           <div class="resumen-col">
             <ion-icon name="wallet-outline" color="primary"></ion-icon>
@@ -99,7 +92,6 @@
 
       </div>
 
-      <!-- Historial -->
       @if (periodoService.historial().length > 0) {
         <div class="section-header"><h3>Historial</h3></div>
         <ion-list>
@@ -122,7 +114,6 @@
     }
   }
 
-  <!-- ── METAS ── -->
   @if (segmento() === 'metas') {
     @if (metaService.metas().length === 0) {
       <div class="empty-state">
@@ -158,6 +149,17 @@
                   <span>{{ m.montoActual | appCurrency }} de {{ m.montoObjetivo | appCurrency }}</span>
                   <span class="meta-pct">{{ porcentajeMeta(m) | number:'1.0-0' }}%</span>
                 </div>
+
+                @if (obtenerHistorialAportes(m.id).length > 0) {
+                  <div class="historial-interno-list" style="margin-top: 10px; border-top: 1px dashed #e0e0e0; padding-top: 8px;">
+                    @for (t of obtenerHistorialAportes(m.id); track t.id) {
+                      <div class="historial-item" style="display: flex; justify-content: space-between; font-size: 0.85em; padding: 4px 0;">
+                        <span style="color: #666;">Aporte del {{ t.fecha | date:'dd/MM' }} a las {{ t.hora }}</span>
+                        <strong style="color: #2dd36f;">+{{ t.monto | appCurrency }}</strong>
+                      </div>
+                    }
+                  </div>
+                }
               </ion-label>
             </ion-item>
 
@@ -189,31 +191,9 @@
           </ion-item-sliding>
         }
       }
-
-      @if (historialAportes().length > 0) {
-        <div class="section-header historial-header">
-          <h3>Historial de aportes</h3>
-          <span class="historial-count">{{ historialAportes().length }}</span>
-        </div>
-        <div class="historial-list">
-          @for (t of historialAportes(); track t.id) {
-            <div class="historial-item">
-              <div class="historial-icon meta-color">
-                <ion-icon name="trophy-outline"></ion-icon>
-              </div>
-              <div class="historial-info">
-                <span class="historial-nombre">{{ t.descripcion }}</span>
-                <span class="historial-fecha">{{ t.fecha | date:'dd MMM yyyy' }} · {{ t.hora }}</span>
-              </div>
-              <span class="historial-monto meta-monto">-{{ t.monto | appCurrency }}</span>
-            </div>
-          }
-        </div>
-      }
     }
   }
 
-  <!-- ── PASIVOS ── -->
   @if (segmento() === 'pasivos') {
     @if (pasivoService.pasivos().length === 0) {
       <div class="empty-state">
@@ -259,6 +239,17 @@
                   <span>{{ p.montoPagado | appCurrency }} de {{ p.montoTotal | appCurrency }}</span>
                   <span class="pasivo-pct">{{ porcentajePasivo(p) | number:'1.0-0' }}%</span>
                 </div>
+
+                @if (obtenerHistorialAbonos(p.id).length > 0) {
+                  <div class="historial-interno-list" style="margin-top: 10px; border-top: 1px dashed #e0e0e0; padding-top: 8px;">
+                    @for (t of obtenerHistorialAbonos(p.id); track t.id) {
+                      <div class="historial-item" style="display: flex; justify-content: space-between; font-size: 0.85em; padding: 4px 0;">
+                        <span style="color: #666;">Abono del {{ t.fecha | date:'dd/MM' }} a las {{ t.hora }}</span>
+                        <strong style="color: #eb445a;">-{{ t.monto | appCurrency }}</strong>
+                      </div>
+                    }
+                  </div>
+                }
               </ion-label>
             </ion-item>
 
@@ -289,27 +280,6 @@
             </ion-item-options>
           </ion-item-sliding>
         }
-      }
-
-      @if (historialAbonos().length > 0) {
-        <div class="section-header historial-header">
-          <h3>Historial de abonos</h3>
-          <span class="historial-count">{{ historialAbonos().length }}</span>
-        </div>
-        <div class="historial-list">
-          @for (t of historialAbonos(); track t.id) {
-            <div class="historial-item">
-              <div class="historial-icon pasivo-color">
-                <ion-icon name="card-outline"></ion-icon>
-              </div>
-              <div class="historial-info">
-                <span class="historial-nombre">{{ t.descripcion }}</span>
-                <span class="historial-fecha">{{ t.fecha | date:'dd MMM yyyy' }} · {{ t.hora }}</span>
-              </div>
-              <span class="historial-monto pasivo-monto">-{{ t.monto | appCurrency }}</span>
-            </div>
-          }
-        </div>
       }
     }
   }
