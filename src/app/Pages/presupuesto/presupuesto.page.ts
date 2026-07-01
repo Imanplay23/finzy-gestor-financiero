@@ -56,6 +56,20 @@ export class PresupuestoPage {
 
   segmento = signal<Segmento>('periodo');
 
+  historialAportes = computed(() => {
+    const catId = this.categoriaService.categoriaMetaAhorro()?.id;
+    return this.transaccionService.gastosCuentaActiva().filter(t =>
+      t.categoriaId === catId || t.categoriaId === 'meta_ahorro'
+    );
+  });
+
+  historialAbonos = computed(() => {
+    const catId = this.categoriaService.categoriaPagoPasivo()?.id;
+    return this.transaccionService.gastosCuentaActiva().filter(t =>
+      t.categoriaId === catId || t.categoriaId === 'pago_pasivo'
+    );
+  });
+
   porcentajeUsado = computed(() => {
     const periodo = this.periodoService.periodoActivo();
     if (!periodo || periodo.presupuesto === 0) return 0;

@@ -253,6 +253,89 @@ ion-item {
   .meta-pct { font-weight: 700; color: var(--ion-color-primary); }
 }
 
+// ── Historial de aportes / abonos ────────────────────
+.historial-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .historial-count {
+    background: rgba(var(--ion-color-medium-rgb), 0.15);
+    color: var(--ion-color-medium);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+}
+
+.historial-list {
+  border: 1px solid var(--ion-border-color);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.historial-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ion-border-color);
+
+  &:last-child { border-bottom: none; }
+
+  .historial-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+
+    &.meta-color {
+      background: rgba(108, 99, 255, 0.12);
+      color: #6c63ff;
+    }
+    &.pasivo-color {
+      background: rgba(255, 196, 9, 0.15);
+      color: #e6a800;
+    }
+  }
+
+  .historial-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .historial-nombre {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .historial-fecha {
+    font-size: 11px;
+    color: var(--ion-color-medium);
+  }
+
+  .historial-monto {
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+
+    &.meta-monto  { color: #6c63ff; }
+    &.pasivo-monto { color: var(--ion-color-warning-shade); }
+  }
+}
+
 // ── Pasivos ──────────────────────────────────────────
 .resumen-deuda {
   display: flex;
