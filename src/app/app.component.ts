@@ -4,6 +4,7 @@ import { DatabaseService } from './Core/services/database.service';
 import { NotificationService } from './Core/services/notification.service';
 import { AuthService } from './Core/services/auth.service';
 import { TransaccionService } from './Core/services/transaccion.service';
+import { ThemeService } from './Core/services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -19,5 +20,6 @@ export class AppComponent {
     private db: DatabaseService,
     private notificationService: NotificationService,
     private transaccionService: TransaccionService,
+    private themeService: ThemeService,
   ) {}
 }
