@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { Usuario, Divisa, TipoPeriodo } from '../models';
 import { GuestStorageService } from './guest-storage.service';
 import { MigrationService } from './migration.service';
+import { linkWithRedirect } from 'firebase/auth';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
