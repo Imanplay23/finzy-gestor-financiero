@@ -15,7 +15,7 @@ export interface CategoriaDoc {
   icono: string;
   color: string;
   protegida: boolean;
-  especial?: 'diferencia_caja';
+  especial?: 'diferencia_caja' | 'meta_ahorro' | 'pago_pasivo';
   creadoEn: number;
 }
 
@@ -39,6 +39,10 @@ export class CategoriaService {
     this._categorias().filter((c) => c.tipo === 'ingreso'));
   readonly categoriaDiferenciaCaja = computed(() =>
     this._categorias().find((c) => c.especial === 'diferencia_caja'));
+  readonly categoriaMetaAhorro = computed(() =>
+    this._categorias().find((c) => c.especial === 'meta_ahorro'));
+  readonly categoriaPagoPasivo = computed(() =>
+    this._categorias().find((c) => c.especial === 'pago_pasivo'));
 
   private sub?: Subscription;
   private sembrando = false;
@@ -83,6 +87,16 @@ export class CategoriaService {
       icono: CATEGORIA_DIFERENCIA_CAJA.icono, color: CATEGORIA_DIFERENCIA_CAJA.color,
       protegida: true, especial: 'diferencia_caja', creadoEn: t++,
     });
+    batch.set(doc(ref), {
+      uid, tipo: 'gasto', nombre: 'Ahorro / Meta',
+      icono: 'trophy-outline', color: '#6c63ff',
+      protegida: true, especial: 'meta_ahorro', creadoEn: t++,
+    });
+    batch.set(doc(ref), {
+      uid, tipo: 'gasto', nombre: 'Pago de deuda',
+      icono: 'card-outline', color: '#ffc409',
+      protegida: true, especial: 'pago_pasivo', creadoEn: t++,
+    });
     for (const c of CATEGORIAS_INGRESO) {
       batch.set(doc(ref), {
         uid, tipo: 'ingreso', nombre: c.nombre, icono: 'cash-outline', color: '#2dd36f',
@@ -118,10 +132,20 @@ export class CategoriaService {
   }
 
   nombrePorId(id: string): string {
-    return this._categorias().find((c) => c.id === id)?.nombre ?? id;
+    const NOMBRES: Record<string, string> = {
+      meta_ahorro: 'Ahorro / Meta',
+      pago_pasivo: 'Pago de deuda',
+      diferencia_caja: 'Diferencia de caja',
+    };
+    return this._categorias().find((c) => c.id === id)?.nombre ?? NOMBRES[id] ?? id;
   }
 
   colorPorId(id: string): string {
-    return this._categorias().find((c) => c.id === id)?.color ?? '#9966FF';
+    const COLORES: Record<string, string> = {
+      meta_ahorro: '#6c63ff',
+      pago_pasivo: '#ffc409',
+      diferencia_caja: '#8c8c8c',
+    };
+    return this._categorias().find((c) => c.id === id)?.color ?? COLORES[id] ?? '#9966FF';
   }
 }

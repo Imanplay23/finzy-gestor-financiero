@@ -20,6 +20,7 @@ import { TransaccionService } from '../../Core/services/transaccion.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
 import { MetaService } from '../../Core/services/meta.service';
 import { PasivoService } from '../../Core/services/pasivo.service';
+import { CategoriaService } from '../../Core/services/categoria.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 import { NuevoPeriodoModal } from '../../modals/nuevo-periodo/nuevo-periodo.modal';
 import { NuevaMetaModal } from '../../modals/nueva-meta/nueva-meta.modal';
@@ -51,6 +52,7 @@ export class PresupuestoPage {
   cuentaService = inject(CuentaService);
   metaService = inject(MetaService);
   pasivoService = inject(PasivoService);
+  categoriaService = inject(CategoriaService);
 
   segmento = signal<Segmento>('periodo');
 
@@ -134,6 +136,19 @@ export class PresupuestoPage {
             const monto = parseFloat(data.monto);
             if (!monto || monto <= 0) return false;
             await this.metaService.aportar(m.id, monto);
+            const periodo = this.periodoService.periodoActivo();
+            if (periodo) {
+              const catId = this.categoriaService.categoriaMetaAhorro()?.id ?? 'meta_ahorro';
+              await this.transaccionService.agregar({
+                tipo: 'gasto',
+                descripcion: `Meta: ${m.nombre}`,
+                monto,
+                categoriaId: catId,
+                fecha: new Date().toISOString().split('T')[0],
+                hora: this.transaccionService.horaFormateada(),
+                periodoId: periodo.id,
+              });
+            }
             this.toast('Aporte registrado', 'success');
             return true;
           },
@@ -197,6 +212,19 @@ export class PresupuestoPage {
             const monto = parseFloat(data.monto);
             if (!monto || monto <= 0) return false;
             await this.pasivoService.abonar(p.id, monto);
+            const periodo = this.periodoService.periodoActivo();
+            if (periodo) {
+              const catId = this.categoriaService.categoriaPagoPasivo()?.id ?? 'pago_pasivo';
+              await this.transaccionService.agregar({
+                tipo: 'gasto',
+                descripcion: `Pasivo: ${p.descripcion}`,
+                monto,
+                categoriaId: catId,
+                fecha: new Date().toISOString().split('T')[0],
+                hora: this.transaccionService.horaFormateada(),
+                periodoId: periodo.id,
+              });
+            }
             this.toast('Abono registrado', 'success');
             return true;
           },

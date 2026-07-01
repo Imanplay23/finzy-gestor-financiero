@@ -1,0 +1,57 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="cancelar()">
+        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Diferencia de caja</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="info-banner">
+    <ion-icon name="help-circle-outline"></ion-icon>
+    <p>Montos gastados de los que no se tiene un registro específico.</p>
+  </div>
+
+  <ion-card class="form-card">
+
+    <ion-item lines="full">
+      <ion-label position="stacked">Descripción <ion-note>(opcional)</ion-note></ion-label>
+      <ion-input
+        [(ngModel)]="descripcion"
+        placeholder="Diferencia de caja"
+        maxlength="60">
+      </ion-input>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-label position="stacked">Monto</ion-label>
+      <ion-input
+        type="number"
+        [(ngModel)]="monto"
+        placeholder="0.00"
+        min="0">
+      </ion-input>
+    </ion-item>
+
+    <ion-item lines="full">
+      <ion-label position="stacked">Fecha</ion-label>
+      <input type="date" [(ngModel)]="fechaInput" [max]="hoy" class="native-input" />
+    </ion-item>
+
+    <ion-item lines="none">
+      <ion-label position="stacked">Hora</ion-label>
+      <input type="time" [(ngModel)]="horaInput" class="native-input" />
+    </ion-item>
+
+  </ion-card>
+
+  <ion-button expand="block" color="danger" (click)="guardar()" class="modal-btn">
+    <ion-icon slot="start" name="save-outline"></ion-icon>
+    Registrar diferencia
+  </ion-button>
+
+</ion-content>
