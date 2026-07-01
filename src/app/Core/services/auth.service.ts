@@ -6,12 +6,16 @@ import {
 import { Firestore, doc, setDoc, getDoc } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
 import { Usuario, Divisa, TipoPeriodo } from '../models';
+import { GuestStorageService } from './guest-storage.service';
+import { MigrationService } from './migration.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private auth = inject(Auth);
   private firestore = inject(Firestore);
   private router = inject(Router);
+  private guestStorage = inject(GuestStorageService);
+  private migrationService = inject(MigrationService);
 
   readonly usuario = signal<Usuario | null>(null);
   readonly cargando = signal(true);
@@ -29,8 +33,21 @@ export class AuthService {
     onAuthStateChanged(this.auth, async (firebaseUser) => {
       if (firebaseUser) {
         this._uid = firebaseUser.uid;
-        this.esInvitado.set(firebaseUser.isAnonymous);
-        this.displayName.set(firebaseUser.isAnonymous ? 'Invitado' : (firebaseUser.displayName ?? 'Usuario'));
+        const esAnon = firebaseUser.isAnonymous;
+
+        // Migrate local guest data to Firestore when linking with Google
+        if (!esAnon && this.guestStorage.hasData()) {
+          try {
+            await this.migrationService.migrate(firebaseUser.uid);
+            this.guestStorage.clear();
+          } catch (e) {
+            console.error('Error al migrar datos de invitado:', e);
+            // Keep local data intact if migration fails
+          }
+        }
+
+        this.esInvitado.set(esAnon);
+        this.displayName.set(esAnon ? 'Invitado' : (firebaseUser.displayName ?? 'Usuario'));
         this.email.set(firebaseUser.email ?? '');
         const usuario = await this.cargarOCrearUsuario(firebaseUser);
         this.usuario.set(usuario);
@@ -53,16 +70,17 @@ export class AuthService {
   }
 
   async entrarComoInvitado(): Promise<void> {
+    // Use anonymous auth so linkWithRedirect works later
     const credencial = await signInAnonymously(this.auth);
-    await this.cargarOCrearUsuario(credencial.user);
+    // onAuthStateChanged fires and sets esInvitado = true → services use localStorage
     this.router.navigate(['/tabs/dashboard']);
   }
 
   async vincularConGoogle(): Promise<void> {
     if (!this.auth.currentUser) return;
     const provider = new GoogleAuthProvider();
-    const credencial = await linkWithPopup(this.auth.currentUser, provider);
-    await this.cargarOCrearUsuario(credencial.user);
+    await linkWithRedirect(this.auth.currentUser, provider);
+    // After redirect returns, onAuthStateChanged fires → migration runs → data goes to Firestore
   }
 
   async cerrarSesion(): Promise<void> {

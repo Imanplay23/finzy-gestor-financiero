@@ -6,19 +6,28 @@ import {
 import { Subscription } from 'rxjs';
 import { Periodo, TipoPeriodo } from '../models';
 import { AuthService } from './auth.service';
+import { GuestStorageService } from './guest-storage.service';
 
 @Injectable({ providedIn: 'root' })
 export class PeriodoService {
   private firestore = inject(Firestore);
   private authService = inject(AuthService);
+  private guestStorage = inject(GuestStorageService);
 
   readonly periodoActivo = signal<Periodo | null>(null);
   readonly historial = signal<Periodo[]>([]);
 
   private periodoSub?: Subscription;
+  private cuentaIdActual: string | null = null;
 
-  // Suscripción real-time: usa caché local de Firestore → respuesta inmediata
   iniciarPeriodoActivo(cuentaId: string): void {
+    this.cuentaIdActual = cuentaId;
+
+    if (this.authService.esInvitado()) {
+      this.refrescarPeriodoLocal(cuentaId);
+      return;
+    }
+
     this.periodoSub?.unsubscribe();
     const uid = this.authService.uid!;
     const ref = collection(this.firestore, `usuarios/${uid}/periodos`);
@@ -36,9 +45,18 @@ export class PeriodoService {
     this.periodoSub?.unsubscribe();
     this.periodoSub = undefined;
     this.periodoActivo.set(null);
+    this.cuentaIdActual = null;
   }
 
   async cargarHistorial(cuentaId: string): Promise<void> {
+    if (this.authService.esInvitado()) {
+      const periodos = this.guestStorage.getAll<Periodo>('periodos')
+        .filter(p => p.cuentaId === cuentaId && !p.activo)
+        .sort((a, b) => b.creadoEn - a.creadoEn);
+      this.historial.set(periodos);
+      return;
+    }
+
     const uid = this.authService.uid!;
     const ref = collection(this.firestore, `usuarios/${uid}/periodos`);
     const q = query(ref,
@@ -51,21 +69,24 @@ export class PeriodoService {
   }
 
   async crear(cuentaId: string, presupuesto: number, tipo: TipoPeriodo): Promise<string> {
-    const uid = this.authService.uid!;
     const fechaInicio = this.hoy();
     const fechaFin = this.calcularFechaFin(fechaInicio, tipo);
 
-    const nuevo: Omit<Periodo, 'id'> = {
-      cuentaId,
-      uid,
-      tipo,
-      fechaInicio,
-      fechaFin,
-      presupuesto,
-      activo: true,
-      creadoEn: Date.now(),
-    };
+    if (this.authService.esInvitado()) {
+      const nuevo: Omit<Periodo, 'id'> = {
+        cuentaId, uid: 'guest', tipo, fechaInicio, fechaFin,
+        presupuesto, activo: true, creadoEn: Date.now(),
+      };
+      const id = this.guestStorage.add('periodos', nuevo);
+      this.periodoActivo.set({ ...nuevo, id });
+      return id;
+    }
 
+    const uid = this.authService.uid!;
+    const nuevo: Omit<Periodo, 'id'> = {
+      cuentaId, uid, tipo, fechaInicio, fechaFin,
+      presupuesto, activo: true, creadoEn: Date.now(),
+    };
     const ref = collection(this.firestore, `usuarios/${uid}/periodos`);
     const docRef = await addDoc(ref, nuevo);
     this.periodoActivo.set({ ...nuevo, id: docRef.id });
@@ -73,39 +94,68 @@ export class PeriodoService {
   }
 
   async cerrar(periodo: Periodo, totalGastado: number, totalIngresado: number): Promise<void> {
+    if (this.authService.esInvitado()) {
+      this.guestStorage.update('periodos', periodo.id, { activo: false, totalGastado, totalIngresado });
+      this.periodoActivo.set(null);
+      if (this.cuentaIdActual) await this.cargarHistorial(this.cuentaIdActual);
+      return;
+    }
+
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/periodos/${periodo.id}`);
-    await updateDoc(ref, {
-      activo: false,
-      totalGastado,
-      totalIngresado,
-    });
+    await updateDoc(ref, { activo: false, totalGastado, totalIngresado });
     this.periodoActivo.set(null);
   }
 
   async ajustarPresupuestoPorTraspaso(cuentaId: string, delta: number): Promise<void> {
+    if (this.authService.esInvitado()) {
+      const periodo = this.guestStorage.getAll<Periodo>('periodos')
+        .find(p => p.cuentaId === cuentaId && p.activo);
+      if (!periodo) return;
+      this.guestStorage.update('periodos', periodo.id, {
+        presupuesto: (periodo.presupuesto ?? 0) + delta,
+      });
+      // Refresh the signal if this is the active cuenta's periodo
+      if (this.cuentaIdActual === cuentaId) {
+        this.refrescarPeriodoLocal(cuentaId);
+      }
+      return;
+    }
+
     const uid = this.authService.uid!;
     const ref = collection(this.firestore, `usuarios/${uid}/periodos`);
     const q = query(ref, where('cuentaId', '==', cuentaId), where('activo', '==', true), limit(1));
     const snap = await getDocs(q);
     if (snap.empty) return;
-
     const periodoDoc = snap.docs[0];
     const datos = periodoDoc.data() as Periodo;
     await updateDoc(periodoDoc.ref, { presupuesto: (datos.presupuesto ?? 0) + delta });
-    // El listener real-time actualiza periodoActivo automáticamente
   }
 
   async actualizarPresupuesto(periodoId: string, presupuesto: number): Promise<void> {
+    if (this.authService.esInvitado()) {
+      this.guestStorage.update('periodos', periodoId, { presupuesto });
+      const actual = this.periodoActivo();
+      if (actual?.id === periodoId) {
+        this.periodoActivo.set({ ...actual, presupuesto });
+      }
+      return;
+    }
+
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/periodos/${periodoId}`);
     await updateDoc(ref, { presupuesto });
-    // El listener real-time actualiza periodoActivo automáticamente
   }
 
   porcentajeGastado(gastado: number, presupuesto: number): number {
     if (presupuesto <= 0) return 0;
     return Math.min((gastado / presupuesto) * 100, 100);
+  }
+
+  private refrescarPeriodoLocal(cuentaId: string): void {
+    const periodo = this.guestStorage.getAll<Periodo>('periodos')
+      .find(p => p.cuentaId === cuentaId && p.activo) ?? null;
+    this.periodoActivo.set(periodo);
   }
 
   private hoy(): string {

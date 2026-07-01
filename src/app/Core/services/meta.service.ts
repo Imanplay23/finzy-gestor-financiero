@@ -6,19 +6,29 @@ import {
 import { Subscription } from 'rxjs';
 import { MetaAhorro } from '../models';
 import { AuthService } from './auth.service';
+import { GuestStorageService } from './guest-storage.service';
 
 @Injectable({ providedIn: 'root' })
 export class MetaService {
   private firestore = inject(Firestore);
   private authService = inject(AuthService);
+  private guestStorage = inject(GuestStorageService);
 
   readonly metas = signal<MetaAhorro[]>([]);
   readonly metasActivas = computed(() => this.metas().filter((m) => m.montoActual < m.montoObjetivo));
   readonly metasCompletadas = computed(() => this.metas().filter((m) => m.montoActual >= m.montoObjetivo));
 
   private sub?: Subscription;
+  private cuentaIdActual: string | null = null;
 
   iniciar(cuentaId: string): void {
+    this.cuentaIdActual = cuentaId;
+
+    if (this.authService.esInvitado()) {
+      this.refrescarLocal(cuentaId);
+      return;
+    }
+
     this.sub?.unsubscribe();
     const uid = this.authService.uid;
     if (!uid) return;
@@ -35,10 +45,20 @@ export class MetaService {
 
   detener(): void {
     this.sub?.unsubscribe();
+    this.sub = undefined;
     this.metas.set([]);
   }
 
   async agregar(cuentaId: string, nombre: string, montoObjetivo: number, fechaLimite: string): Promise<void> {
+    if (this.authService.esInvitado()) {
+      this.guestStorage.add('metas', {
+        cuentaId, uid: 'guest', nombre, montoObjetivo, montoActual: 0,
+        fechaLimite, creadoEn: Date.now(),
+      });
+      this.refrescarLocal(cuentaId);
+      return;
+    }
+
     const uid = this.authService.uid!;
     const nueva: Omit<MetaAhorro, 'id'> = {
       cuentaId, uid, nombre, montoObjetivo, montoActual: 0, fechaLimite, creadoEn: Date.now(),
@@ -48,6 +68,12 @@ export class MetaService {
   }
 
   async editar(id: string, datos: Partial<Pick<MetaAhorro, 'nombre' | 'montoObjetivo' | 'fechaLimite'>>): Promise<void> {
+    if (this.authService.esInvitado()) {
+      this.guestStorage.update('metas', id, datos as Record<string, unknown>);
+      if (this.cuentaIdActual) this.refrescarLocal(this.cuentaIdActual);
+      return;
+    }
+
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/metas/${id}`);
     await updateDoc(ref, datos);
@@ -56,14 +82,36 @@ export class MetaService {
   async aportar(id: string, monto: number): Promise<void> {
     const meta = this.metas().find((m) => m.id === id);
     if (!meta) return;
+
+    const nuevoMonto = Math.min(meta.montoActual + monto, meta.montoObjetivo);
+
+    if (this.authService.esInvitado()) {
+      this.guestStorage.update('metas', id, { montoActual: nuevoMonto });
+      if (this.cuentaIdActual) this.refrescarLocal(this.cuentaIdActual);
+      return;
+    }
+
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/metas/${id}`);
-    await updateDoc(ref, { montoActual: Math.min(meta.montoActual + monto, meta.montoObjetivo) });
+    await updateDoc(ref, { montoActual: nuevoMonto });
   }
 
   async eliminar(id: string): Promise<void> {
+    if (this.authService.esInvitado()) {
+      this.guestStorage.remove('metas', id);
+      if (this.cuentaIdActual) this.refrescarLocal(this.cuentaIdActual);
+      return;
+    }
+
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/metas/${id}`);
     await deleteDoc(ref);
+  }
+
+  private refrescarLocal(cuentaId: string): void {
+    const metas = this.guestStorage.getAll<MetaAhorro>('metas')
+      .filter(m => m.cuentaId === cuentaId)
+      .sort((a, b) => b.creadoEn - a.creadoEn);
+    this.metas.set(metas);
   }
 }

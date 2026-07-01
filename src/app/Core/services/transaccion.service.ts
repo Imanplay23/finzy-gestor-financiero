@@ -1,12 +1,13 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import {
   Firestore, collection, collectionData,
-  doc, addDoc, updateDoc, deleteDoc, query, where, orderBy,
+  doc, addDoc, updateDoc, query, where, orderBy,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Transaccion } from '../models';
 import { AuthService } from './auth.service';
 import { CuentaService } from './cuenta.service';
+import { GuestStorageService } from './guest-storage.service';
 
 const MAX_ELIMINADOS = 20;
 
@@ -15,6 +16,7 @@ export class TransaccionService {
   private firestore = inject(Firestore);
   private authService = inject(AuthService);
   private cuentaService = inject(CuentaService);
+  private guestStorage = inject(GuestStorageService);
 
   private _transacciones = signal<Transaccion[]>([]);
   private _eliminados = signal<Transaccion[]>([]);
@@ -36,9 +38,7 @@ export class TransaccionService {
     );
   });
 
-  readonly gastosPeriodoActivo = computed(() => {
-    return this.gastosCuentaActiva();
-  });
+  readonly gastosPeriodoActivo = computed(() => this.gastosCuentaActiva());
 
   readonly totalGastadoPeriodo = computed(() =>
     this.gastosPeriodoActivo().reduce((acc, t) => acc + t.monto, 0)
@@ -66,15 +66,21 @@ export class TransaccionService {
     const mapa: Record<string, number> = {};
     this._transacciones()
       .filter((t) => t.tipo === 'gasto' && !t.eliminado)
-      .forEach((t) => {
-        mapa[t.cuentaId] = (mapa[t.cuentaId] ?? 0) + t.monto;
-      });
+      .forEach((t) => { mapa[t.cuentaId] = (mapa[t.cuentaId] ?? 0) + t.monto; });
     return mapa;
   });
 
   private sub?: Subscription;
+  private periodoIdActual: string | null = null;
 
   iniciar(periodoId: string): void {
+    this.periodoIdActual = periodoId;
+
+    if (this.authService.esInvitado()) {
+      this.refrescarLocal(periodoId);
+      return;
+    }
+
     this.sub?.unsubscribe();
     const uid = this.authService.uid;
     if (!uid) return;
@@ -94,28 +100,41 @@ export class TransaccionService {
 
   detener(): void {
     this.sub?.unsubscribe();
+    this.sub = undefined;
+    this.periodoIdActual = null;
     this._transacciones.set([]);
     this._eliminados.set([]);
   }
 
   async agregar(datos: Omit<Transaccion, 'id' | 'uid' | 'cuentaId' | 'creadoEn' | 'eliminado'>): Promise<string> {
-    const uid = this.authService.uid!;
     const cuentaId = this.cuentaService.cuentaActiva()!.id;
 
-    const nueva: Omit<Transaccion, 'id'> = {
-      ...datos,
-      uid,
-      cuentaId,
-      eliminado: false,
-      creadoEn: Date.now(),
-    };
+    if (this.authService.esInvitado()) {
+      const nueva: Omit<Transaccion, 'id'> = {
+        ...datos, uid: 'guest', cuentaId, eliminado: false, creadoEn: Date.now(),
+      };
+      const id = this.guestStorage.add('transacciones', nueva);
+      if (this.periodoIdActual) this.refrescarLocal(this.periodoIdActual);
+      return id;
+    }
 
+    const uid = this.authService.uid!;
+    const nueva: Omit<Transaccion, 'id'> = {
+      ...datos, uid, cuentaId, eliminado: false, creadoEn: Date.now(),
+    };
     const ref = collection(this.firestore, `usuarios/${uid}/transacciones`);
     const docRef = await addDoc(ref, nueva);
     return docRef.id;
   }
 
   async editar(transaccion: Transaccion): Promise<void> {
+    if (this.authService.esInvitado()) {
+      const { id, ...datos } = transaccion;
+      this.guestStorage.update('transacciones', id, datos as Record<string, unknown>);
+      if (this.periodoIdActual) this.refrescarLocal(this.periodoIdActual);
+      return;
+    }
+
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/transacciones/${transaccion.id}`);
     const { id, ...datos } = transaccion;
@@ -123,12 +142,24 @@ export class TransaccionService {
   }
 
   async eliminar(id: string): Promise<void> {
+    if (this.authService.esInvitado()) {
+      this.guestStorage.update('transacciones', id, { eliminado: true });
+      if (this.periodoIdActual) this.refrescarLocal(this.periodoIdActual);
+      return;
+    }
+
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/transacciones/${id}`);
     await updateDoc(ref, { eliminado: true });
   }
 
   async restaurar(id: string): Promise<void> {
+    if (this.authService.esInvitado()) {
+      this.guestStorage.update('transacciones', id, { eliminado: false });
+      if (this.periodoIdActual) this.refrescarLocal(this.periodoIdActual);
+      return;
+    }
+
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/transacciones/${id}`);
     await updateDoc(ref, { eliminado: false });
@@ -157,5 +188,13 @@ export class TransaccionService {
     if (ampm === 'PM' && hh !== 12) hh += 12;
     if (ampm === 'AM' && hh === 12) hh = 0;
     return `${hh.toString().padStart(2, '0')}:${mm.toString().padStart(2, '0')}`;
+  }
+
+  private refrescarLocal(periodoId: string): void {
+    const todas = this.guestStorage.getAll<Transaccion>('transacciones')
+      .filter(t => t.periodoId === periodoId)
+      .sort((a, b) => b.creadoEn - a.creadoEn);
+    this._transacciones.set(todas.filter(t => !t.eliminado));
+    this._eliminados.set(todas.filter(t => t.eliminado).slice(0, MAX_ELIMINADOS));
   }
 }
