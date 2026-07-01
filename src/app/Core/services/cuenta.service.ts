@@ -1,16 +1,18 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
   Firestore, collection, collectionData,
-  doc, addDoc, updateDoc, deleteDoc, query, where, orderBy,
+  doc, addDoc, updateDoc, deleteDoc, query, orderBy,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Cuenta } from '../models';
 import { AuthService } from './auth.service';
+import { GuestStorageService } from './guest-storage.service';
 
 @Injectable({ providedIn: 'root' })
 export class CuentaService {
   private firestore = inject(Firestore);
   private authService = inject(AuthService);
+  private guestStorage = inject(GuestStorageService);
 
   readonly cuentas = signal<Cuenta[]>([]);
   readonly cuentaActiva = signal<Cuenta | null>(null);
@@ -18,6 +20,11 @@ export class CuentaService {
   private sub?: Subscription;
 
   iniciar(): void {
+    if (this.authService.esInvitado()) {
+      this.iniciarLocal();
+      return;
+    }
+
     const uid = this.authService.uid;
     if (!uid) return;
 
@@ -29,10 +36,7 @@ export class CuentaService {
       const cuentas = data as Cuenta[];
       if (primeraVez && cuentas.length === 0) {
         primeraVez = false;
-        this.crear({
-          nombre: 'Principal', icono: 'wallet', color: '#6c63ff',
-          saldo: 0
-        });
+        this.crear({ nombre: 'Principal', icono: 'wallet', color: '#6c63ff', saldo: 0 });
         return;
       }
       primeraVez = false;
@@ -45,6 +49,9 @@ export class CuentaService {
 
   detener(): void {
     this.sub?.unsubscribe();
+    this.sub = undefined;
+    this.cuentas.set([]);
+    this.cuentaActiva.set(null);
   }
 
   seleccionarCuenta(cuenta: Cuenta): void {
@@ -52,6 +59,13 @@ export class CuentaService {
   }
 
   async crear(datos: Omit<Cuenta, 'id' | 'uid' | 'creadoEn'>): Promise<string> {
+    if (this.authService.esInvitado()) {
+      const nueva = { ...datos, saldo: datos.saldo ?? 0, uid: 'guest', creadoEn: Date.now() };
+      const id = this.guestStorage.add<typeof nueva>('cuentas', nueva);
+      this.refrescarLocal();
+      return id;
+    }
+
     const uid = this.authService.uid!;
     const ref = collection(this.firestore, `usuarios/${uid}/cuentas`);
     const nueva = { ...datos, saldo: datos.saldo ?? 0, uid, creadoEn: Date.now() };
@@ -60,6 +74,14 @@ export class CuentaService {
   }
 
   async actualizarSaldo(id: string, delta: number): Promise<void> {
+    if (this.authService.esInvitado()) {
+      const cuenta = this.guestStorage.getAll<Cuenta>('cuentas').find(c => c.id === id);
+      if (!cuenta) return;
+      this.guestStorage.update('cuentas', id, { saldo: (cuenta.saldo ?? 0) + delta });
+      this.refrescarLocal();
+      return;
+    }
+
     const uid = this.authService.uid!;
     const cuenta = this.cuentas().find((c) => c.id === id);
     if (!cuenta) return;
@@ -69,18 +91,61 @@ export class CuentaService {
   }
 
   async actualizar(id: string, datos: Partial<Pick<Cuenta, 'nombre' | 'icono' | 'color'>>): Promise<void> {
+    if (this.authService.esInvitado()) {
+      this.guestStorage.update('cuentas', id, datos as Record<string, unknown>);
+      this.refrescarLocal();
+      return;
+    }
+
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/cuentas/${id}`);
     await updateDoc(ref, datos);
   }
 
   async eliminar(id: string): Promise<void> {
+    if (this.authService.esInvitado()) {
+      this.guestStorage.remove('cuentas', id);
+      const restantes = this.guestStorage.getAll<Cuenta>('cuentas');
+      this.cuentas.set(restantes);
+      if (this.cuentaActiva()?.id === id) {
+        this.cuentaActiva.set(restantes[0] ?? null);
+      }
+      return;
+    }
+
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/cuentas/${id}`);
     await deleteDoc(ref);
     if (this.cuentaActiva()?.id === id) {
       const restantes = this.cuentas().filter((c) => c.id !== id);
       this.cuentaActiva.set(restantes[0] ?? null);
+    }
+  }
+
+  private iniciarLocal(): void {
+    let cuentas = this.guestStorage.getAll<Cuenta>('cuentas');
+    if (cuentas.length === 0) {
+      // Seed default account for new guest
+      const id = this.guestStorage.add('cuentas', {
+        nombre: 'Principal', icono: 'wallet', color: '#6c63ff',
+        saldo: 0, uid: 'guest', creadoEn: Date.now(),
+      });
+      cuentas = this.guestStorage.getAll<Cuenta>('cuentas');
+    }
+    this.cuentas.set(cuentas);
+    if (!this.cuentaActiva() && cuentas.length > 0) {
+      this.cuentaActiva.set(cuentas[0]);
+    }
+  }
+
+  private refrescarLocal(): void {
+    const cuentas = this.guestStorage.getAll<Cuenta>('cuentas');
+    this.cuentas.set(cuentas);
+    // Keep cuentaActiva in sync if it was updated
+    const activa = this.cuentaActiva();
+    if (activa) {
+      const actualizada = cuentas.find(c => c.id === activa.id);
+      if (actualizada) this.cuentaActiva.set(actualizada);
     }
   }
 }

@@ -5,6 +5,7 @@ import {
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { AuthService } from './auth.service';
+import { GuestStorageService } from './guest-storage.service';
 import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, CATEGORIA_DIFERENCIA_CAJA } from '../models';
 
 export interface CategoriaDoc {
@@ -30,6 +31,7 @@ export const COLORES_CATEGORIA: string[] = [
 export class CategoriaService {
   private firestore = inject(Firestore);
   private authService = inject(AuthService);
+  private guestStorage = inject(GuestStorageService);
 
   private _categorias = signal<CategoriaDoc[]>([]);
 
@@ -48,6 +50,11 @@ export class CategoriaService {
   private sembrando = false;
 
   iniciar(): void {
+    if (this.authService.esInvitado()) {
+      this.iniciarLocal();
+      return;
+    }
+
     this.sub?.unsubscribe();
     const uid = this.authService.uid;
     if (!uid) return;
@@ -68,7 +75,110 @@ export class CategoriaService {
 
   detener(): void {
     this.sub?.unsubscribe();
+    this.sub = undefined;
     this._categorias.set([]);
+  }
+
+  async agregar(tipo: 'gasto' | 'ingreso', nombre: string, icono: string, color: string): Promise<void> {
+    const actuales = tipo === 'gasto' ? this.categoriasGasto() : this.categoriasIngreso();
+    if (actuales.length >= MAX_CATEGORIAS) {
+      throw new Error(`Máximo ${MAX_CATEGORIAS} categorías de ${tipo === 'gasto' ? 'gastos' : 'ingresos'}`);
+    }
+
+    if (this.authService.esInvitado()) {
+      this.guestStorage.add<Omit<CategoriaDoc, 'id'>>('categorias', {
+        uid: 'guest', tipo, nombre, icono, color, protegida: false, creadoEn: Date.now(),
+      });
+      this.refrescarLocal();
+      return;
+    }
+
+    const uid = this.authService.uid!;
+    const ref = collection(this.firestore, `usuarios/${uid}/categorias`);
+    await addDoc(ref, { uid, tipo, nombre, icono, color, protegida: false, creadoEn: Date.now() });
+  }
+
+  async editar(id: string, datos: Partial<Pick<CategoriaDoc, 'nombre' | 'icono' | 'color'>>): Promise<void> {
+    if (this.authService.esInvitado()) {
+      this.guestStorage.update('categorias', id, datos as Record<string, unknown>);
+      this.refrescarLocal();
+      return;
+    }
+
+    const uid = this.authService.uid!;
+    const ref = doc(this.firestore, `usuarios/${uid}/categorias/${id}`);
+    await updateDoc(ref, datos);
+  }
+
+  async eliminar(id: string): Promise<void> {
+    const cat = this._categorias().find((c) => c.id === id);
+    if (cat?.protegida) throw new Error('Esta categoría no se puede eliminar');
+
+    if (this.authService.esInvitado()) {
+      this.guestStorage.remove('categorias', id);
+      this.refrescarLocal();
+      return;
+    }
+
+    const uid = this.authService.uid!;
+    const ref = doc(this.firestore, `usuarios/${uid}/categorias/${id}`);
+    await deleteDoc(ref);
+  }
+
+  nombrePorId(id: string): string {
+    const NOMBRES: Record<string, string> = {
+      meta_ahorro: 'Ahorro / Meta',
+      pago_pasivo: 'Pago de deuda',
+      diferencia_caja: 'Diferencia de caja',
+    };
+    return this._categorias().find((c) => c.id === id)?.nombre ?? NOMBRES[id] ?? id;
+  }
+
+  colorPorId(id: string): string {
+    const COLORES: Record<string, string> = {
+      meta_ahorro: '#6c63ff',
+      pago_pasivo: '#ffc409',
+      diferencia_caja: '#8c8c8c',
+    };
+    return this._categorias().find((c) => c.id === id)?.color ?? COLORES[id] ?? '#9966FF';
+  }
+
+  private iniciarLocal(): void {
+    const cats = this.guestStorage.getAll<CategoriaDoc>('categorias');
+    if (cats.length === 0) {
+      this.sembrarDefaultsLocal();
+    } else {
+      this._categorias.set(cats);
+    }
+  }
+
+  private refrescarLocal(): void {
+    this._categorias.set(this.guestStorage.getAll<CategoriaDoc>('categorias'));
+  }
+
+  private sembrarDefaultsLocal(): void {
+    let t = Date.now();
+    const add = (item: Omit<CategoriaDoc, 'id'>) => this.guestStorage.add('categorias', item);
+
+    for (const c of CATEGORIAS_GASTO) {
+      add({ uid: 'guest', tipo: 'gasto', nombre: c.nombre, icono: c.icono, color: c.color,
+        protegida: c.id === 'otros', creadoEn: t++ });
+    }
+    add({ uid: 'guest', tipo: 'gasto', nombre: CATEGORIA_DIFERENCIA_CAJA.nombre,
+      icono: CATEGORIA_DIFERENCIA_CAJA.icono, color: CATEGORIA_DIFERENCIA_CAJA.color,
+      protegida: true, especial: 'diferencia_caja', creadoEn: t++ });
+    add({ uid: 'guest', tipo: 'gasto', nombre: 'Ahorro / Meta',
+      icono: 'trophy-outline', color: '#6c63ff',
+      protegida: true, especial: 'meta_ahorro', creadoEn: t++ });
+    add({ uid: 'guest', tipo: 'gasto', nombre: 'Pago de deuda',
+      icono: 'card-outline', color: '#ffc409',
+      protegida: true, especial: 'pago_pasivo', creadoEn: t++ });
+    for (const c of CATEGORIAS_INGRESO) {
+      add({ uid: 'guest', tipo: 'ingreso', nombre: c.nombre, icono: 'cash-outline', color: '#2dd36f',
+        protegida: c.id === 'otros', creadoEn: t++ });
+    }
+
+    this.refrescarLocal();
   }
 
   private async sembrarDefaults(uid: string): Promise<void> {
@@ -105,47 +215,5 @@ export class CategoriaService {
     }
 
     await batch.commit();
-  }
-
-  async agregar(tipo: 'gasto' | 'ingreso', nombre: string, icono: string, color: string): Promise<void> {
-    const uid = this.authService.uid!;
-    const actuales = tipo === 'gasto' ? this.categoriasGasto() : this.categoriasIngreso();
-    if (actuales.length >= MAX_CATEGORIAS) {
-      throw new Error(`Máximo ${MAX_CATEGORIAS} categorías de ${tipo === 'gasto' ? 'gastos' : 'ingresos'}`);
-    }
-    const ref = collection(this.firestore, `usuarios/${uid}/categorias`);
-    await addDoc(ref, { uid, tipo, nombre, icono, color, protegida: false, creadoEn: Date.now() });
-  }
-
-  async editar(id: string, datos: Partial<Pick<CategoriaDoc, 'nombre' | 'icono' | 'color'>>): Promise<void> {
-    const uid = this.authService.uid!;
-    const ref = doc(this.firestore, `usuarios/${uid}/categorias/${id}`);
-    await updateDoc(ref, datos);
-  }
-
-  async eliminar(id: string): Promise<void> {
-    const cat = this._categorias().find((c) => c.id === id);
-    if (cat?.protegida) throw new Error('Esta categoría no se puede eliminar');
-    const uid = this.authService.uid!;
-    const ref = doc(this.firestore, `usuarios/${uid}/categorias/${id}`);
-    await deleteDoc(ref);
-  }
-
-  nombrePorId(id: string): string {
-    const NOMBRES: Record<string, string> = {
-      meta_ahorro: 'Ahorro / Meta',
-      pago_pasivo: 'Pago de deuda',
-      diferencia_caja: 'Diferencia de caja',
-    };
-    return this._categorias().find((c) => c.id === id)?.nombre ?? NOMBRES[id] ?? id;
-  }
-
-  colorPorId(id: string): string {
-    const COLORES: Record<string, string> = {
-      meta_ahorro: '#6c63ff',
-      pago_pasivo: '#ffc409',
-      diferencia_caja: '#8c8c8c',
-    };
-    return this._categorias().find((c) => c.id === id)?.color ?? COLORES[id] ?? '#9966FF';
   }
 }
