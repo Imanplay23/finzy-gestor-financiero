@@ -27,7 +27,7 @@
       <div class="empty-state">
         <ion-icon name="calendar-outline" class="empty-icon"></ion-icon>
         <h3>Sin periodo activo</h3>
-        <p>Crea un periodo para empezar a controlar tu presupuesto.</p>
+        <p>Crea un periodo para empezar a controlar tu balance inicial.</p>
         <ion-button (click)="abrirNuevoPeriodo()">
           <ion-icon slot="start" name="add-outline"></ion-icon>
           Crear periodo
@@ -82,7 +82,7 @@
         <div class="resumen-cols">
           <div class="resumen-col">
             <ion-icon name="wallet-outline" color="primary"></ion-icon>
-            <small>Presupuesto</small>
+            <small>Balance Inicial</small>
             <strong>{{ periodoService.periodoActivo()!.presupuesto | appCurrency }}</strong>
           </div>
           <div class="resumen-col">
