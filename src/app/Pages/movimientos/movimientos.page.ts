@@ -126,8 +126,20 @@ export class MovimientosPage {
     return 'swap-horizontal-outline';
   });
 
+  // IDs de categorías especiales que no se muestran en la lista de gastos
+  private especiales = computed(() => {
+    const ids = new Set<string>(['meta_ahorro', 'pago_pasivo']);
+    const m = this.categoriaService.categoriaMetaAhorro()?.id;
+    const p = this.categoriaService.categoriaPagoPasivo()?.id;
+    if (m) ids.add(m);
+    if (p) ids.add(p);
+    return ids;
+  });
+
   gastosFiltrados = computed(() => {
-    let lista = this.transaccionService.gastosCuentaActiva();
+    const especiales = this.especiales();
+    let lista = this.transaccionService.gastosCuentaActiva()
+      .filter(t => !especiales.has(t.categoriaId));
     const b = this.busqueda().toLowerCase();
     if (b) lista = lista.filter((t) => t.descripcion.toLowerCase().includes(b));
     const cat = this.categoriaFiltro();

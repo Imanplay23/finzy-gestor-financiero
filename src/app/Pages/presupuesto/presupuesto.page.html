@@ -189,6 +189,27 @@
           </ion-item-sliding>
         }
       }
+
+      @if (historialAportes().length > 0) {
+        <div class="section-header historial-header">
+          <h3>Historial de aportes</h3>
+          <span class="historial-count">{{ historialAportes().length }}</span>
+        </div>
+        <div class="historial-list">
+          @for (t of historialAportes(); track t.id) {
+            <div class="historial-item">
+              <div class="historial-icon meta-color">
+                <ion-icon name="trophy-outline"></ion-icon>
+              </div>
+              <div class="historial-info">
+                <span class="historial-nombre">{{ t.descripcion }}</span>
+                <span class="historial-fecha">{{ t.fecha | date:'dd MMM yyyy' }} · {{ t.hora }}</span>
+              </div>
+              <span class="historial-monto meta-monto">-{{ t.monto | appCurrency }}</span>
+            </div>
+          }
+        </div>
+      }
     }
   }
 
@@ -268,6 +289,27 @@
             </ion-item-options>
           </ion-item-sliding>
         }
+      }
+
+      @if (historialAbonos().length > 0) {
+        <div class="section-header historial-header">
+          <h3>Historial de abonos</h3>
+          <span class="historial-count">{{ historialAbonos().length }}</span>
+        </div>
+        <div class="historial-list">
+          @for (t of historialAbonos(); track t.id) {
+            <div class="historial-item">
+              <div class="historial-icon pasivo-color">
+                <ion-icon name="card-outline"></ion-icon>
+              </div>
+              <div class="historial-info">
+                <span class="historial-nombre">{{ t.descripcion }}</span>
+                <span class="historial-fecha">{{ t.fecha | date:'dd MMM yyyy' }} · {{ t.hora }}</span>
+              </div>
+              <span class="historial-monto pasivo-monto">-{{ t.monto | appCurrency }}</span>
+            </div>
+          }
+        </div>
       }
     }
   }
