@@ -47,9 +47,9 @@
   @if (!periodoService.periodoActivo()) {
     <div class="empty-state">
       <ion-icon name="wallet-outline" class="empty-icon"></ion-icon>
-      <p>Aún no tienes un presupuesto configurado.</p>
+      <p>Aún no tienes un balance inicial configurado.</p>
       <ion-button fill="outline" (click)="irAPresupuesto()">
-        Configurar presupuesto
+        Configurar balance inicial
       </ion-button>
     </div>
   }
@@ -59,7 +59,7 @@
     <div class="resumen-card">
       <div class="resumen-top">
         <div class="resumen-item">
-          <small>Presupuesto</small>
+          <small>Balance Inicial</small>
           <strong>{{ periodo.presupuesto | appCurrency }}</strong>
         </div>
         <div class="divider-v"></div>
@@ -96,7 +96,7 @@
       </div>
 
       <div class="ultimos-gastos">
-        @for (gasto of transaccionService.gastosCuentaActiva().slice(0, 3); track gasto.id) {
+        @for (gasto of transaccionService.gastosCuentaActiva().slice(0, 5); track gasto.id) {
           <div class="gasto-row">
             <div class="gasto-info">
               <strong class="gasto-desc">{{ gasto.descripcion }}</strong>

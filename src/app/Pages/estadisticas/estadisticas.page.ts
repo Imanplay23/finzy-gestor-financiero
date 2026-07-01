@@ -1,6 +1,6 @@
 import { Component, inject, computed } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { NgApexchartsModule } from 'ng-apexcharts';
+import { ChartComponent } from 'ng-apexcharts';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonIcon,
   IonCard, IonCardHeader, IonCardTitle, IonCardContent,
@@ -22,7 +22,7 @@ import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
   templateUrl: 'estadisticas.page.html',
   styleUrls: ['estadisticas.page.scss'],
   imports: [
-    DecimalPipe, AppCurrencyPipe, NgApexchartsModule,
+    DecimalPipe, AppCurrencyPipe, ChartComponent,
     IonHeader, IonToolbar, IonTitle, IonContent, IonIcon,
     IonCard, IonCardHeader, IonCardTitle, IonCardContent,
   ],
