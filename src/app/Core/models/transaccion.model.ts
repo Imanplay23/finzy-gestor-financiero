@@ -11,6 +11,8 @@ export interface Transaccion {
   hora: string;
   eliminado: boolean;
   creadoEn: number;
+  refId?: string;
+  refTipo?: 'meta' | 'pasivo';
 }
 
 export interface CategoriaGasto {

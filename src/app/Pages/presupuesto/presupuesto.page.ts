@@ -56,19 +56,19 @@ export class PresupuestoPage {
 
   segmento = signal<Segmento>('periodo');
 
-  historialAportes = computed(() => {
-    const catId = this.categoriaService.categoriaMetaAhorro()?.id;
+  // 👇 MODIFICADO: Retorna una función de filtrado limpio por ID específico de Meta
+  obtenerHistorialAportes(metaId: string) {
     return this.transaccionService.gastosCuentaActiva().filter(t =>
-      t.categoriaId === catId || t.categoriaId === 'meta_ahorro'
+      t.refId === metaId && t.refTipo === 'meta'
     );
-  });
+  }
 
-  historialAbonos = computed(() => {
-    const catId = this.categoriaService.categoriaPagoPasivo()?.id;
+  // 👇 MODIFICADO: Retorna una función de filtrado limpio por ID específico de Pasivo
+  obtenerHistorialAbonos(pasivoId: string) {
     return this.transaccionService.gastosCuentaActiva().filter(t =>
-      t.categoriaId === catId || t.categoriaId === 'pago_pasivo'
+      t.refId === pasivoId && t.refTipo === 'pasivo'
     );
-  });
+  }
 
   porcentajeUsado = computed(() => {
     const periodo = this.periodoService.periodoActivo();
@@ -153,6 +153,7 @@ export class PresupuestoPage {
             const periodo = this.periodoService.periodoActivo();
             if (periodo) {
               const catId = this.categoriaService.categoriaMetaAhorro()?.id ?? 'meta_ahorro';
+              // 👇 MODIFICADO: Ahora incluimos las referencias del ID y del tipo para aislar el historial
               await this.transaccionService.agregar({
                 tipo: 'gasto',
                 descripcion: `Meta: ${m.nombre}`,
@@ -161,6 +162,8 @@ export class PresupuestoPage {
                 fecha: new Date().toISOString().split('T')[0],
                 hora: this.transaccionService.horaFormateada(),
                 periodoId: periodo.id,
+                refId: m.id,      // 🔥 Guardamos a qué meta le pertenece
+                refTipo: 'meta'   // 🔥 Marcamos que es de tipo meta
               });
             }
             this.toast('Aporte registrado', 'success');
@@ -172,21 +175,51 @@ export class PresupuestoPage {
     await alert.present();
   }
 
+  // 👇 MODIFICADO: Lógica inteligente de eliminación consultando si devuelve fondos
   async eliminarMeta(m: MetaAhorro): Promise<void> {
+    const botonesAlert = [
+      { text: 'Cancelar', role: 'cancel' },
+      {
+        text: 'Solo eliminar',
+        role: 'destructive',
+        handler: async () => {
+          await this.metaService.eliminar(m.id);
+          this.toast('Meta eliminada sin devolver dinero', 'dark');
+        }
+      }
+    ];
+
+    // Si tiene acumulado fondos guardados, le agregamos la opción contable de reversión
+    if (m.montoActual > 0) {
+      botonesAlert.splice(1, 0, {
+        text: 'Devolver dinero a Disponible',
+        role: '',
+        handler: async () => {
+          const periodo = this.periodoService.periodoActivo();
+          if (periodo) {
+            // Creamos una transacción de ingreso compensatoria para reponer el balance
+            await this.transaccionService.agregar({
+              tipo: 'ingreso',
+              descripcion: `Reversión por cancelación: ${m.nombre}`,
+              monto: m.montoActual,
+              categoriaId: 'otros',
+              fecha: new Date().toISOString().split('T')[0],
+              hora: this.transaccionService.horaFormateada(),
+              periodoId: periodo.id
+            });
+          }
+          await this.metaService.eliminar(m.id);
+          this.toast(`Meta eliminada y dinero devuelto`, 'success');
+        }
+      });
+    }
+
     const alert = await this.alertCtrl.create({
       header: 'Eliminar meta',
-      message: `¿Eliminar "${m.nombre}"?`,
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Eliminar',
-          role: 'destructive',
-          handler: async () => {
-            await this.metaService.eliminar(m.id);
-            this.toast('Meta eliminada', 'dark');
-          },
-        },
-      ],
+      message: m.montoActual > 0 
+        ? `¿Qué deseas hacer con los RD$${m.montoActual} acumulados de la meta "${m.nombre}"?`
+        : `¿Eliminar "${m.nombre}"?`,
+      buttons: botonesAlert,
     });
     await alert.present();
   }
@@ -229,6 +262,7 @@ export class PresupuestoPage {
             const periodo = this.periodoService.periodoActivo();
             if (periodo) {
               const catId = this.categoriaService.categoriaPagoPasivo()?.id ?? 'pago_pasivo';
+              //  MODIFICADO: Asignamos referencias únicas para amarrar este abono únicamente a su deuda
               await this.transaccionService.agregar({
                 tipo: 'gasto',
                 descripcion: `Pasivo: ${p.descripcion}`,
@@ -237,6 +271,8 @@ export class PresupuestoPage {
                 fecha: new Date().toISOString().split('T')[0],
                 hora: this.transaccionService.horaFormateada(),
                 periodoId: periodo.id,
+                refId: p.id,        //  Guardamos a qué deuda pertenece
+                refTipo: 'pasivo'   //  Marcamos que es de tipo pasivo
               });
             }
             this.toast('Abono registrado', 'success');
@@ -251,7 +287,7 @@ export class PresupuestoPage {
   async eliminarPasivo(p: Pasivo): Promise<void> {
     const alert = await this.alertCtrl.create({
       header: 'Eliminar pasivo',
-      message: `¿Eliminar "${p.descripcion}"?`,
+      message: `¿Eliminar "${p.descripcion}"? Los abonos ya pagados se mantendrán en tu balance histórico.`,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
         {

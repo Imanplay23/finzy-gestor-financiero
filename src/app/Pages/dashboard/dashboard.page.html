@@ -89,14 +89,15 @@
     </div>
 
     <!-- Últimos gastos -->
-    @if (transaccionService.gastosCuentaActiva().length > 0) {
+   @if (ultimosGastosOperativos().length > 0) {
       <div class="section-header">
         <h3>Últimos gastos</h3>
         <button class="ver-todos" (click)="irAMovimientos()">Ver todos</button>
       </div>
 
       <div class="ultimos-gastos">
-        @for (gasto of transaccionService.gastosCuentaActiva().slice(0, 5); track gasto.id) {
+        <!-- Modificado aquí: Ahora iteramos sobre los gastos operativos reales -->
+        @for (gasto of ultimosGastosOperativos(); track gasto.id) {
           <div class="gasto-row">
             <div class="gasto-info">
               <strong class="gasto-desc">{{ gasto.descripcion }}</strong>
