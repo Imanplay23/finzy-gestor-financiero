@@ -80,7 +80,7 @@ export class AuthService {
   async vincularConGoogle(): Promise<void> {
     if (!this.auth.currentUser) return;
     const provider = new GoogleAuthProvider();
-    await linkWithPopup(this.auth.currentUser, provider);
+    await linkWithRedirect(this.auth.currentUser, provider);
     // After redirect returns, onAuthStateChanged fires → migration runs → data goes to Firestore
   }
 
