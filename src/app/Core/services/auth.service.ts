@@ -1,7 +1,11 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 import {
-  Auth, GoogleAuthProvider, signInWithPopup, signInAnonymously,
-  linkWithPopup, signOut, onAuthStateChanged, User,
+  Auth, GoogleAuthProvider,
+  signInWithRedirect, signInWithCredential, getRedirectResult,
+  linkWithRedirect, linkWithCredential,
+  signInAnonymously, signOut, onAuthStateChanged, User,
 } from '@angular/fire/auth';
 import { Firestore, doc, setDoc, getDoc } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
@@ -35,14 +39,12 @@ export class AuthService {
         this._uid = firebaseUser.uid;
         const esAnon = firebaseUser.isAnonymous;
 
-        // Migrate local guest data to Firestore when linking with Google
         if (!esAnon && this.guestStorage.hasData()) {
           try {
             await this.migrationService.migrate(firebaseUser.uid);
             this.guestStorage.clear();
           } catch (e) {
             console.error('Error al migrar datos de invitado:', e);
-            // Keep local data intact if migration fails
           }
         }
 
@@ -60,27 +62,46 @@ export class AuthService {
       }
       this.cargando.set(false);
     });
+
+    // On browser: handle the return from signInWithRedirect / linkWithRedirect
+    if (!Capacitor.isNativePlatform()) {
+      getRedirectResult(this.auth)
+        .then((result) => {
+          if (result?.user && this.router.url.includes('/login')) {
+            this.router.navigate(['/tabs/dashboard']);
+          }
+        })
+        .catch((e) => console.error('Redirect result error:', e));
+    }
   }
 
   async loginConGoogle(): Promise<void> {
-    const provider = new GoogleAuthProvider();
-    const credencial = await signInWithPopup(this.auth, provider);
-    await this.cargarOCrearUsuario(credencial.user);
-    this.router.navigate(['/tabs/dashboard']);
+    if (Capacitor.isNativePlatform()) {
+      const googleUser = await GoogleAuth.signIn();
+      const credential = GoogleAuthProvider.credential(googleUser.authentication.idToken);
+      const result = await signInWithCredential(this.auth, credential);
+      await this.cargarOCrearUsuario(result.user);
+      this.router.navigate(['/tabs/dashboard']);
+    } else {
+      await signInWithRedirect(this.auth, new GoogleAuthProvider());
+    }
   }
 
   async entrarComoInvitado(): Promise<void> {
-    // Use anonymous auth so linkWithRedirect works later
-    const credencial = await signInAnonymously(this.auth);
-    // onAuthStateChanged fires and sets esInvitado = true → services use localStorage
+    await signInAnonymously(this.auth);
     this.router.navigate(['/tabs/dashboard']);
   }
 
   async vincularConGoogle(): Promise<void> {
     if (!this.auth.currentUser) return;
-    const provider = new GoogleAuthProvider();
-    await linkWithRedirect(this.auth.currentUser, provider);
-    // After redirect returns, onAuthStateChanged fires → migration runs → data goes to Firestore
+    if (Capacitor.isNativePlatform()) {
+      const googleUser = await GoogleAuth.signIn();
+      const credential = GoogleAuthProvider.credential(googleUser.authentication.idToken);
+      await linkWithCredential(this.auth.currentUser, credential);
+      // onAuthStateChanged fires → migration → esInvitado false
+    } else {
+      await linkWithRedirect(this.auth.currentUser, new GoogleAuthProvider());
+    }
   }
 
   async cerrarSesion(): Promise<void> {
