@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "685126373464",
+    "project_id": "finzy-aa2b8",
+    "storage_bucket": "finzy-aa2b8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:685126373464:android:164a234c9a872a91f4ba2d",
+        "android_client_info": {
+          "package_name": "finzy.proyecto.final"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "685126373464-5e1he28r6a2ig11q75a5d8p7ul1dc16k.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRvlhT1YFaII5rhCqKbP49m6i9MGBTTUg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "685126373464-5e1he28r6a2ig11q75a5d8p7ul1dc16k.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

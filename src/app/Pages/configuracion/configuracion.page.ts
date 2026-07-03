@@ -108,7 +108,7 @@ export class ConfiguracionPage {
     await this.notificationService.resetearAlertas();
     await this.mostrarToast('Notificaciones reprogramadas', 'success');
   }
-
+  
   async vincularConGoogle(): Promise<void> {
     try {
       await this.authService.vincularConGoogle();

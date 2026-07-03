@@ -8,7 +8,7 @@ const config: CapacitorConfig = {
     GoogleAuth: {
       scopes: ['profile', 'email'],
       // Web Client ID from Firebase Console → Authentication → Sign-in method → Google → Web SDK configuration
-      serverClientId: 'REPLACE_WITH_YOUR_WEB_CLIENT_ID.apps.googleusercontent.com',
+      serverClientId: '685126373464-5e1he28r6a2ig11q75a5d8p7ul1dc16k.apps.googleusercontent.com',
       forceCodeForRefreshToken: true,
     },
   },

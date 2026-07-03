@@ -74,7 +74,7 @@ export class AuthService {
         .catch((e) => console.error('Redirect result error:', e));
     }
   }
-
+  
   async loginConGoogle(): Promise<void> {
     if (Capacitor.isNativePlatform()) {
       const googleUser = await GoogleAuth.signIn();
@@ -97,7 +97,7 @@ export class AuthService {
     if (Capacitor.isNativePlatform()) {
       const googleUser = await GoogleAuth.signIn();
       const credential = GoogleAuthProvider.credential(googleUser.authentication.idToken);
-      await linkWithCredential(this.auth.currentUser, credential);
+      await linkWithRedirect(this.auth.currentUser, credential);
       // onAuthStateChanged fires → migration → esInvitado false
     } else {
       await linkWithRedirect(this.auth.currentUser, new GoogleAuthProvider());
