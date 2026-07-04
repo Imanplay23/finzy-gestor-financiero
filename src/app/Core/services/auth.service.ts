@@ -97,7 +97,7 @@ export class AuthService {
     if (Capacitor.isNativePlatform()) {
       const googleUser = await GoogleAuth.signIn();
       const credential = GoogleAuthProvider.credential(googleUser.authentication.idToken);
-      await linkWithRedirect(this.auth.currentUser, credential);
+      await linkWithCredential(this.auth.currentUser, credential);
       // onAuthStateChanged fires → migration → esInvitado false
     } else {
       await linkWithRedirect(this.auth.currentUser, new GoogleAuthProvider());
