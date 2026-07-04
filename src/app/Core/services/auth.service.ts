@@ -3,8 +3,8 @@ import { Capacitor } from '@capacitor/core';
 import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 import {
   Auth, GoogleAuthProvider,
-  signInWithRedirect, signInWithCredential, getRedirectResult,
-  linkWithRedirect, linkWithCredential,
+  signInWithPopup, signInWithCredential,
+  linkWithPopup, linkWithCredential,
   signInAnonymously, signOut, onAuthStateChanged, User,
 } from '@angular/fire/auth';
 import { Firestore, doc, setDoc, getDoc } from '@angular/fire/firestore';
@@ -64,15 +64,6 @@ export class AuthService {
     });
 
     // On browser: handle the return from signInWithRedirect / linkWithRedirect
-    if (!Capacitor.isNativePlatform()) {
-      getRedirectResult(this.auth)
-        .then((result) => {
-          if (result?.user && this.router.url.includes('/login')) {
-            this.router.navigate(['/tabs/dashboard']);
-          }
-        })
-        .catch((e) => console.error('Redirect result error:', e));
-    }
   }
   
   async loginConGoogle(): Promise<void> {
@@ -83,7 +74,9 @@ export class AuthService {
       await this.cargarOCrearUsuario(result.user);
       this.router.navigate(['/tabs/dashboard']);
     } else {
-      await signInWithRedirect(this.auth, new GoogleAuthProvider());
+      const result = await signInWithPopup(this.auth, new GoogleAuthProvider());
+      await this.cargarOCrearUsuario(result.user);
+      this.router.navigate(['/tabs/dashboard']);
     }
   }
 
@@ -100,7 +93,7 @@ export class AuthService {
       await linkWithCredential(this.auth.currentUser, credential);
       // onAuthStateChanged fires → migration → esInvitado false
     } else {
-      await linkWithRedirect(this.auth.currentUser, new GoogleAuthProvider());
+      await linkWithPopup(this.auth.currentUser, new GoogleAuthProvider());
     }
   }
 
