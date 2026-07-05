@@ -5,5 +5,5 @@
     "@ionic/angular/index.d.ts",
     "@ionic/angular/providers"
   ],
-  "java.configuration.updateBuildConfiguration": "interactive"
+  "java.configuration.updateBuildConfiguration": "automatic"
 }
