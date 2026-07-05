@@ -62,10 +62,8 @@ export class AuthService {
       }
       this.cargando.set(false);
     });
-
-    // On browser: handle the return from signInWithRedirect / linkWithRedirect
   }
-  
+
   async loginConGoogle(): Promise<void> {
     if (Capacitor.isNativePlatform()) {
       const googleUser = await GoogleAuth.signIn();
@@ -91,9 +89,20 @@ export class AuthService {
       const googleUser = await GoogleAuth.signIn();
       const credential = GoogleAuthProvider.credential(googleUser.authentication.idToken);
       await linkWithCredential(this.auth.currentUser, credential);
-      // onAuthStateChanged fires → migration → esInvitado false
     } else {
-      await linkWithPopup(this.auth.currentUser, new GoogleAuthProvider());
+      try {
+        await linkWithPopup(this.auth.currentUser, new GoogleAuthProvider());
+      } catch (e: any) {
+        if (e.code === 'auth/credential-already-in-use' || e.code === 'auth/email-already-in-use') {
+          const credential = GoogleAuthProvider.credentialFromError(e);
+          if (credential) {
+            await signInWithCredential(this.auth, credential);
+            this.router.navigate(['/tabs/dashboard']);
+          }
+        } else {
+          throw e;
+        }
+      }
     }
   }
 
@@ -103,7 +112,7 @@ export class AuthService {
   }
 
   private async cargarOCrearUsuario(firebaseUser: User): Promise<Usuario> {
-    const ref = doc(this.firestore, `usuarios/${firebaseUser.uid}`);
+    const ref = doc(this.firestore, 'usuarios/' + firebaseUser.uid);
     const snap = await getDoc(ref);
 
     if (snap.exists()) {
