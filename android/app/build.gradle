@@ -1,8 +1,8 @@
 apply plugin: 'com.android.application'
-
+apply from: '../variables.gradle' 
 android {
     namespace "finzy.proyecto.final"
-    compileSdk 35
+    compileSdk rootProject.ext.compileSdkVersion
 
     defaultConfig {
         applicationId "finzy.proyecto.final"
