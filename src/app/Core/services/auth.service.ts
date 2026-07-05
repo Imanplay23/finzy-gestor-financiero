@@ -83,29 +83,28 @@ export class AuthService {
     this.router.navigate(['/tabs/dashboard']);
   }
 
-async vincularConGoogle(): Promise<void> {
-  if (!this.auth.currentUser) return;
-  if (Capacitor.isNativePlatform()) {
-    const googleUser = await GoogleAuth.signIn();
-    const credential = GoogleAuthProvider.credential(googleUser.authentication.idToken);
-    await linkWithCredential(this.auth.currentUser, credential);
-  } else {
-    try {
-      await linkWithPopup(this.auth.currentUser, new GoogleAuthProvider());
-    } catch (e: any) {
-      if (e.code === 'auth/credential-already-in-use' || e.code === 'auth/email-already-in-use') {
-        // La cuenta Google ya existe en Firebase — hacemos sign in directo
-        const credential = GoogleAuthProvider.credentialFromError(e);
-        if (credential) {
-          await signInWithCredential(this.auth, credential);
-          this.router.navigate(['/tabs/dashboard']);
+  async vincularConGoogle(): Promise<void> {
+    if (!this.auth.currentUser) return;
+    if (Capacitor.isNativePlatform()) {
+      const googleUser = await GoogleAuth.signIn();
+      const credential = GoogleAuthProvider.credential(googleUser.authentication.idToken);
+      await linkWithCredential(this.auth.currentUser, credential);
+    } else {
+      try {
+        await linkWithPopup(this.auth.currentUser, new GoogleAuthProvider());
+      } catch (e: any) {
+        if (e.code === 'auth/credential-already-in-use' || e.code === 'auth/email-already-in-use') {
+          const credential = GoogleAuthProvider.credentialFromError(e);
+          if (credential) {
+            await signInWithCredential(this.auth, credential);
+            this.router.navigate(['/tabs/dashboard']);
+          }
+        } else {
+          throw e;
         }
-      } else {
-        throw e;
       }
     }
   }
-}
 
   async cerrarSesion(): Promise<void> {
     await signOut(this.auth);
@@ -113,7 +112,7 @@ async vincularConGoogle(): Promise<void> {
   }
 
   private async cargarOCrearUsuario(firebaseUser: User): Promise<Usuario> {
-    const ref = doc(this.firestore, `usuarios/${firebaseUser.uid}`);
+    const ref = doc(this.firestore, 'usuarios/' + firebaseUser.uid);
     const snap = await getDoc(ref);
 
     if (snap.exists()) {
