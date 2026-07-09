@@ -5,7 +5,7 @@ import {
   IonCard, IonCardHeader, IonCardTitle,
   IonItem, IonLabel, IonIcon, IonToggle,
   IonItemSliding, IonItemOptions, IonItemOption,
-  IonNote,
+  IonNote, IonSelect, IonSelectOption,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
@@ -20,6 +20,13 @@ import { ThemeService } from '../../Core/services/theme.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
 import { AuthService } from '../../Core/services/auth.service';
 import { NotificationService } from '../../Core/services/notification.service';
+import { ExchangeRateService } from '../../Core/services/exchange-rate.service';
+import { PeriodoService } from '../../Core/services/periodo.service';
+import { TransaccionService } from '../../Core/services/transaccion.service';
+import { TraspasoService } from '../../Core/services/traspaso.service';
+import { MetaService } from '../../Core/services/meta.service';
+import { PasivoService } from '../../Core/services/pasivo.service';
+import { Divisa } from '../../Core/models';
 import { NuevaCuentaModal } from '../../modals/nueva-cuenta/nueva-cuenta.modal';
 import { CategoriasModal } from '../../modals/categorias/categorias.modal';
 import { Cuenta } from '../../Core/models';
@@ -33,7 +40,7 @@ import { Cuenta } from '../../Core/models';
     IonCard, IonCardHeader, IonCardTitle,
     IonItem, IonLabel, IonIcon, IonToggle,
     IonItemSliding, IonItemOptions, IonItemOption,
-    IonNote,
+    IonNote, IonSelect, IonSelectOption,
   ],
 })
 export class ConfiguracionPage {
@@ -41,9 +48,24 @@ export class ConfiguracionPage {
   cuentaService = inject(CuentaService);
   authService = inject(AuthService);
   private notificationService = inject(NotificationService);
+  private exchangeRateService = inject(ExchangeRateService);
+  private periodoService = inject(PeriodoService);
+  private transaccionService = inject(TransaccionService);
+  private traspasoService = inject(TraspasoService);
+  private metaService = inject(MetaService);
+  private pasivoService = inject(PasivoService);
   private alertCtrl = inject(AlertController);
   private toastCtrl = inject(ToastController);
   private modalCtrl = inject(ModalController);
+
+  readonly divisas: { valor: Divisa; label: string }[] = [
+    { valor: 'DOP', label: 'Peso dominicano (DOP)' },
+    { valor: 'USD', label: 'Dólar estadounidense (USD)' },
+    { valor: 'EUR', label: 'Euro (EUR)' },
+    { valor: 'GBP', label: 'Libra esterlina (GBP)' },
+    { valor: 'MXN', label: 'Peso mexicano (MXN)' },
+    { valor: 'COP', label: 'Peso colombiano (COP)' },
+  ];
 
   readonly version = '1.0.0';
 
@@ -116,6 +138,40 @@ export class ConfiguracionPage {
     } catch (e: any) {
       await this.mostrarToast(e.message ?? 'No se pudo vincular la cuenta', 'danger');
     }
+  }
+
+  async cambiarDivisa(nueva: Divisa): Promise<void> {
+    const actual = this.authService.usuario()?.divisa ?? 'DOP';
+    if (actual === nueva) return;
+
+    const alert = await this.alertCtrl.create({
+      header: 'Cambiar divisa',
+      message: `Se convertirán todos tus montos de ${actual} a ${nueva} usando la tasa de cambio actual. ¿Continuar?`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Convertir',
+          handler: async () => {
+            try {
+              const factor = await this.exchangeRateService.getRate(actual, nueva);
+              await Promise.all([
+                this.cuentaService.convertirMontos(factor),
+                this.periodoService.convertirMontos(factor),
+                this.transaccionService.convertirMontos(factor),
+                this.traspasoService.convertirMontos(factor),
+                this.metaService.convertirMontos(factor),
+                this.pasivoService.convertirMontos(factor),
+              ]);
+              await this.authService.actualizarDivisa(nueva);
+              await this.mostrarToast(`Divisa cambiada a ${nueva}`, 'success');
+            } catch {
+              await this.mostrarToast('Error al obtener la tasa de cambio. Intenta de nuevo.', 'danger');
+            }
+          },
+        },
+      ],
+    });
+    await alert.present();
   }
 
   async cerrarSesion(): Promise<void> {

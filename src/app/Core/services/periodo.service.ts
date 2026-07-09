@@ -1,12 +1,14 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
   Firestore, collection, collectionData,
-  doc, addDoc, updateDoc, query, where, orderBy, limit, getDocs,
+  doc, addDoc, updateDoc, query, where, orderBy, limit, getDocs, writeBatch,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Periodo, TipoPeriodo } from '../models';
 import { AuthService } from './auth.service';
 import { GuestStorageService } from './guest-storage.service';
+
+const round = (n: number) => Math.round(n * 100) / 100;
 
 @Injectable({ providedIn: 'root' })
 export class PeriodoService {
@@ -145,6 +147,36 @@ export class PeriodoService {
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/periodos/${periodoId}`);
     await updateDoc(ref, { presupuesto });
+  }
+
+  async convertirMontos(factor: number): Promise<void> {
+    if (this.authService.esInvitado()) {
+      const periodos = this.guestStorage.getAll<Periodo>('periodos');
+      for (const p of periodos) {
+        this.guestStorage.update('periodos', p.id, {
+          presupuesto: round((p.presupuesto ?? 0) * factor),
+          totalGastado: round((p.totalGastado ?? 0) * factor),
+          totalIngresado: round((p.totalIngresado ?? 0) * factor),
+        });
+      }
+      if (this.cuentaIdActual) this.refrescarPeriodoLocal(this.cuentaIdActual);
+      return;
+    }
+
+    const uid = this.authService.uid!;
+    const ref = collection(this.firestore, `usuarios/${uid}/periodos`);
+    const snap = await getDocs(ref);
+    if (snap.empty) return;
+    const batch = writeBatch(this.firestore);
+    snap.docs.forEach(d => {
+      const data = d.data();
+      batch.update(d.ref, {
+        presupuesto: round((data['presupuesto'] ?? 0) * factor),
+        totalGastado: round((data['totalGastado'] ?? 0) * factor),
+        totalIngresado: round((data['totalIngresado'] ?? 0) * factor),
+      });
+    });
+    await batch.commit();
   }
 
   porcentajeGastado(gastado: number, presupuesto: number): number {

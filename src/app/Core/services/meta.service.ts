@@ -2,9 +2,12 @@ import { Injectable, inject, signal, computed } from '@angular/core';
 import {
   Firestore, collection, collectionData,
   doc, addDoc, updateDoc, deleteDoc, query, where,
+  getDocs, writeBatch,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { MetaAhorro } from '../models';
+
+const round = (n: number) => Math.round(n * 100) / 100;
 import { AuthService } from './auth.service';
 import { GuestStorageService } from './guest-storage.service';
 
@@ -106,6 +109,34 @@ export class MetaService {
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/metas/${id}`);
     await deleteDoc(ref);
+  }
+
+  async convertirMontos(factor: number): Promise<void> {
+    if (this.authService.esInvitado()) {
+      const metas = this.guestStorage.getAll<MetaAhorro>('metas');
+      for (const m of metas) {
+        this.guestStorage.update('metas', m.id, {
+          montoObjetivo: round(m.montoObjetivo * factor),
+          montoActual: round(m.montoActual * factor),
+        });
+      }
+      if (this.cuentaIdActual) this.refrescarLocal(this.cuentaIdActual);
+      return;
+    }
+
+    const uid = this.authService.uid!;
+    const ref = collection(this.firestore, `usuarios/${uid}/metas`);
+    const snap = await getDocs(ref);
+    if (snap.empty) return;
+    const batch = writeBatch(this.firestore);
+    snap.docs.forEach(d => {
+      const data = d.data();
+      batch.update(d.ref, {
+        montoObjetivo: round((data['montoObjetivo'] ?? 0) * factor),
+        montoActual: round((data['montoActual'] ?? 0) * factor),
+      });
+    });
+    await batch.commit();
   }
 
   private refrescarLocal(cuentaId: string): void {

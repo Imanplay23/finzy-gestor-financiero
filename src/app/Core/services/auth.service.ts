@@ -7,7 +7,7 @@ import {
   linkWithPopup, linkWithCredential,
   signInAnonymously, signOut, onAuthStateChanged, User,
 } from '@angular/fire/auth';
-import { Firestore, doc, setDoc, getDoc } from '@angular/fire/firestore';
+import { Firestore, doc, setDoc, getDoc, updateDoc } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
 import { Usuario, Divisa, TipoPeriodo } from '../models';
 import { GuestStorageService } from './guest-storage.service';
@@ -104,6 +104,15 @@ export class AuthService {
         }
       }
     }
+  }
+
+  async actualizarDivisa(nueva: Divisa): Promise<void> {
+    const uid = this.uid;
+    if (uid) {
+      const ref = doc(this.firestore, `usuarios/${uid}`);
+      await updateDoc(ref, { divisa: nueva });
+    }
+    this.usuario.update(u => u ? { ...u, divisa: nueva } : null);
   }
 
   async cerrarSesion(): Promise<void> {
