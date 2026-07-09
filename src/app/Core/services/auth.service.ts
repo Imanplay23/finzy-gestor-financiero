@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
-import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
   Auth, GoogleAuthProvider,
   signInWithPopup, signInWithCredential,
@@ -66,11 +66,9 @@ export class AuthService {
 
   async loginConGoogle(): Promise<void> {
     if (Capacitor.isNativePlatform()) {
-      const googleUser = await GoogleAuth.signIn();
-      const credential = GoogleAuthProvider.credential(googleUser.authentication.idToken);
-      const result = await signInWithCredential(this.auth, credential);
-      await this.cargarOCrearUsuario(result.user);
-      this.router.navigate(['/tabs/dashboard']);
+      // El plugin maneja el flujo nativo y actualiza Firebase Auth automáticamente
+      await FirebaseAuthentication.signInWithGoogle();
+      // onAuthStateChanged se dispara solo — no necesitamos navegar aquí
     } else {
       const result = await signInWithPopup(this.auth, new GoogleAuthProvider());
       await this.cargarOCrearUsuario(result.user);
@@ -85,10 +83,23 @@ export class AuthService {
 
   async vincularConGoogle(): Promise<void> {
     if (!this.auth.currentUser) return;
+
     if (Capacitor.isNativePlatform()) {
-      const googleUser = await GoogleAuth.signIn();
-      const credential = GoogleAuthProvider.credential(googleUser.authentication.idToken);
-      await linkWithCredential(this.auth.currentUser, credential);
+      // Obtener token de Google via el plugin nativo
+      const result = await FirebaseAuthentication.signInWithGoogle();
+      const idToken = result.credential?.idToken;
+      if (!idToken) throw new Error('No se pudo obtener el token de Google');
+      const credential = GoogleAuthProvider.credential(idToken);
+      try {
+        await linkWithCredential(this.auth.currentUser, credential);
+      } catch (e: any) {
+        if (e.code === 'auth/credential-already-in-use' || e.code === 'auth/email-already-in-use') {
+          await signInWithCredential(this.auth, credential);
+          this.router.navigate(['/tabs/dashboard']);
+        } else {
+          throw e;
+        }
+      }
     } else {
       try {
         await linkWithPopup(this.auth.currentUser, new GoogleAuthProvider());
@@ -116,6 +127,9 @@ export class AuthService {
   }
 
   async cerrarSesion(): Promise<void> {
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAuthentication.signOut();
+    }
     await signOut(this.auth);
     this.router.navigate(['/login']);
   }
