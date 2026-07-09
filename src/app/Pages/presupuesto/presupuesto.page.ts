@@ -25,7 +25,8 @@ import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 import { NuevoPeriodoModal } from '../../modals/nuevo-periodo/nuevo-periodo.modal';
 import { NuevaMetaModal } from '../../modals/nueva-meta/nueva-meta.modal';
 import { NuevoPasivoModal } from '../../modals/nuevo-pasivo/nuevo-pasivo.modal';
-import { MetaAhorro, Pasivo } from '../../Core/models';
+import { DetallePeriodoModal } from '../../modals/detalle-periodo/detalle-periodo.modal';
+import { MetaAhorro, Pasivo, Periodo } from '../../Core/models';
 
 type Segmento = 'periodo' | 'metas' | 'pasivos';
 
@@ -389,6 +390,16 @@ export class PresupuestoPage {
       ],
     });
     await alert.present();
+  }
+
+  async verDetallePeriodo(periodo: Periodo): Promise<void> {
+    const modal = await this.modalCtrl.create({
+      component: DetallePeriodoModal,
+      componentProps: { periodo },
+      breakpoints: [0, 0.95, 1],
+      initialBreakpoint: 0.95,
+    });
+    await modal.present();
   }
 
   private async toast(msg: string, color: string): Promise<void> {
