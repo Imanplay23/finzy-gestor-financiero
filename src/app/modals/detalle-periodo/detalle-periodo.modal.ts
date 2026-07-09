@@ -43,7 +43,6 @@ interface AhorroEntry {
   standalone: true,
   imports: [
     DecimalPipe, AppCurrencyPipe, ChartComponent,
-    ModalController,
     IonHeader, IonToolbar, IonTitle, IonContent, IonIcon,
     IonButtons, IonButton,
     IonCard, IonCardHeader, IonCardTitle, IonCardContent,
