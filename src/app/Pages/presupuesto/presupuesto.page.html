@@ -96,7 +96,7 @@
         <div class="section-header"><h3>Historial</h3></div>
         <ion-list>
           @for (p of periodoService.historial(); track p.id) {
-            <ion-item>
+            <ion-item button (click)="verDetallePeriodo(p)">
               <ion-icon name="checkmark-circle-outline" slot="start" color="medium"></ion-icon>
               <ion-label>
                 <h2>{{ p.fechaInicio | date:'MMMM yyyy' }}</h2>
