@@ -2,41 +2,176 @@
   <ion-toolbar>
     <ion-title>Estadísticas</ion-title>
   </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="segmento()" (ionChange)="segmento.set($event.detail.value)">
+      <ion-segment-button value="cuenta">
+        <ion-label>Esta cuenta</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="general">
+        <ion-label>General</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
 
-  @if (!periodoService.periodoActivo()) {
-    <div class="empty-state">
-      <ion-icon name="bar-chart-outline" class="empty-icon"></ion-icon>
-      <p>Configura un presupuesto para ver tus estadísticas.</p>
-    </div>
-  } @else {
+  <!-- ══ ESTA CUENTA ══════════════════════════════════════════════════════ -->
+  @if (segmento() === 'cuenta') {
 
-    <!-- Resumen de presupuesto -->
+    @if (!periodoService.periodoActivo()) {
+      <div class="empty-state">
+        <ion-icon name="bar-chart-outline" class="empty-icon"></ion-icon>
+        <p>Configura un presupuesto para ver tus estadísticas.</p>
+      </div>
+    } @else {
+
+      <!-- Resumen del periodo -->
+      <ion-card class="resumen-card">
+        <ion-card-content>
+          <div class="resumen-row">
+            <div class="resumen-item">
+              <ion-icon name="wallet-outline" color="primary"></ion-icon>
+              <div>
+                <small>Presupuesto</small>
+                <strong>{{ periodoService.periodoActivo()!.presupuesto | appCurrency }}</strong>
+              </div>
+            </div>
+            <div class="resumen-item">
+              <ion-icon name="trending-up-outline" color="danger"></ion-icon>
+              <div>
+                <small>Gastado</small>
+                <strong>{{ transaccionService.totalGastadoPeriodo() | appCurrency }}</strong>
+              </div>
+            </div>
+            <div class="resumen-item">
+              <ion-icon name="cash-outline" [color]="(saldoDisponible() ?? 0) < 0 ? 'danger' : 'success'"></ion-icon>
+              <div>
+                <small>Disponible</small>
+                <strong [style.color]="(saldoDisponible() ?? 0) < 0 ? 'var(--ion-color-danger)' : 'var(--ion-color-success)'">
+                  {{ (saldoDisponible() ?? 0) | appCurrency }}
+                </strong>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Gastos por categoría (excluye metas/pasivos) -->
+      @if (gastosRealesPorCategoria().length > 0) {
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="pie-chart-outline"></ion-icon>
+              Gastos por categoría
+            </ion-card-title>
+            <span class="card-subtitle">Este periodo · excluye ahorros y abonos</span>
+          </ion-card-header>
+          <ion-card-content>
+            <apx-chart
+              [series]="chartOptions().series"
+              [chart]="chartOptions().chart"
+              [labels]="chartOptions().labels"
+              [colors]="chartOptions().colors"
+              [legend]="chartOptions().legend"
+              [dataLabels]="chartOptions().dataLabels"
+              [plotOptions]="chartOptions().plotOptions"
+              [stroke]="chartOptions().stroke"
+              [theme]="chartOptions().theme">
+            </apx-chart>
+          </ion-card-content>
+        </ion-card>
+
+        <!-- Mayores gastos -->
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="trophy-outline"></ion-icon>
+              Mayores gastos
+            </ion-card-title>
+            <span class="card-subtitle">Este periodo</span>
+          </ion-card-header>
+          <ion-card-content class="top-list">
+            @for (item of mayoresGastos(); track item.id) {
+              <div class="top-item">
+                <div class="top-icon" [style.background]="item.color + '22'">
+                  <span class="top-dot" [style.background]="item.color"></span>
+                </div>
+                <div class="top-info">
+                  <span class="top-nombre">{{ item.nombre }}</span>
+                  <small class="top-pct">{{ item.porcentaje | number:'1.0-0' }}% del total</small>
+                </div>
+                <strong class="top-monto">{{ item.monto | appCurrency }}</strong>
+              </div>
+            }
+          </ion-card-content>
+        </ion-card>
+      } @else {
+        <div class="empty-state">
+          <ion-icon name="pie-chart-outline" class="empty-icon"></ion-icon>
+          <p>Sin gastos registrados en este periodo.</p>
+        </div>
+      }
+
+      <!-- Mayores ahorros / abonos -->
+      @if (ahorrosAbonos().length > 0) {
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="sparkles-outline"></ion-icon>
+              Ahorros y abonos
+            </ion-card-title>
+            <span class="card-subtitle">Aportes a metas y pasivos · este periodo</span>
+          </ion-card-header>
+          <ion-card-content class="top-list">
+            @for (item of ahorrosAbonos(); track $index) {
+              <div class="top-item">
+                <div class="top-icon" [style.background]="item.tipo === 'meta' ? '#50C87822' : '#4A90D922'">
+                  <ion-icon
+                    [name]="item.tipo === 'meta' ? 'sparkles-outline' : 'arrow-up-outline'"
+                    [style.color]="item.tipo === 'meta' ? '#50C878' : '#4A90D9'"
+                    style="font-size:16px">
+                  </ion-icon>
+                </div>
+                <div class="top-info">
+                  <span class="top-nombre">{{ item.nombre }}</span>
+                  <small class="top-pct">{{ item.tipo === 'meta' ? 'Meta de ahorro' : 'Abono a pasivo' }}</small>
+                </div>
+                <strong class="top-monto" [style.color]="item.tipo === 'meta' ? 'var(--ion-color-success)' : 'var(--ion-color-primary)'">
+                  {{ item.monto | appCurrency }}
+                </strong>
+              </div>
+            }
+            <div class="ahorro-total">
+              <span>Total ahorrado / abonado</span>
+              <strong>{{ totalAhorrosAbonos() | appCurrency }}</strong>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      }
+    }
+  }
+
+  <!-- ══ GENERAL ══════════════════════════════════════════════════════════ -->
+  @if (segmento() === 'general') {
+
+    <!-- Balance total -->
     <ion-card class="resumen-card">
       <ion-card-content>
         <div class="resumen-row">
           <div class="resumen-item">
-            <ion-icon name="wallet-outline" color="primary"></ion-icon>
+            <ion-icon name="globe-outline" color="primary"></ion-icon>
             <div>
-              <small>Presupuesto</small>
-              <strong>{{ periodoService.periodoActivo()!.presupuesto | appCurrency }}</strong>
+              <small>Cuentas</small>
+              <strong>{{ cuentaService.cuentas().length }}</strong>
             </div>
           </div>
           <div class="resumen-item">
-            <ion-icon name="trending-up-outline" color="danger"></ion-icon>
+            <ion-icon name="wallet-outline" [color]="saldoTotal() >= 0 ? 'success' : 'danger'"></ion-icon>
             <div>
-              <small>Gastado</small>
-              <strong>{{ transaccionService.totalGastadoPeriodo() | appCurrency }}</strong>
-            </div>
-          </div>
-          <div class="resumen-item">
-            <ion-icon name="cash-outline" [color]="(saldoDisponible() ?? 0) < 0 ? 'danger' : 'success'"></ion-icon>
-            <div>
-              <small>Disponible</small>
-              <strong [style.color]="(saldoDisponible() ?? 0) < 0 ? 'var(--ion-color-danger)' : 'var(--ion-color-success)'">
-                {{ (saldoDisponible() ?? 0) | appCurrency }}
+              <small>Saldo total</small>
+              <strong [style.color]="saldoTotal() >= 0 ? 'var(--ion-color-success)' : 'var(--ion-color-danger)'">
+                {{ saldoTotal() | appCurrency }}
               </strong>
             </div>
           </div>
@@ -44,59 +179,85 @@
       </ion-card-content>
     </ion-card>
 
-    <!-- Gastos por categoría -->
-    @if (gastosPorCategoria().length > 0) {
+    <!-- Cuentas individuales -->
+    @if (cuentaService.cuentas().length > 0) {
       <ion-card>
         <ion-card-header>
           <ion-card-title>
-            <ion-icon name="pie-chart-outline"></ion-icon>
-            Gastos por categoría
+            <ion-icon name="wallet-outline"></ion-icon>
+            Mis cuentas
           </ion-card-title>
-          <span class="card-subtitle">Este periodo</span>
-        </ion-card-header>
-        <ion-card-content>
-          <apx-chart
-            [series]="chartOptions().series"
-            [chart]="chartOptions().chart"
-            [labels]="chartOptions().labels"
-            [colors]="chartOptions().colors"
-            [legend]="chartOptions().legend"
-            [dataLabels]="chartOptions().dataLabels"
-            [plotOptions]="chartOptions().plotOptions"
-            [stroke]="chartOptions().stroke"
-            [theme]="chartOptions().theme">
-          </apx-chart>
-        </ion-card-content>
-      </ion-card>
-
-      <!-- Mayores gastos -->
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>
-            <ion-icon name="trophy-outline"></ion-icon>
-            Mayores gastos
-          </ion-card-title>
-          <span class="card-subtitle">Este periodo</span>
         </ion-card-header>
         <ion-card-content class="top-list">
-          @for (item of mayoresGastos(); track item.id) {
+          @for (cuenta of cuentaService.cuentas(); track cuenta.id) {
             <div class="top-item">
-              <div class="top-icon" [style.background]="item.color + '22'">
-                <span class="top-dot" [style.background]="item.color"></span>
+              <div class="top-icon" [style.background]="cuenta.color + '22'">
+                <ion-icon [name]="cuenta.icono + '-outline'" [style.color]="cuenta.color" style="font-size:16px"></ion-icon>
               </div>
               <div class="top-info">
-                <span class="top-nombre">{{ item.nombre }}</span>
-                <small class="top-pct">{{ item.porcentaje | number:'1.0-0' }}% del total</small>
+                <span class="top-nombre">{{ cuenta.nombre }}</span>
               </div>
-              <strong class="top-monto">{{ item.monto | appCurrency }}</strong>
+              <strong class="top-monto" [style.color]="cuenta.saldo >= 0 ? 'var(--ion-color-success)' : 'var(--ion-color-danger)'">
+                {{ cuenta.saldo | appCurrency }}
+              </strong>
             </div>
           }
         </ion-card-content>
       </ion-card>
+    }
+
+    <!-- Historial de gasto por mes -->
+    @if (historialCronologico().length > 0) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="bar-chart-outline"></ion-icon>
+            Tendencia histórica
+          </ion-card-title>
+          <span class="card-subtitle">Últimos {{ historialCronologico().length }} periodos cerrados</span>
+        </ion-card-header>
+        <ion-card-content>
+          <apx-chart
+            [series]="barChartOptions().series"
+            [chart]="barChartOptions().chart"
+            [colors]="barChartOptions().colors"
+            [xaxis]="barChartOptions().xaxis"
+            [yaxis]="barChartOptions().yaxis"
+            [plotOptions]="barChartOptions().plotOptions"
+            [dataLabels]="barChartOptions().dataLabels"
+            [legend]="barChartOptions().legend"
+            [grid]="barChartOptions().grid"
+            [stroke]="barChartOptions().stroke"
+            [theme]="barChartOptions().theme">
+          </apx-chart>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Totales históricos -->
+      <ion-card class="resumen-card">
+        <ion-card-content>
+          <div class="resumen-row">
+            <div class="resumen-item">
+              <ion-icon name="trending-up-outline" color="danger"></ion-icon>
+              <div>
+                <small>Total gastado</small>
+                <strong>{{ totalHistorialGastado() | appCurrency }}</strong>
+              </div>
+            </div>
+            <div class="resumen-item">
+              <ion-icon name="arrow-down-outline" color="success"></ion-icon>
+              <div>
+                <small>Total ingresado</small>
+                <strong>{{ totalHistorialIngresado() | appCurrency }}</strong>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
     } @else {
       <div class="empty-state">
-        <ion-icon name="pie-chart-outline" class="empty-icon"></ion-icon>
-        <p>Sin gastos registrados en este periodo.</p>
+        <ion-icon name="bar-chart-outline" class="empty-icon"></ion-icon>
+        <p>No hay periodos cerrados aún. El historial aparecerá aquí cuando cierres un periodo.</p>
       </div>
     }
   }
