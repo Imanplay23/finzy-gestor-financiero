@@ -8,10 +8,28 @@ export class AppCurrencyPipe implements PipeTransform {
   transform(value: number | null | undefined): string {
     if (value == null) return '';
     const divisa = this.authService.usuario()?.divisa ?? 'DOP';
+    const abs = Math.abs(value);
+    const sign = value < 0 ? '-' : '';
+    const symbol = this.getSymbol(divisa);
+
+    if (abs >= 1_000_000) {
+      return `${sign}${symbol}${(abs / 1_000_000).toLocaleString('es-DO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`;
+    }
+    if (abs >= 10_000) {
+      return `${sign}${symbol}${(abs / 1_000).toLocaleString('es-DO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}K`;
+    }
     return new Intl.NumberFormat('es-DO', {
       style: 'currency',
       currency: divisa,
       minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
     }).format(value);
+  }
+
+  private getSymbol(divisa: string): string {
+    const symbols: Record<string, string> = {
+      DOP: 'RD$', USD: '$', EUR: '€', GBP: '£', MXN: 'MX$', COP: 'COL$',
+    };
+    return symbols[divisa] ?? divisa + ' ';
   }
 }
