@@ -2,11 +2,14 @@ import { Injectable, inject, signal } from '@angular/core';
 import {
   Firestore, collection, collectionData,
   doc, addDoc, updateDoc, deleteDoc, query, orderBy,
+  getDocs, writeBatch,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Cuenta } from '../models';
 import { AuthService } from './auth.service';
 import { GuestStorageService } from './guest-storage.service';
+
+const round = (n: number) => Math.round(n * 100) / 100;
 
 @Injectable({ providedIn: 'root' })
 export class CuentaService {
@@ -120,6 +123,28 @@ export class CuentaService {
       const restantes = this.cuentas().filter((c) => c.id !== id);
       this.cuentaActiva.set(restantes[0] ?? null);
     }
+  }
+
+  async convertirMontos(factor: number): Promise<void> {
+    if (this.authService.esInvitado()) {
+      const cuentas = this.guestStorage.getAll<Cuenta>('cuentas');
+      for (const c of cuentas) {
+        this.guestStorage.update('cuentas', c.id, { saldo: round(c.saldo * factor) });
+      }
+      this.refrescarLocal();
+      return;
+    }
+
+    const uid = this.authService.uid!;
+    const ref = collection(this.firestore, `usuarios/${uid}/cuentas`);
+    const snap = await getDocs(ref);
+    if (snap.empty) return;
+    const batch = writeBatch(this.firestore);
+    snap.docs.forEach(d => {
+      const saldo = round((d.data()['saldo'] ?? 0) * factor);
+      batch.update(d.ref, { saldo });
+    });
+    await batch.commit();
   }
 
   private iniciarLocal(): void {

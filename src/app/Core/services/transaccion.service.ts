@@ -2,6 +2,7 @@ import { Injectable, inject, signal, computed } from '@angular/core';
 import {
   Firestore, collection, collectionData,
   doc, addDoc, updateDoc, query, where, orderBy,
+  getDocs, writeBatch,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Transaccion } from '../models';
@@ -10,6 +11,7 @@ import { CuentaService } from './cuenta.service';
 import { GuestStorageService } from './guest-storage.service';
 
 const MAX_ELIMINADOS = 20;
+const round = (n: number) => Math.round(n * 100) / 100;
 
 @Injectable({ providedIn: 'root' })
 export class TransaccionService {
@@ -163,6 +165,27 @@ export class TransaccionService {
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/transacciones/${id}`);
     await updateDoc(ref, { eliminado: false });
+  }
+
+  async convertirMontos(factor: number): Promise<void> {
+    if (this.authService.esInvitado()) {
+      const todas = this.guestStorage.getAll<Transaccion>('transacciones');
+      for (const t of todas) {
+        this.guestStorage.update('transacciones', t.id, { monto: round(t.monto * factor) });
+      }
+      if (this.periodoIdActual) this.refrescarLocal(this.periodoIdActual);
+      return;
+    }
+
+    const uid = this.authService.uid!;
+    const ref = collection(this.firestore, `usuarios/${uid}/transacciones`);
+    const snap = await getDocs(ref);
+    if (snap.empty) return;
+    const batch = writeBatch(this.firestore);
+    snap.docs.forEach(d => {
+      batch.update(d.ref, { monto: round((d.data()['monto'] ?? 0) * factor) });
+    });
+    await batch.commit();
   }
 
   horaFormateada(): string {
