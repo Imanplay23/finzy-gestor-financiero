@@ -90,18 +90,17 @@
   <!-- Divisa -->
   <ion-card>
     <ion-card-header>
-      <ion-card-title>Divisa</ion-card-title>
+      <ion-card-title>Divisa | Moneda</ion-card-title>
     </ion-card-header>
     <ion-item lines="none">
       <ion-icon slot="start" size="large" name="cash-outline" color="primary"></ion-icon>
-      <ion-label>Moneda</ion-label>
-      <ion-select
-        slot="end"
-        interface="action-sheet"
+      <ion-select 
+        class="selector"
+        interface="popover"
         [value]="authService.usuario()?.divisa ?? 'DOP'"
         (ionChange)="cambiarDivisa($event.detail.value)">
         @for (d of divisas; track d.valor) {
-          <ion-select-option [value]="d.valor">{{ d.label }}</ion-select-option>
+          <ion-select-option class="selector" [value]="d.valor">{{ d.label }}</ion-select-option>
         }
       </ion-select>
     </ion-item>
