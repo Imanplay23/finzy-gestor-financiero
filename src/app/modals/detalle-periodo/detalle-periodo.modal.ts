@@ -21,6 +21,7 @@ import { ThemeService } from '../../Core/services/theme.service';
 import { GuestStorageService } from '../../Core/services/guest-storage.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 import { Periodo, Transaccion } from '../../Core/models';
+import { FechaDominicanaPipe } from "../../Core/pipes/date.pipe";
 
 interface CatEntry {
   id: string;
@@ -46,7 +47,8 @@ interface AhorroEntry {
     IonHeader, IonToolbar, IonTitle, IonContent, IonIcon,
     IonButtons, IonButton,
     IonCard, IonCardHeader, IonCardTitle, IonCardContent,
-  ],
+    FechaDominicanaPipe
+],
 })
 export class DetallePeriodoModal implements OnInit {
   @Input() periodo!: Periodo;
