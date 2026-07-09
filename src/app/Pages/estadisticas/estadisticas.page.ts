@@ -1,18 +1,21 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, computed, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ChartComponent } from 'ng-apexcharts';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonIcon,
   IonCard, IonCardHeader, IonCardTitle, IonCardContent,
+  IonSegment, IonSegmentButton, IonLabel,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   barChartOutline, walletOutline, trendingUpOutline, cashOutline,
-  pieChartOutline, trophyOutline,
+  pieChartOutline, trophyOutline, sparklesOutline, globeOutline,
+  arrowUpOutline, arrowDownOutline,
 } from 'ionicons/icons';
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { PeriodoService } from '../../Core/services/periodo.service';
 import { CategoriaService } from '../../Core/services/categoria.service';
+import { CuentaService } from '../../Core/services/cuenta.service';
 import { ThemeService } from '../../Core/services/theme.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 
@@ -25,13 +28,19 @@ import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
     DecimalPipe, AppCurrencyPipe, ChartComponent,
     IonHeader, IonToolbar, IonTitle, IonContent, IonIcon,
     IonCard, IonCardHeader, IonCardTitle, IonCardContent,
+    IonSegment, IonSegmentButton, IonLabel,
   ],
 })
 export class EstadisticasPage {
   transaccionService = inject(TransaccionService);
   periodoService = inject(PeriodoService);
   categoriaService = inject(CategoriaService);
+  cuentaService = inject(CuentaService);
   themeService = inject(ThemeService);
+
+  segmento = signal<'cuenta' | 'general'>('cuenta');
+
+  // ── Esta cuenta ──────────────────────────────────────────────────────────
 
   saldoDisponible = computed<number | null>(() => {
     const periodo = this.periodoService.periodoActivo();
@@ -41,9 +50,17 @@ export class EstadisticasPage {
       - this.transaccionService.totalGastadoPeriodo();
   });
 
-  gastosPorCategoria = computed(() => {
-    const mapa = this.transaccionService.gastosPorCategoria();
-    const total = this.transaccionService.totalGastadoPeriodo();
+  /** Gastos reales (excluye aportes a metas y abonos a pasivos) */
+  gastosReales = computed(() =>
+    this.transaccionService.gastosPeriodoActivo().filter((t) => !t.refTipo)
+  );
+
+  gastosRealesPorCategoria = computed(() => {
+    const mapa: Record<string, number> = {};
+    for (const t of this.gastosReales()) {
+      mapa[t.categoriaId] = (mapa[t.categoriaId] ?? 0) + t.monto;
+    }
+    const total = this.gastosReales().reduce((a, t) => a + t.monto, 0);
     return Object.entries(mapa)
       .map(([id, monto]) => ({
         id,
@@ -55,24 +72,43 @@ export class EstadisticasPage {
       .sort((a, b) => b.monto - a.monto);
   });
 
-  mayoresGastos = computed(() => this.gastosPorCategoria().slice(0, 5));
+  mayoresGastos = computed(() => this.gastosRealesPorCategoria().slice(0, 5));
 
-  chartSeries = computed(() => this.gastosPorCategoria().map((c) => c.monto));
-  chartLabels = computed(() => this.gastosPorCategoria().map((c) => c.nombre));
-  chartColors = computed(() => this.gastosPorCategoria().map((c) => c.color));
+  /** Aportes a metas y abonos a pasivos en el periodo actual */
+  ahorrosAbonos = computed(() => {
+    const transacciones = this.transaccionService.gastosPeriodoActivo()
+      .filter((t) => t.refTipo);
+    const mapa: Record<string, { nombre: string; monto: number; tipo: 'meta' | 'pasivo' }> = {};
+    for (const t of transacciones) {
+      const key = t.refId ?? t.categoriaId;
+      const label = t.refTipo === 'meta' ? 'Meta de ahorro' : 'Abono a pasivo';
+      mapa[key] = {
+        nombre: t.descripcion || label,
+        monto: (mapa[key]?.monto ?? 0) + t.monto,
+        tipo: t.refTipo!,
+      };
+    }
+    return Object.values(mapa).sort((a, b) => b.monto - a.monto).slice(0, 5);
+  });
 
+  totalAhorrosAbonos = computed(() =>
+    this.ahorrosAbonos().reduce((a, x) => a + x.monto, 0)
+  );
+
+  // Donut chart para gastos reales
   chartOptions = computed(() => {
     const oscuro = this.themeService.darkMode();
+    const items = this.gastosRealesPorCategoria();
     return {
-      series: this.chartSeries(),
+      series: items.map((c) => c.monto),
       chart: {
         type: 'donut' as const,
         height: 280,
         background: 'transparent',
         animations: { enabled: true },
       },
-      labels: this.chartLabels(),
-      colors: this.chartColors(),
+      labels: items.map((c) => c.nombre),
+      colors: items.map((c) => c.color),
       legend: {
         position: 'bottom' as const,
         labels: { colors: oscuro ? '#a8a8a8' : '#555555' },
@@ -102,10 +138,88 @@ export class EstadisticasPage {
     };
   });
 
+  // ── General ──────────────────────────────────────────────────────────────
+
+  /** Suma de saldos de todas las cuentas */
+  saldoTotal = computed(() =>
+    this.cuentaService.cuentas().reduce((a, c) => a + c.saldo, 0)
+  );
+
+  /** Periodos cerrados ordenados cronológicamente para la gráfica */
+  historialCronologico = computed(() =>
+    [...this.periodoService.historial()].sort(
+      (a, b) => new Date(a.fechaInicio).getTime() - new Date(b.fechaInicio).getTime()
+    ).slice(-12)
+  );
+
+  totalHistorialGastado = computed(() =>
+    this.historialCronologico().reduce((a, p) => a + (p.totalGastado ?? 0), 0)
+  );
+
+  totalHistorialIngresado = computed(() =>
+    this.historialCronologico().reduce((a, p) => a + (p.totalIngresado ?? 0), 0)
+  );
+
+  barChartOptions = computed(() => {
+    const oscuro = this.themeService.darkMode();
+    const periodos = this.historialCronologico();
+    const labels = periodos.map((p) => this.formatMes(p.fechaInicio));
+    const gastados = periodos.map((p) => p.totalGastado ?? 0);
+    const ingresados = periodos.map((p) => p.totalIngresado ?? 0);
+
+    return {
+      series: [
+        { name: 'Gastos', data: gastados },
+        { name: 'Ingresos', data: ingresados },
+      ],
+      chart: {
+        type: 'bar' as const,
+        height: 260,
+        background: 'transparent',
+        toolbar: { show: false },
+      },
+      colors: ['#FF6B6B', '#50C878'],
+      xaxis: {
+        categories: labels,
+        labels: {
+          style: { colors: oscuro ? '#a8a8a8' : '#555555', fontSize: '11px' },
+        },
+        axisBorder: { show: false },
+        axisTicks: { show: false },
+      },
+      yaxis: {
+        labels: {
+          style: { colors: oscuro ? '#a8a8a8' : '#555555', fontSize: '11px' },
+          formatter: (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(0)}K` : `${v}`),
+        },
+      },
+      plotOptions: {
+        bar: { borderRadius: 6, columnWidth: '60%' },
+      },
+      dataLabels: { enabled: false },
+      legend: {
+        position: 'top' as const,
+        labels: { colors: oscuro ? '#a8a8a8' : '#555555' },
+      },
+      grid: {
+        borderColor: oscuro ? '#333' : '#e0e0e0',
+        strokeDashArray: 4,
+      },
+      stroke: { show: false },
+      theme: { mode: oscuro ? ('dark' as const) : ('light' as const) },
+    };
+  });
+
   constructor() {
     addIcons({
       barChartOutline, walletOutline, trendingUpOutline, cashOutline,
-      pieChartOutline, trophyOutline,
+      pieChartOutline, trophyOutline, sparklesOutline, globeOutline,
+      arrowUpOutline, arrowDownOutline,
     });
+  }
+
+  private formatMes(fechaInicio: string): string {
+    const d = new Date(fechaInicio);
+    return d.toLocaleDateString('es-DO', { month: 'short', year: '2-digit' });
   }
 }
