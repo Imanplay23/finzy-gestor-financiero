@@ -74,7 +74,7 @@ export class NuevoGastoModal implements OnInit {
       this.horaInput = this.transaccionService.hora12aInput(this.transaccion.hora);
     } else if (this.categoriaIdPreset) {
       this.categoriaId = this.categoriaIdPreset;
-      this.descripcion = 'Diferencia de caja';
+      this.descripcion = 'Diferencia de balance';
     }
   }
 

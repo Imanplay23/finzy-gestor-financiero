@@ -52,7 +52,7 @@ import { CategoriaService } from '../../Core/services/categoria.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 import { NuevoGastoModal } from '../../modals/nuevo-gasto/nuevo-gasto.modal';
 import { NuevoTraspasoModal } from '../../modals/nuevo-traspaso/nuevo-traspaso.modal';
-import { DiferenciaCajaModal } from '../../modals/diferencia-caja/diferencia-caja.modal';
+import { DiferenciabalanceModal } from '../../modals/diferencia-balance/diferencia-balance.modal';
 import { Transaccion } from '../../Core/models';
 
 type Segmento = 'gastos' | 'ingresos' | 'traspasos';
@@ -278,21 +278,21 @@ export class MovimientosPage {
     await modal.present();
   }
 
-  async abrirDiferenciaCaja(): Promise<void> {
+  async abrirDiferenciabalance(): Promise<void> {
     const periodo = this.periodoService.periodoActivo();
     if (!periodo) {
       await this.toast('Crea un periodo activo antes de registrar movimientos.', 'warning');
       return;
     }
     const modal = await this.modalCtrl.create({
-      component: DiferenciaCajaModal,
+      component: DiferenciabalanceModal,
       componentProps: { periodoId: periodo.id },
       breakpoints: [0, 0.75, 1],
       initialBreakpoint: 0.75,
     });
     await modal.present();
     const { data } = await modal.onWillDismiss();
-    if (data?.guardado) await this.toast('Diferencia de caja registrada', 'success');
+    if (data?.guardado) await this.toast('Diferencia de balance registrada', 'success');
   }
 
   async editar(t: Transaccion): Promise<void> {

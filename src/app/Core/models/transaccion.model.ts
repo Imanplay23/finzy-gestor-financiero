@@ -45,10 +45,10 @@ export const CATEGORIAS_INGRESO: CategoriaIngreso[] = [
   { id: 'otros', nombre: 'Otros' },
 ];
 
-export const DIFERENCIA_CAJA_ID = 'diferencia_caja';
-export const CATEGORIA_DIFERENCIA_CAJA: CategoriaGasto = {
-  id: DIFERENCIA_CAJA_ID,
-  nombre: 'Diferencia de caja',
+export const DIFERENCIA_balance_ID = 'diferencia_balance';
+export const CATEGORIA_DIFERENCIA_balance: CategoriaGasto = {
+  id: DIFERENCIA_balance_ID,
+  nombre: 'Diferencia de balance',
   icono: 'help-circle-outline',
   color: '#8c8c8c',
 };

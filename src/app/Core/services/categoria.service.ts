@@ -6,7 +6,7 @@ import {
 import { Subscription } from 'rxjs';
 import { AuthService } from './auth.service';
 import { GuestStorageService } from './guest-storage.service';
-import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, CATEGORIA_DIFERENCIA_CAJA } from '../models';
+import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, CATEGORIA_DIFERENCIA_balance } from '../models';
 
 export interface CategoriaDoc {
   id: string;
@@ -16,7 +16,7 @@ export interface CategoriaDoc {
   icono: string;
   color: string;
   protegida: boolean;
-  especial?: 'diferencia_caja' | 'meta_ahorro' | 'pago_pasivo';
+  especial?: 'diferencia_balance' | 'meta_ahorro' | 'pago_pasivo';
   creadoEn: number;
 }
 
@@ -39,8 +39,8 @@ export class CategoriaService {
     this._categorias().filter((c) => c.tipo === 'gasto' && !c.especial));
   readonly categoriasIngreso = computed(() =>
     this._categorias().filter((c) => c.tipo === 'ingreso'));
-  readonly categoriaDiferenciaCaja = computed(() =>
-    this._categorias().find((c) => c.especial === 'diferencia_caja'));
+  readonly categoriaDiferenciabalance = computed(() =>
+    this._categorias().find((c) => c.especial === 'diferencia_balance'));
   readonly categoriaMetaAhorro = computed(() =>
     this._categorias().find((c) => c.especial === 'meta_ahorro'));
   readonly categoriaPagoPasivo = computed(() =>
@@ -129,7 +129,7 @@ export class CategoriaService {
     const NOMBRES: Record<string, string> = {
       meta_ahorro: 'Ahorro / Meta',
       pago_pasivo: 'Pago de deuda',
-      diferencia_caja: 'Diferencia de caja',
+      diferencia_balance: 'Diferencia de balance',
     };
     return this._categorias().find((c) => c.id === id)?.nombre ?? NOMBRES[id] ?? id;
   }
@@ -138,7 +138,7 @@ export class CategoriaService {
     const COLORES: Record<string, string> = {
       meta_ahorro: '#6c63ff',
       pago_pasivo: '#ffc409',
-      diferencia_caja: '#8c8c8c',
+      diferencia_balance: '#8c8c8c',
     };
     return this._categorias().find((c) => c.id === id)?.color ?? COLORES[id] ?? '#9966FF';
   }
@@ -164,9 +164,9 @@ export class CategoriaService {
       add({ uid: 'guest', tipo: 'gasto', nombre: c.nombre, icono: c.icono, color: c.color,
         protegida: c.id === 'otros', creadoEn: t++ });
     }
-    add({ uid: 'guest', tipo: 'gasto', nombre: CATEGORIA_DIFERENCIA_CAJA.nombre,
-      icono: CATEGORIA_DIFERENCIA_CAJA.icono, color: CATEGORIA_DIFERENCIA_CAJA.color,
-      protegida: true, especial: 'diferencia_caja', creadoEn: t++ });
+    add({ uid: 'guest', tipo: 'gasto', nombre: CATEGORIA_DIFERENCIA_balance.nombre,
+      icono: CATEGORIA_DIFERENCIA_balance.icono, color: CATEGORIA_DIFERENCIA_balance.color,
+      protegida: true, especial: 'diferencia_balance', creadoEn: t++ });
     add({ uid: 'guest', tipo: 'gasto', nombre: 'Ahorro / Meta',
       icono: 'trophy-outline', color: '#6c63ff',
       protegida: true, especial: 'meta_ahorro', creadoEn: t++ });
@@ -193,9 +193,9 @@ export class CategoriaService {
       });
     }
     batch.set(doc(ref), {
-      uid, tipo: 'gasto', nombre: CATEGORIA_DIFERENCIA_CAJA.nombre,
-      icono: CATEGORIA_DIFERENCIA_CAJA.icono, color: CATEGORIA_DIFERENCIA_CAJA.color,
-      protegida: true, especial: 'diferencia_caja', creadoEn: t++,
+      uid, tipo: 'gasto', nombre: CATEGORIA_DIFERENCIA_balance.nombre,
+      icono: CATEGORIA_DIFERENCIA_balance.icono, color: CATEGORIA_DIFERENCIA_balance.color,
+      protegida: true, especial: 'diferencia_balance', creadoEn: t++,
     });
     batch.set(doc(ref), {
       uid, tipo: 'gasto', nombre: 'Ahorro / Meta',

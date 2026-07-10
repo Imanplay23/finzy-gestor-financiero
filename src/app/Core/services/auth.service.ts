@@ -65,15 +65,9 @@ export class AuthService {
   }
 
   async loginConGoogle(): Promise<void> {
-    if (Capacitor.isNativePlatform()) {
-      // El plugin maneja el flujo nativo y actualiza Firebase Auth automáticamente
-      await FirebaseAuthentication.signInWithGoogle();
-      // onAuthStateChanged se dispara solo — no necesitamos navegar aquí
-    } else {
       const result = await signInWithPopup(this.auth, new GoogleAuthProvider());
       await this.cargarOCrearUsuario(result.user);
       this.router.navigate(['/tabs/dashboard']);
-    }
   }
 
   async entrarComoInvitado(): Promise<void> {
@@ -83,8 +77,6 @@ export class AuthService {
 
   async vincularConGoogle(): Promise<void> {
     if (!this.auth.currentUser) return;
-
-    if (Capacitor.isNativePlatform()) {
       // Obtener token de Google via el plugin nativo
       const result = await FirebaseAuthentication.signInWithGoogle();
       const idToken = result.credential?.idToken;
@@ -100,7 +92,6 @@ export class AuthService {
           throw e;
         }
       }
-    } else {
       try {
         await linkWithPopup(this.auth.currentUser, new GoogleAuthProvider());
       } catch (e: any) {
@@ -114,7 +105,6 @@ export class AuthService {
           throw e;
         }
       }
-    }
   }
 
   async actualizarDivisa(nueva: Divisa): Promise<void> {
