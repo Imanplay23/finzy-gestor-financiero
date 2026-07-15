@@ -5,13 +5,14 @@ import { AuthService } from '../services/auth.service';
 export class AppCurrencyPipe implements PipeTransform {
   private authService = inject(AuthService);
 
-  transform(value: number | null | undefined): string {
+  
+  transform(value: number | null | undefined, divisaOverride?: string): string {
     if (value == null) return '';
-    const divisa = this.authService.usuario()?.divisa ?? 'DOP';
+    const divisa = divisaOverride ?? this.authService.usuario()?.divisa ?? 'DOP';
     const abs = Math.abs(value);
     const sign = value < 0 ? '-' : '';
     const symbol = this.getSymbol(divisa);
-
+    
     if (abs >= 1_000_000) {
       return `${sign}${symbol}${(abs / 1_000_000).toLocaleString('es-DO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`;
     }

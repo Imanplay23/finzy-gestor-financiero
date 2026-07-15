@@ -64,6 +64,11 @@
         </div>
         <div class="divider-v"></div>
         <div class="resumen-item">
+          <small>Ingresado</small>
+          <strong>{{ transaccionService.totalIngresadoPeriodo() | appCurrency }}</strong>
+        </div>
+        <div class="divider-v"></div>
+        <div class="resumen-item">
           <small>Gastado</small>
           <strong>{{ transaccionService.totalGastadoPeriodo() | appCurrency }}</strong>
         </div>
