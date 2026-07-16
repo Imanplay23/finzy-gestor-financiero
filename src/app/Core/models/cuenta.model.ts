@@ -1,7 +1,10 @@
+import { Divisa } from '../models/usuario.model'
+
 export interface Cuenta {
   id: string;
   uid: string;
   nombre: string;
+  divisa: Divisa;
   icono: IconoCuenta;
   color: string;
   saldo: number;
@@ -39,3 +42,4 @@ export const COLORES_CUENTA: string[] = [
   '#20B2AA',
   '#FF69B4',
 ];
+

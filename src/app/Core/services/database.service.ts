@@ -50,7 +50,7 @@ export class DatabaseService {
       this.periodoService.iniciarPeriodoActivo(cuenta.id);
       this.periodoService.cargarHistorial(cuenta.id);
       this.metaService.iniciar(cuenta.id);
-      this.pasivoService.iniciar(cuenta.id);
+      this.pasivoService.iniciar();
     });
 
     // 3. Solo re-suscribir cuando cambia el ID del periodo (no al cambiar presupuesto u otros campos)

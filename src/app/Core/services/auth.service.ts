@@ -66,14 +66,20 @@ export class AuthService {
 
   async loginConGoogle(): Promise<void> {
     if (Capacitor.isNativePlatform()) {
-      // El plugin maneja el flujo nativo y actualiza Firebase Auth automáticamente
-      await FirebaseAuthentication.signInWithGoogle();
-      // onAuthStateChanged se dispara solo — no necesitamos navegar aquí
+      // En nativo, signInWithPopup no funciona dentro del WebView.
+      // Usamos el plugin nativo para obtener la credencial de Google y
+      // luego autenticamos el SDK JS (@angular/fire) con ella.
+      const result = await FirebaseAuthentication.signInWithGoogle();
+      const idToken = result.credential?.idToken;
+      if (!idToken) throw new Error('No se pudo obtener el token de Google');
+      const credential = GoogleAuthProvider.credential(idToken);
+      const cred = await signInWithCredential(this.auth, credential);
+      await this.cargarOCrearUsuario(cred.user);
     } else {
       const result = await signInWithPopup(this.auth, new GoogleAuthProvider());
       await this.cargarOCrearUsuario(result.user);
-      this.router.navigate(['/tabs/dashboard']);
     }
+    this.router.navigate(['/tabs/dashboard']);
   }
 
   async entrarComoInvitado(): Promise<void> {
@@ -85,7 +91,7 @@ export class AuthService {
     if (!this.auth.currentUser) return;
 
     if (Capacitor.isNativePlatform()) {
-      // Obtener token de Google via el plugin nativo
+      // En nativo obtenemos la credencial vía el plugin y la vinculamos en el SDK JS.
       const result = await FirebaseAuthentication.signInWithGoogle();
       const idToken = result.credential?.idToken;
       if (!idToken) throw new Error('No se pudo obtener el token de Google');
@@ -94,8 +100,8 @@ export class AuthService {
         await linkWithCredential(this.auth.currentUser, credential);
       } catch (e: any) {
         if (e.code === 'auth/credential-already-in-use' || e.code === 'auth/email-already-in-use') {
+          // La cuenta de Google ya existe: iniciamos sesión con ella.
           await signInWithCredential(this.auth, credential);
-          this.router.navigate(['/tabs/dashboard']);
         } else {
           throw e;
         }
@@ -108,13 +114,15 @@ export class AuthService {
           const credential = GoogleAuthProvider.credentialFromError(e);
           if (credential) {
             await signInWithCredential(this.auth, credential);
-            this.router.navigate(['/tabs/dashboard']);
+          } else {
+            throw e;
           }
         } else {
           throw e;
         }
       }
     }
+    this.router.navigate(['/tabs/dashboard']);
   }
 
   async actualizarDivisa(nueva: Divisa): Promise<void> {

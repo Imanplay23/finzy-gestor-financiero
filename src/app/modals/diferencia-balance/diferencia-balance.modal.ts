@@ -11,16 +11,16 @@ import { TransaccionService } from '../../Core/services/transaccion.service';
 import { CategoriaService } from '../../Core/services/categoria.service';
 
 @Component({
-  selector: 'app-diferencia-caja-modal',
-  templateUrl: 'diferencia-caja.modal.html',
-  styleUrls: ['diferencia-caja.modal.scss'],
+  selector: 'app-diferencia-balance-modal',
+  templateUrl: 'diferencia-balance.modal.html',
+  styleUrls: ['diferencia-balance.modal.scss'],
   imports: [
     FormsModule,
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput, IonIcon, IonCard, IonNote,
   ],
 })
-export class DiferenciaCajaModal {
+export class DiferenciabalanceModal {
   private modalCtrl = inject(ModalController);
   private toastCtrl = inject(ToastController);
   private transaccionService = inject(TransaccionService);
@@ -45,12 +45,12 @@ export class DiferenciaCajaModal {
   async guardar(): Promise<void> {
     if (!this.monto || this.monto <= 0) return this.error('Ingresa un monto válido mayor a 0');
 
-    const catId = this.categoriaService.categoriaDiferenciaCaja()?.id ?? 'diferencia_caja';
+    const catId = this.categoriaService.categoriaDiferenciabalance()?.id ?? 'diferencia_balance';
     const hora = this.transaccionService.horaInputA12h(this.horaInput);
 
     await this.transaccionService.agregar({
       tipo: 'gasto',
-      descripcion: this.descripcion.trim() || 'Diferencia de caja',
+      descripcion: this.descripcion.trim() || 'Diferencia de balance',
       monto: this.monto,
       categoriaId: catId,
       fecha: this.fechaInput,

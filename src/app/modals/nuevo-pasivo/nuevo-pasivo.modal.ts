@@ -8,7 +8,6 @@ import {
 import { addIcons } from 'ionicons';
 import { closeOutline, saveOutline } from 'ionicons/icons';
 import { PasivoService } from '../../Core/services/pasivo.service';
-import { CuentaService } from '../../Core/services/cuenta.service';
 import { Pasivo } from '../../Core/models';
 
 @Component({
@@ -25,7 +24,6 @@ export class NuevoPasivoModal implements OnInit {
   private modalCtrl = inject(ModalController);
   private toastCtrl = inject(ToastController);
   private pasivoService = inject(PasivoService);
-  private cuentaService = inject(CuentaService);
 
   @Input() pasivo: Pasivo | null = null;
 
@@ -66,8 +64,7 @@ export class NuevoPasivoModal implements OnInit {
         fechaVencimiento: this.fechaVencimiento,
       });
     } else {
-      const cuentaId = this.cuentaService.cuentaActiva()!.id;
-      await this.pasivoService.agregar(cuentaId, this.descripcion.trim(), this.montoTotal, this.fechaVencimiento);
+      await this.pasivoService.agregar(this.descripcion.trim(), this.montoTotal, this.fechaVencimiento);
     }
 
     this.modalCtrl.dismiss({ guardado: true });

@@ -6,7 +6,10 @@ const config: CapacitorConfig = {
   webDir: 'www',
   plugins: {
     FirebaseAuthentication: {
-      skipNativeAuth: false,
+      // El SDK JS (@angular/fire) es la fuente de verdad de la sesión.
+      // El plugin nativo solo se usa para obtener la credencial de Google,
+      // por lo que no debe autenticar también en la capa nativa.
+      skipNativeAuth: true,
       providers: ['google.com'],
     },
   },

@@ -1,22 +1,21 @@
 <ion-header>
   <ion-toolbar>
     @if (canDismiss) {
-      <ion-buttons slot="start">
-        <ion-button (click)="cancelar()">
-          <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-        </ion-button>
-      </ion-buttons>
+    <ion-buttons slot="start">
+      <ion-button (click)="cancelar()">
+        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
     }
     <ion-title>{{ esEdicion ? 'Editar cuenta' : 'Nueva cuenta' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-
   @if (!canDismiss) {
-    <div class="onboarding-msg">
-      <p>👋 ¡Bienvenido! Crea tu primera cuenta para empezar.</p>
-    </div>
+  <div class="onboarding-msg">
+    <p>👋 ¡Bienvenido! Crea tu primera cuenta para empezar.</p>
+  </div>
   }
 
   <!-- Nombre -->
@@ -27,23 +26,43 @@
       [(ngModel)]="nombre"
       placeholder="Ej: Mi cuenta"
       maxlength="30"
-      class="nombre-input">
+      class="nombre-input"
+    >
     </ion-input>
   </div>
+
+  <!-- Divisa -->
+  <div class="section-label">Divisa</div>
+  <ion-item class="nombre-preview" [style.--c]="colorSeleccionado">
+    <ion-icon
+      slot="start"
+      name="cash-outline"
+      [style.color]="colorSeleccionado">
+    </ion-icon>
+    <ion-select
+      [(ngModel)]="divisaSeleccionada"
+      interface="popover"
+      placeholder="Selecciona una divisa">
+      @for (d of ['DOP', 'USD', 'EUR', 'GBP', 'MXN', 'COP']; track d) {
+      <ion-select-option [value]="d">{{ d }}</ion-select-option>
+      }
+    </ion-select>
+  </ion-item>
 
   <!-- Colores -->
   <div class="section-label">Color</div>
   <div class="color-grid">
     @for (color of colores; track color) {
-      <button
-        class="color-btn"
-        [style.background]="color"
-        [class.selected]="colorSeleccionado === color"
-        (click)="colorSeleccionado = color">
-        @if (colorSeleccionado === color) {
-          <ion-icon name="checkmark-outline"></ion-icon>
-        }
-      </button>
+    <button
+      class="color-btn"
+      [style.background]="color"
+      [class.selected]="colorSeleccionado === color"
+      (click)="colorSeleccionado = color"
+    >
+      @if (colorSeleccionado === color) {
+      <ion-icon name="checkmark-outline"></ion-icon>
+      }
+    </button>
     }
   </div>
 
@@ -51,14 +70,15 @@
   <div class="section-label">Icono</div>
   <div class="icon-grid">
     @for (icono of iconos; track icono.id) {
-      <button
-        class="icon-btn"
-        [class.selected]="iconoSeleccionado === icono.id"
-        [style.--c]="colorSeleccionado"
-        (click)="iconoSeleccionado = icono.id">
-        <ion-icon [name]="icono.id + '-outline'"></ion-icon>
-        <span>{{ icono.label }}</span>
-      </button>
+    <button
+      class="icon-btn"
+      [class.selected]="iconoSeleccionado === icono.id"
+      [style.--c]="colorSeleccionado"
+      (click)="iconoSeleccionado = icono.id"
+    >
+      <ion-icon [name]="icono.id + '-outline'"></ion-icon>
+      <span>{{ icono.label }}</span>
+    </button>
     }
   </div>
 

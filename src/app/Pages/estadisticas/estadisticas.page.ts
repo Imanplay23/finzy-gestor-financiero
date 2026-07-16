@@ -5,6 +5,7 @@ import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonIcon,
   IonCard, IonCardHeader, IonCardTitle, IonCardContent,
   IonSegment, IonSegmentButton, IonLabel,
+  SegmentValue,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
@@ -38,7 +39,7 @@ export class EstadisticasPage {
   cuentaService = inject(CuentaService);
   themeService = inject(ThemeService);
 
-  segmento = signal<'cuenta' | 'general'>('cuenta');
+  segmento = signal< SegmentValue| undefined | 'cuenta' | 'general'>('cuenta');
 
   cambiarSegmento(ev: Event): void {
     const val = (ev as CustomEvent).detail.value as 'cuenta' | 'general';
