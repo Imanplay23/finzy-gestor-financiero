@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'finzy.proyecto.final',
+  appId: 'finzy.movil.app',
   appName: 'Finzy',
   webDir: 'www',
   plugins: {
