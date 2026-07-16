@@ -1,14 +1,14 @@
 apply plugin: 'com.android.application'
-apply from: '../variables.gradle'
 
 android {
-    namespace "io.ionic.starter"
-    compileSdk rootProject.ext.compileSdkVersion
-
+    // 'final' es palabra reservada de Java, no puede usarse como namespace/paquete.
+    // El applicationId sí puede conservar 'finzy.proyecto.final' (debe coincidir con Firebase).
+    namespace = "finzy.proyecto.finalapp"
+    compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "finzy.proyecto.final"
-        minSdk rootProject.ext.minSdkVersion
-        targetSdk rootProject.ext.targetSdkVersion
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -23,10 +23,6 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
-    }
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_21
-        targetCompatibility JavaVersion.VERSION_21
     }
 }
 
@@ -46,15 +42,6 @@ dependencies {
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
-
-    constraints {
-        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22") {
-            because("kotlin-stdlib-jdk7 is now part of kotlin-stdlib")
-        }
-        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22") {
-            because("kotlin-stdlib-jdk8 is now part of kotlin-stdlib")
-        }
-    }
 }
 
 apply from: 'capacitor.build.gradle'
@@ -67,4 +54,3 @@ try {
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
-
