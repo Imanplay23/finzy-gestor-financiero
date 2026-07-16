@@ -134,15 +134,19 @@ export class CuentaService {
     id: string,
     datos: Partial<Pick<Cuenta, 'nombre' | 'icono' | 'color' | 'divisa'>>,
   ): Promise<void> {
+    console.log('[CuentaService.actualizar] id:', id, '| datos guardados:', datos);
     if (this.authService.esInvitado()) {
       this.guestStorage.update('cuentas', id, datos as Record<string, unknown>);
       this.refrescarLocal();
+      const local = this.guestStorage.getAll<Cuenta>('cuentas').find(c => c.id === id);
+      console.log('[CuentaService.actualizar] estado local tras guardar:', local);
       return;
     }
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/cuentas/${id}`);
     await updateDoc(ref, datos);
+    console.log('[CuentaService.actualizar] Firestore actualizado OK para cuenta', id);
   }
 
   async eliminar(id: string): Promise<void> {

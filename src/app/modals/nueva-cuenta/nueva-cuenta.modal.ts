@@ -53,18 +53,22 @@ export class NuevaCuentaModal implements OnInit {
   }
 
   async guardar(): Promise<void> {
-    console.log('¡El botón se presionó!');
     if (!this.nombre.trim()) return this.error('Ingresa un nombre para la cuenta');
 
     if (this.esEdicion && this.cuenta) {
+      const divisaAnterior = this.cuenta.divisa ?? 'DOP';
+      console.log(`[NuevaCuentaModal] EDITAR cuenta "${this.cuenta.nombre}"`);
+      console.log(`  divisa: ${divisaAnterior} → ${this.divisaSeleccionada}`);
+      console.log(`  nombre: "${this.nombre.trim()}" | icono: ${this.iconoSeleccionado} | color: ${this.colorSeleccionado}`);
       await this.cuentaService.actualizar(this.cuenta.id, {
         nombre: this.nombre.trim(),
         divisa: this.divisaSeleccionada,
         icono: this.iconoSeleccionado,
         color: this.colorSeleccionado,
-        
       });
+      console.log(`[NuevaCuentaModal] cuenta actualizada OK. Nueva divisa guardada: ${this.divisaSeleccionada}`);
     } else {
+      console.log(`[NuevaCuentaModal] CREAR cuenta "${this.nombre.trim()}" con divisa ${this.divisaSeleccionada}`);
       await this.cuentaService.crear({
         nombre: this.nombre.trim(),
         divisa: this.divisaSeleccionada,
@@ -72,6 +76,7 @@ export class NuevaCuentaModal implements OnInit {
         color: this.colorSeleccionado,
         saldo: 0,
       });
+      console.log(`[NuevaCuentaModal] cuenta creada OK con divisa ${this.divisaSeleccionada}`);
     }
 
     this.modalCtrl.dismiss({ guardado: true });

@@ -35,7 +35,8 @@
             <ion-icon [name]="c.icono + '-outline'"></ion-icon>
             <div class="cuenta-chip-info">
               <span class="cuenta-chip-nombre">{{ c.nombre }}</span>
-              <span class="cuenta-chip-saldo">{{ (c.saldo ?? 0) | appCurrency }}</span>
+              <span class="cuenta-chip-saldo">{{ (c.saldo ?? 0) | appCurrency:c.divisa }}</span>
+              <span class="cuenta-chip-divisa">{{ c.divisa ?? 'DOP' }}</span>
             </div>
           </div>
         }

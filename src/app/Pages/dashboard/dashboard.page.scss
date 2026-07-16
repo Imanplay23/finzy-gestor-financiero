@@ -83,10 +83,23 @@
     opacity: 0.75;
   }
 
+  .cuenta-chip-divisa {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--ion-color-medium);
+    opacity: 0.55;
+    margin-top: 1px;
+  }
+
   &.active {
     background: var(--chip-color, var(--ion-color-primary));
     border-color: var(--chip-color, var(--ion-color-primary));
-    ion-icon, .cuenta-chip-nombre, .cuenta-chip-saldo { color: #fff !important; opacity: 1; }
+    ion-icon, .cuenta-chip-nombre, .cuenta-chip-saldo, .cuenta-chip-divisa {
+      color: #fff !important;
+      opacity: 1;
+    }
   }
 }
 
