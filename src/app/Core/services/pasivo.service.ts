@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import {
   Firestore, collection, collectionData,
-  doc, addDoc, updateDoc, deleteDoc, query, where,
+  doc, addDoc, updateDoc, deleteDoc,
   getDocs, writeBatch,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
@@ -24,13 +24,11 @@ export class PasivoService {
     this.pasivosActivos().reduce((acc, p) => acc + (p.montoTotal - p.montoPagado), 0));
 
   private sub?: Subscription;
-  private cuentaIdActual: string | null = null;
 
-  iniciar(cuentaId: string): void {
-    this.cuentaIdActual = cuentaId;
-
+  /** Los pasivos son globales — se cargan una sola vez para el usuario completo */
+  iniciar(): void {
     if (this.authService.esInvitado()) {
-      this.refrescarLocal(cuentaId);
+      this.refrescarLocal();
       return;
     }
 
@@ -39,8 +37,7 @@ export class PasivoService {
     if (!uid) return;
 
     const ref = collection(this.firestore, `usuarios/${uid}/pasivos`);
-    const q = query(ref, where('cuentaId', '==', cuentaId));
-    this.sub = (collectionData(q, { idField: 'id' }) as any).subscribe(
+    this.sub = (collectionData(ref, { idField: 'id' }) as any).subscribe(
       (data: Pasivo[]) => {
         const ordenados = [...data].sort((a, b) => b.creadoEn - a.creadoEn);
         this.pasivos.set(ordenados);
@@ -54,19 +51,19 @@ export class PasivoService {
     this.pasivos.set([]);
   }
 
-  async agregar(cuentaId: string, descripcion: string, montoTotal: number, fechaVencimiento: string): Promise<void> {
+  async agregar(descripcion: string, montoTotal: number, fechaVencimiento: string): Promise<void> {
     if (this.authService.esInvitado()) {
       this.guestStorage.add('pasivos', {
-        cuentaId, uid: 'guest', descripcion, montoTotal, montoPagado: 0,
+        uid: 'guest', descripcion, montoTotal, montoPagado: 0,
         fechaVencimiento, creadoEn: Date.now(),
       });
-      this.refrescarLocal(cuentaId);
+      this.refrescarLocal();
       return;
     }
 
     const uid = this.authService.uid!;
     const nuevo: Omit<Pasivo, 'id'> = {
-      cuentaId, uid, descripcion, montoTotal, montoPagado: 0, fechaVencimiento, creadoEn: Date.now(),
+      uid, descripcion, montoTotal, montoPagado: 0, fechaVencimiento, creadoEn: Date.now(),
     };
     const ref = collection(this.firestore, `usuarios/${uid}/pasivos`);
     await addDoc(ref, nuevo);
@@ -75,7 +72,7 @@ export class PasivoService {
   async editar(id: string, datos: Partial<Pick<Pasivo, 'descripcion' | 'montoTotal' | 'fechaVencimiento'>>): Promise<void> {
     if (this.authService.esInvitado()) {
       this.guestStorage.update('pasivos', id, datos as Record<string, unknown>);
-      if (this.cuentaIdActual) this.refrescarLocal(this.cuentaIdActual);
+      this.refrescarLocal();
       return;
     }
 
@@ -92,7 +89,7 @@ export class PasivoService {
 
     if (this.authService.esInvitado()) {
       this.guestStorage.update('pasivos', id, { montoPagado: nuevoMonto });
-      if (this.cuentaIdActual) this.refrescarLocal(this.cuentaIdActual);
+      this.refrescarLocal();
       return;
     }
 
@@ -104,7 +101,7 @@ export class PasivoService {
   async eliminar(id: string): Promise<void> {
     if (this.authService.esInvitado()) {
       this.guestStorage.remove('pasivos', id);
-      if (this.cuentaIdActual) this.refrescarLocal(this.cuentaIdActual);
+      this.refrescarLocal();
       return;
     }
 
@@ -122,7 +119,7 @@ export class PasivoService {
           montoPagado: round(p.montoPagado * factor),
         });
       }
-      if (this.cuentaIdActual) this.refrescarLocal(this.cuentaIdActual);
+      this.refrescarLocal();
       return;
     }
 
@@ -141,9 +138,8 @@ export class PasivoService {
     await batch.commit();
   }
 
-  private refrescarLocal(cuentaId: string): void {
+  private refrescarLocal(): void {
     const pasivos = this.guestStorage.getAll<Pasivo>('pasivos')
-      .filter(p => p.cuentaId === cuentaId)
       .sort((a, b) => b.creadoEn - a.creadoEn);
     this.pasivos.set(pasivos);
   }

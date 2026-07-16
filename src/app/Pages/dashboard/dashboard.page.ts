@@ -49,8 +49,9 @@ export class DashboardPage {
   porcentajeUsado = computed(() => {
     const periodo = this.periodoService.periodoActivo();
     if (!periodo || periodo.presupuesto === 0) return 0;
+    const base = periodo.presupuesto + this.transaccionService.totalIngresadoPeriodo();
     return Math.min(
-      (this.transaccionService.totalGastadoPeriodo() / periodo.presupuesto) * 100,
+      (this.transaccionService.totalGastadoPeriodo() / base) * 100,
       100,
     );
   });

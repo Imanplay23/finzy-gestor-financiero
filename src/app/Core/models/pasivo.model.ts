@@ -1,6 +1,6 @@
 export interface Pasivo {
   id: string;
-  cuentaId: string;
+  cuentaId?: string;
   uid: string;
   descripcion: string;
   montoTotal: number;
