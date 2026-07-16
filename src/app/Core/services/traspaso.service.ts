@@ -62,12 +62,19 @@ export class TraspasoService {
     monto: number,
     fecha: string,
     nota?: string,
+    montoDestino?: number,
+    divisaOrigen?: string,
+    divisaDestino?: string,
   ): Promise<void> {
+    const efectivoDestino = montoDestino ?? monto;
     const nuevo: Omit<Traspaso, 'id'> = {
       uid: 'guest',
       cuentaOrigenId,
       cuentaDestinoId,
       monto,
+      montoDestino: efectivoDestino,
+      divisaOrigen,
+      divisaDestino,
       fecha,
       nota,
       creadoEn: Date.now(),
@@ -83,19 +90,20 @@ export class TraspasoService {
     }
 
     await this.cuentaService.actualizarSaldo(cuentaOrigenId, -monto);
-    await this.cuentaService.actualizarSaldo(cuentaDestinoId, monto);
+    await this.cuentaService.actualizarSaldo(cuentaDestinoId, efectivoDestino);
     await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaOrigenId, -monto);
-    await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaDestinoId, monto);
+    await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaDestinoId, efectivoDestino);
   }
 
   async eliminar(id: string): Promise<void> {
     if (this.authService.esInvitado()) {
       const t = this.guestStorage.getAll<Traspaso>('traspasos').find(x => x.id === id);
       if (t) {
+        const efectivoDestino = t.montoDestino ?? t.monto;
         await this.cuentaService.actualizarSaldo(t.cuentaOrigenId, t.monto);
-        await this.cuentaService.actualizarSaldo(t.cuentaDestinoId, -t.monto);
+        await this.cuentaService.actualizarSaldo(t.cuentaDestinoId, -efectivoDestino);
         await this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaOrigenId, t.monto);
-        await this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaDestinoId, -t.monto);
+        await this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaDestinoId, -efectivoDestino);
         this.guestStorage.remove('traspasos', id);
         if (this.cuentaIdActual) this.refrescarLocal(this.cuentaIdActual);
       }
@@ -107,10 +115,11 @@ export class TraspasoService {
     const snap = await getDoc(ref);
     if (snap.exists()) {
       const t = snap.data() as Omit<Traspaso, 'id'>;
+      const efectivoDestino = t.montoDestino ?? t.monto;
       await this.cuentaService.actualizarSaldo(t.cuentaOrigenId, t.monto);
-      await this.cuentaService.actualizarSaldo(t.cuentaDestinoId, -t.monto);
+      await this.cuentaService.actualizarSaldo(t.cuentaDestinoId, -efectivoDestino);
       await this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaOrigenId, t.monto);
-      await this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaDestinoId, -t.monto);
+      await this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaDestinoId, -efectivoDestino);
     }
     await deleteDoc(ref);
   }

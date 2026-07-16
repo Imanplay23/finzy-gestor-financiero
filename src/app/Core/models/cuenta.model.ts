@@ -1,10 +1,8 @@
-import { Divisa } from '../models/usuario.model'
-
 export interface Cuenta {
   id: string;
   uid: string;
   nombre: string;
-  divisa: Divisa;
+  divisa: string;
   icono: IconoCuenta;
   color: string;
   saldo: number;

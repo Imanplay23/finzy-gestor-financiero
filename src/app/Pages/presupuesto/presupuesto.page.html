@@ -261,9 +261,14 @@
                 @if (obtenerHistorialAbonos(p.id).length > 0) {
                   <div class="historial-interno-list" style="margin-top: 10px; border-top: 1px dashed #e0e0e0; padding-top: 8px;">
                     @for (t of obtenerHistorialAbonos(p.id); track t.id) {
-                      <div class="historial-item" style="display: flex; justify-content: space-between; font-size: 0.85em; padding: 4px 0;">
+                      <div class="historial-item" style="display: flex; justify-content: space-between; font-size: 0.85em; padding: 4px 0; align-items: center;">
                         <span style="color: #666;">Abono del {{ t.fecha | date:'dd/MM' }} a las {{ t.hora }}</span>
-                        <strong style="color: #eb445a;">-{{ t.monto | appCurrency }}</strong>
+                        <span style="display:flex;align-items:center;gap:4px;">
+                          <strong style="color: #eb445a;">-{{ t.monto | appCurrency:t.divisaOrigen }}</strong>
+                          @if (t.divisaOrigen && t.divisaOrigen !== (cuentaService.cuentaActiva()?.divisa ?? 'DOP')) {
+                            <span class="divisa-badge">{{ t.divisaOrigen }}</span>
+                          }
+                        </span>
                       </div>
                     }
                   </div>

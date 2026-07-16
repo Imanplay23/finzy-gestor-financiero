@@ -13,6 +13,7 @@ export interface Transaccion {
   creadoEn: number;
   refId?: string;
   refTipo?: 'meta' | 'pasivo';
+  divisaOrigen?: string;
 }
 
 export interface CategoriaGasto {
