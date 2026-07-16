@@ -1,6 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
-import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
   Auth, GoogleAuthProvider,
   signInWithPopup, signInWithCredential,
@@ -12,6 +11,8 @@ import { Router } from '@angular/router';
 import { Usuario, Divisa, TipoPeriodo } from '../models';
 import { GuestStorageService } from './guest-storage.service';
 import { MigrationService } from './migration.service';
+import { FirebaseAuthentication } from '@capgo/capacitor-firebase-authentication';
+
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
