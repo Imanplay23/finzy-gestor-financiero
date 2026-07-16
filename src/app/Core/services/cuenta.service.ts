@@ -62,9 +62,8 @@ export class CuentaService {
       }
       primeraVez = false;
       this.cuentas.set(cuentasProcesadas);
-      this.cuentas.set(cuentas);
-      if (!this.cuentaActiva() && cuentas.length > 0) {
-        this.cuentaActiva.set(cuentas[0]);
+      if (!this.cuentaActiva() && cuentasProcesadas.length > 0) {
+        this.cuentaActiva.set(cuentasProcesadas[0]);
       }
     });
   }

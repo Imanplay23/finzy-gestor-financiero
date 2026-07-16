@@ -87,6 +87,15 @@ export class PresupuestoPage {
     return '#2dd36f';
   });
 
+  balanceEnBanco = computed(() => {
+    const periodo = this.periodoService.periodoActivo();
+    if (!periodo) return 0;
+    return periodo.presupuesto
+      + this.transaccionService.totalIngresadoPeriodo()
+      - this.transaccionService.totalGastadoOperativo()
+      - this.transaccionService.totalAbonadoPasivos();
+  });
+
   saldoDisponible = computed(() => {
     const periodo = this.periodoService.periodoActivo();
     if (!periodo) return 0;

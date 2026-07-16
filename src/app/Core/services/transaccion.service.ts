@@ -46,6 +46,18 @@ export class TransaccionService {
     this.gastosPeriodoActivo().reduce((acc, t) => acc + t.monto, 0)
   );
 
+  readonly totalGastadoOperativo = computed(() =>
+    this.gastosPeriodoActivo().filter(t => !t.refTipo).reduce((acc, t) => acc + t.monto, 0)
+  );
+
+  readonly totalAbonadoPasivos = computed(() =>
+    this.gastosPeriodoActivo().filter(t => t.refTipo === 'pasivo').reduce((acc, t) => acc + t.monto, 0)
+  );
+
+  readonly totalAportadoMetas = computed(() =>
+    this.gastosPeriodoActivo().filter(t => t.refTipo === 'meta').reduce((acc, t) => acc + t.monto, 0)
+  );
+
   readonly totalIngresadoPeriodo = computed(() =>
     this.ingresosCuentaActiva().reduce((acc, t) => acc + t.monto, 0)
   );

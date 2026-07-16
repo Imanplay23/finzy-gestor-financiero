@@ -41,6 +41,11 @@ export class EstadisticasPage {
 
   segmento = signal< SegmentValue| undefined | 'cuenta' | 'general'>('cuenta');
 
+  cambiarSegmento(ev: Event): void {
+    const val = (ev as CustomEvent).detail.value as 'cuenta' | 'general';
+    this.segmento.set(val);
+  }
+
   // ── Esta cuenta ──────────────────────────────────────────────────────────
 
   saldoDisponible = computed<number | null>(() => {

@@ -73,12 +73,20 @@
           <small>Gastado</small>
           <strong>{{ transaccionService.totalGastadoPeriodo() | appCurrency }}</strong>
         </div>
-        <div class="divider-v"></div>
-        <div class="resumen-item">
-          <small>Disponible</small>
-          <strong [style.color]="(saldoDisponible() ?? 0) < 0 ? '#eb445a' : '#2dd36f'">
+      </div>
+
+      <div class="balance-row">
+        <div class="balance-pill banco">
+          <span class="balance-pill-label">En Banco</span>
+          <span class="balance-pill-value" [style.color]="(balanceEnBanco() ?? 0) < 0 ? '#eb445a' : 'inherit'">
+            {{ (balanceEnBanco() ?? 0) | appCurrency }}
+          </span>
+        </div>
+        <div class="balance-pill disponible">
+          <span class="balance-pill-label">Disponible</span>
+          <span class="balance-pill-value" [style.color]="(saldoDisponible() ?? 0) < 0 ? '#eb445a' : '#2dd36f'">
             {{ (saldoDisponible() ?? 0) | appCurrency }}
-          </strong>
+          </span>
         </div>
       </div>
 
