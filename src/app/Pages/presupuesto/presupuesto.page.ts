@@ -1,5 +1,5 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, KeyValuePipe } from '@angular/common';
 import {
   ModalController, AlertController, ToastController,
   IonHeader, IonToolbar, IonTitle, IonContent,
@@ -26,7 +26,7 @@ import { NuevoPeriodoModal } from '../../modals/nuevo-periodo/nuevo-periodo.moda
 import { NuevaMetaModal } from '../../modals/nueva-meta/nueva-meta.modal';
 import { NuevoPasivoModal } from '../../modals/nuevo-pasivo/nuevo-pasivo.modal';
 import { DetallePeriodoModal } from '../../modals/detalle-periodo/detalle-periodo.modal';
-import { MetaAhorro, Pasivo, Periodo } from '../../Core/models';
+import { MetaAhorro, Pasivo, Periodo, Divisa } from '../../Core/models';
 
 type Segmento = 'periodo' | 'metas' | 'pasivos';
 
@@ -35,7 +35,7 @@ type Segmento = 'periodo' | 'metas' | 'pasivos';
   templateUrl: 'presupuesto.page.html',
   styleUrls: ['presupuesto.page.scss'],
   imports: [
-    DatePipe, DecimalPipe, AppCurrencyPipe,
+    DatePipe, DecimalPipe, KeyValuePipe, AppCurrencyPipe,
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonSegment, IonSegmentButton, IonLabel,
     IonCard, IonCardContent, IonCardHeader, IonCardTitle,
@@ -267,6 +267,7 @@ export class PresupuestoPage {
   async abonarPasivo(p: Pasivo): Promise<void> {
     const alert = await this.alertCtrl.create({
       header: `Abonar a "${p.descripcion}"`,
+      message: `El abono se registrará en tu cuenta actual (${this.cuentaService.cuentaActiva()?.divisa ?? 'DOP'}) y se convertirá a ${p.divisa} para el pasivo.`,
       inputs: [{ name: 'monto', type: 'number', placeholder: '0.00', min: 0 }],
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
@@ -279,11 +280,16 @@ export class PresupuestoPage {
               this.toast('Saldo insuficiente para este abono', 'danger');
               return false;
             }
-            await this.pasivoService.abonar(p.id, monto);
+            const divisaCuenta = this.cuentaService.cuentaActiva()?.divisa ?? 'DOP';
+            try {
+              await this.pasivoService.abonar(p.id, monto, divisaCuenta as Divisa);
+            } catch {
+              this.toast('No se pudo obtener la tasa de cambio. Intenta de nuevo.', 'danger');
+              return false;
+            }
             const periodo = this.periodoService.periodoActivo();
             if (periodo) {
               const catId = this.categoriaService.categoriaPagoPasivo()?.id ?? 'pago_pasivo';
-              const divisaCuenta = this.cuentaService.cuentaActiva()?.divisa;
               await this.transaccionService.agregar({
                 tipo: 'gasto',
                 descripcion: `Pasivo: ${p.descripcion}`,

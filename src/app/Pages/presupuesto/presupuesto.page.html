@@ -227,7 +227,9 @@
       @if (pasivoService.pasivosActivos().length > 0) {
         <div class="resumen-deuda">
           <small>Deuda total pendiente</small>
-          <strong>{{ pasivoService.totalDeuda() | appCurrency }}</strong>
+          @for (item of pasivoService.totalDeudaPorDivisa() | keyvalue; track item.key) {
+            <strong>{{ item.value | appCurrency:item.key }}</strong>
+          }
         </div>
 
         <div class="section-header"><h3>Pendientes</h3></div>
@@ -254,7 +256,7 @@
                   <div class="pasivo-progress-fill" [style.width.%]="porcentajePasivo(p)"></div>
                 </div>
                 <div class="pasivo-bottom">
-                  <span>{{ p.montoPagado | appCurrency }} de {{ p.montoTotal | appCurrency }}</span>
+                  <span>{{ p.montoPagado | appCurrency:p.divisa }} de {{ p.montoTotal | appCurrency:p.divisa }}</span>
                   <span class="pasivo-pct">{{ porcentajePasivo(p) | number:'1.0-0' }}%</span>
                 </div>
 
@@ -293,7 +295,7 @@
               <ion-icon name="checkmark-circle-outline" slot="start" color="success"></ion-icon>
               <ion-label>
                 <h2>{{ p.descripcion }}</h2>
-                <p>{{ p.montoTotal | appCurrency }} pagado</p>
+                <p>{{ p.montoTotal | appCurrency:p.divisa }} pagado</p>
               </ion-label>
             </ion-item>
             <ion-item-options side="end">

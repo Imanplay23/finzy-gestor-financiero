@@ -2,26 +2,39 @@ import { Injectable, inject, signal, computed } from '@angular/core';
 import {
   Firestore, collection, collectionData,
   doc, addDoc, updateDoc, deleteDoc,
-  getDocs, writeBatch,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
-import { Pasivo } from '../models';
+import { Pasivo, Divisa } from '../models';
 
 const round = (n: number) => Math.round(n * 100) / 100;
 import { AuthService } from './auth.service';
 import { GuestStorageService } from './guest-storage.service';
+import { ExchangeRateService } from './exchange-rate.service';
 
 @Injectable({ providedIn: 'root' })
 export class PasivoService {
   private firestore = inject(Firestore);
   private authService = inject(AuthService);
   private guestStorage = inject(GuestStorageService);
+  private exchangeRateService = inject(ExchangeRateService);
 
   readonly pasivos = signal<Pasivo[]>([]);
   readonly pasivosActivos = computed(() => this.pasivos().filter((p) => p.montoPagado < p.montoTotal));
   readonly pasivosLiquidados = computed(() => this.pasivos().filter((p) => p.montoPagado >= p.montoTotal));
-  readonly totalDeuda = computed(() =>
-    this.pasivosActivos().reduce((acc, p) => acc + (p.montoTotal - p.montoPagado), 0));
+
+  /**
+   * Deuda total pendiente, agrupada por divisa. Nunca se suman montos de distintas
+   * divisas entre sí (sería matemáticamente incorrecto) — si el usuario tiene pasivos
+   * en más de una divisa, la UI debe mostrar una línea por cada una.
+   */
+  readonly totalDeudaPorDivisa = computed(() => {
+    const totales: Partial<Record<Divisa, number>> = {};
+    for (const p of this.pasivosActivos()) {
+      const pendiente = p.montoTotal - p.montoPagado;
+      totales[p.divisa] = round((totales[p.divisa] ?? 0) + pendiente);
+    }
+    return totales;
+  });
 
   private sub?: Subscription;
 
@@ -51,10 +64,10 @@ export class PasivoService {
     this.pasivos.set([]);
   }
 
-  async agregar(descripcion: string, montoTotal: number, fechaVencimiento: string): Promise<void> {
+  async agregar(descripcion: string, montoTotal: number, fechaVencimiento: string, divisa: Divisa): Promise<void> {
     if (this.authService.esInvitado()) {
       this.guestStorage.add('pasivos', {
-        uid: 'guest', descripcion, montoTotal, montoPagado: 0,
+        uid: 'guest', descripcion, divisa, montoTotal, montoPagado: 0,
         fechaVencimiento, creadoEn: Date.now(),
       });
       this.refrescarLocal();
@@ -63,7 +76,7 @@ export class PasivoService {
 
     const uid = this.authService.uid!;
     const nuevo: Omit<Pasivo, 'id'> = {
-      uid, descripcion, montoTotal, montoPagado: 0, fechaVencimiento, creadoEn: Date.now(),
+      uid, descripcion, divisa, montoTotal, montoPagado: 0, fechaVencimiento, creadoEn: Date.now(),
     };
     const ref = collection(this.firestore, `usuarios/${uid}/pasivos`);
     await addDoc(ref, nuevo);
@@ -81,21 +94,31 @@ export class PasivoService {
     await updateDoc(ref, datos);
   }
 
-  async abonar(id: string, monto: number): Promise<void> {
+  /**
+   * Abona `monto` (expresado en `divisaOrigen`, la divisa de la cuenta desde la que se paga)
+   * al pasivo, convirtiéndolo primero a la divisa fija del pasivo. Devuelve el monto ya
+   * convertido, por si el llamador lo necesita (p. ej. para mostrarlo en un toast).
+   */
+  async abonar(id: string, monto: number, divisaOrigen: Divisa): Promise<number> {
     const pasivo = this.pasivos().find((p) => p.id === id);
-    if (!pasivo) return;
+    if (!pasivo) return 0;
 
-    const nuevoMonto = Math.min(pasivo.montoPagado + monto, pasivo.montoTotal);
+    const divisaPasivo = pasivo.divisa ?? divisaOrigen;
+    const tasa = await this.exchangeRateService.getRate(divisaOrigen, divisaPasivo);
+    const montoConvertido = round(monto * tasa);
+
+    const nuevoMonto = Math.min(pasivo.montoPagado + montoConvertido, pasivo.montoTotal);
 
     if (this.authService.esInvitado()) {
       this.guestStorage.update('pasivos', id, { montoPagado: nuevoMonto });
       this.refrescarLocal();
-      return;
+      return montoConvertido;
     }
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/pasivos/${id}`);
     await updateDoc(ref, { montoPagado: nuevoMonto });
+    return montoConvertido;
   }
 
   async eliminar(id: string): Promise<void> {
@@ -110,33 +133,10 @@ export class PasivoService {
     await deleteDoc(ref);
   }
 
-  async convertirMontos(factor: number): Promise<void> {
-    if (this.authService.esInvitado()) {
-      const pasivos = this.guestStorage.getAll<Pasivo>('pasivos');
-      for (const p of pasivos) {
-        this.guestStorage.update('pasivos', p.id, {
-          montoTotal: round(p.montoTotal * factor),
-          montoPagado: round(p.montoPagado * factor),
-        });
-      }
-      this.refrescarLocal();
-      return;
-    }
-
-    const uid = this.authService.uid!;
-    const ref = collection(this.firestore, `usuarios/${uid}/pasivos`);
-    const snap = await getDocs(ref);
-    if (snap.empty) return;
-    const batch = writeBatch(this.firestore);
-    snap.docs.forEach(d => {
-      const data = d.data();
-      batch.update(d.ref, {
-        montoTotal: round((data['montoTotal'] ?? 0) * factor),
-        montoPagado: round((data['montoPagado'] ?? 0) * factor),
-      });
-    });
-    await batch.commit();
-  }
+  // Nota: NO existe convertirMontos() aquí a propósito. Los pasivos tienen una divisa
+  // propia y fija (Pasivo.divisa); cambiar la divisa global del usuario o de una cuenta
+  // no debe alterar el monto ni la divisa del pasivo — solo la vista puede mostrarlo
+  // convertido, nunca el dato guardado.
 
   private refrescarLocal(): void {
     const pasivos = this.guestStorage.getAll<Pasivo>('pasivos')

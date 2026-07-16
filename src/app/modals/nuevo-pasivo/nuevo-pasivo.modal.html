@@ -31,6 +31,28 @@
       </ion-input>
     </ion-item>
 
+    <ion-item lines="full">
+      <ion-label position="stacked">Divisa del pasivo</ion-label>
+      <ion-select [(ngModel)]="divisa" interface="popover" [disabled]="esEdicion">
+        @for (d of divisas; track d.valor) {
+          <ion-select-option [value]="d.valor">{{ d.label }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    @if (esEdicion) {
+      <ion-item lines="none">
+        <ion-label class="ion-text-wrap" color="medium">
+          <small>La divisa de un pasivo no se puede cambiar una vez creado, para no alterar el historial de abonos.</small>
+        </ion-label>
+      </ion-item>
+    } @else {
+      <ion-item lines="none">
+        <ion-label class="ion-text-wrap" color="medium">
+          <small>El monto total y los abonos de este pasivo siempre se guardarán en esta divisa, sin importar la cuenta que uses para abonar.</small>
+        </ion-label>
+      </ion-item>
+    }
+
     <ion-item lines="none">
       <ion-label position="stacked">Fecha de vencimiento</ion-label>
       <input type="date" [(ngModel)]="fechaVencimiento" [min]="hoy" class="native-input" />

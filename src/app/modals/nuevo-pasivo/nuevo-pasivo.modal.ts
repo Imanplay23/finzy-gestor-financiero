@@ -4,11 +4,14 @@ import {
   ModalController, ToastController,
   IonHeader, IonToolbar, IonTitle, IonContent,
   IonButtons, IonButton, IonItem, IonLabel, IonInput, IonIcon, IonCard,
+  IonSelect, IonSelectOption,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { closeOutline, saveOutline } from 'ionicons/icons';
 import { PasivoService } from '../../Core/services/pasivo.service';
-import { Pasivo } from '../../Core/models';
+import { CuentaService } from '../../Core/services/cuenta.service';
+import { AuthService } from '../../Core/services/auth.service';
+import { Pasivo, Divisa } from '../../Core/models';
 
 @Component({
   selector: 'app-nuevo-pasivo-modal',
@@ -18,12 +21,15 @@ import { Pasivo } from '../../Core/models';
     FormsModule,
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput, IonIcon, IonCard,
+    IonSelect, IonSelectOption,
   ],
 })
 export class NuevoPasivoModal implements OnInit {
   private modalCtrl = inject(ModalController);
   private toastCtrl = inject(ToastController);
   private pasivoService = inject(PasivoService);
+  private cuentaService = inject(CuentaService);
+  private authService = inject(AuthService);
 
   @Input() pasivo: Pasivo | null = null;
 
@@ -31,6 +37,16 @@ export class NuevoPasivoModal implements OnInit {
   descripcion = '';
   montoTotal: number | null = null;
   fechaVencimiento = '';
+  divisa: Divisa = 'DOP';
+
+  readonly divisas: { valor: Divisa; label: string }[] = [
+    { valor: 'DOP', label: 'Peso dominicano (DOP)' },
+    { valor: 'USD', label: 'Dólar estadounidense (USD)' },
+    { valor: 'EUR', label: 'Euro (EUR)' },
+    { valor: 'GBP', label: 'Libra esterlina (GBP)' },
+    { valor: 'MXN', label: 'Peso mexicano (MXN)' },
+    { valor: 'COP', label: 'Peso colombiano (COP)' },
+  ];
 
   get esEdicion(): boolean {
     return !!this.pasivo;
@@ -45,6 +61,11 @@ export class NuevoPasivoModal implements OnInit {
       this.descripcion = this.pasivo.descripcion;
       this.montoTotal = this.pasivo.montoTotal;
       this.fechaVencimiento = this.pasivo.fechaVencimiento;
+      this.divisa = this.pasivo.divisa;
+    } else {
+      this.divisa = this.cuentaService.cuentaActiva()?.divisa as Divisa
+        ?? this.authService.usuario()?.divisa
+        ?? 'DOP';
     }
   }
 
@@ -64,7 +85,7 @@ export class NuevoPasivoModal implements OnInit {
         fechaVencimiento: this.fechaVencimiento,
       });
     } else {
-      await this.pasivoService.agregar(this.descripcion.trim(), this.montoTotal, this.fechaVencimiento);
+      await this.pasivoService.agregar(this.descripcion.trim(), this.montoTotal, this.fechaVencimiento, this.divisa);
     }
 
     this.modalCtrl.dismiss({ guardado: true });
