@@ -90,6 +90,23 @@
           </div>
         </div>
 
+        <div class="balance-cards">
+          <div class="balance-card banco">
+            <small>Balance en Banco</small>
+            <strong [style.color]="balanceEnBanco() < 0 ? '#eb445a' : 'inherit'">
+              {{ balanceEnBanco() | appCurrency }}
+            </strong>
+            <span class="balance-hint">Inicial + Ingresos − Gastos − Pasivos</span>
+          </div>
+          <div class="balance-card disponible">
+            <small>Balance Disponible</small>
+            <strong [style.color]="saldoDisponible() < 0 ? '#eb445a' : '#2dd36f'">
+              {{ saldoDisponible() | appCurrency }}
+            </strong>
+            <span class="balance-hint">En Banco − Metas</span>
+          </div>
+        </div>
+
       </div>
 
     }

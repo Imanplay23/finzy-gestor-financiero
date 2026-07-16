@@ -87,10 +87,21 @@ export class PresupuestoPage {
     return '#2dd36f';
   });
 
+  balanceEnBanco = computed(() => {
+    const periodo = this.periodoService.periodoActivo();
+    if (!periodo) return 0;
+    return periodo.presupuesto
+      + this.transaccionService.totalIngresadoPeriodo()
+      - this.transaccionService.totalGastadoOperativo()
+      - this.transaccionService.totalAbonadoPasivos();
+  });
+
   saldoDisponible = computed(() => {
     const periodo = this.periodoService.periodoActivo();
     if (!periodo) return 0;
-    return periodo.presupuesto - this.transaccionService.totalGastadoPeriodo();
+    return periodo.presupuesto
+      + this.transaccionService.totalIngresadoPeriodo()
+      - this.transaccionService.totalGastadoPeriodo();
   });
 
   constructor() {
@@ -150,6 +161,10 @@ export class PresupuestoPage {
           handler: async (data) => {
             const monto = parseFloat(data.monto);
             if (!monto || monto <= 0) return false;
+            if (monto > this.saldoDisponible()) {
+              this.toast('Saldo insuficiente para este aporte', 'danger');
+              return false;
+            }
             await this.metaService.aportar(m.id, monto);
             const periodo = this.periodoService.periodoActivo();
             if (periodo) {
@@ -259,6 +274,10 @@ export class PresupuestoPage {
           handler: async (data) => {
             const monto = parseFloat(data.monto);
             if (!monto || monto <= 0) return false;
+            if (monto > this.saldoDisponible()) {
+              this.toast('Saldo insuficiente para este abono', 'danger');
+              return false;
+            }
             await this.pasivoService.abonar(p.id, monto);
             const periodo = this.periodoService.periodoActivo();
             if (periodo) {

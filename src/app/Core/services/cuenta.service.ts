@@ -1,8 +1,16 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
-  Firestore, collection, collectionData,
-  doc, addDoc, updateDoc, deleteDoc, query, orderBy,
-  getDocs, writeBatch,
+  Firestore,
+  collection,
+  collectionData,
+  doc,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  orderBy,
+  getDocs,
+  writeBatch,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Cuenta } from '../models';
@@ -37,15 +45,25 @@ export class CuentaService {
     let primeraVez = true;
     this.sub = collectionData(q, { idField: 'id' }).subscribe((data) => {
       const cuentas = data as Cuenta[];
+      const cuentasProcesadas = cuentas.map((c) => ({
+        ...c,
+        divisa: c.divisa ?? this.authService.usuario()?.divisa ?? 'DOP',
+      }));
       if (primeraVez && cuentas.length === 0) {
         primeraVez = false;
-        this.crear({ nombre: 'Principal', icono: 'wallet', color: '#6c63ff', saldo: 0 });
+        this.crear({
+          nombre: 'Principal',
+          icono: 'wallet',
+          color: '#6c63ff',
+          saldo: 0,
+          divisa: this.authService.usuario()?.divisa ?? 'DOP',
+        });
         return;
       }
       primeraVez = false;
-      this.cuentas.set(cuentas);
-      if (!this.cuentaActiva() && cuentas.length > 0) {
-        this.cuentaActiva.set(cuentas[0]);
+      this.cuentas.set(cuentasProcesadas);
+      if (!this.cuentaActiva() && cuentasProcesadas.length > 0) {
+        this.cuentaActiva.set(cuentasProcesadas[0]);
       }
     });
   }
@@ -63,24 +81,42 @@ export class CuentaService {
 
   async crear(datos: Omit<Cuenta, 'id' | 'uid' | 'creadoEn'>): Promise<string> {
     if (this.authService.esInvitado()) {
-      const nueva = { ...datos, saldo: datos.saldo ?? 0, uid: 'guest', creadoEn: Date.now() };
+      const nueva = {
+        ...datos,
+        saldo: datos.saldo ?? 0,
+        uid: 'guest',
+        creadoEn: Date.now(),
+      };
       const id = this.guestStorage.add<typeof nueva>('cuentas', nueva);
       this.refrescarLocal();
       return id;
     }
 
+    
+
     const uid = this.authService.uid!;
     const ref = collection(this.firestore, `usuarios/${uid}/cuentas`);
-    const nueva = { ...datos, saldo: datos.saldo ?? 0, uid, creadoEn: Date.now() };
+    const nueva = {
+      ...datos,
+      saldo: datos.saldo ?? 0,
+      uid,
+      creadoEn: Date.now(),
+    };
+    console.log('Guardando en Firebase:', nueva);
     const docRef = await addDoc(ref, nueva);
     return docRef.id;
+    
   }
 
   async actualizarSaldo(id: string, delta: number): Promise<void> {
     if (this.authService.esInvitado()) {
-      const cuenta = this.guestStorage.getAll<Cuenta>('cuentas').find(c => c.id === id);
+      const cuenta = this.guestStorage
+        .getAll<Cuenta>('cuentas')
+        .find((c) => c.id === id);
       if (!cuenta) return;
-      this.guestStorage.update('cuentas', id, { saldo: (cuenta.saldo ?? 0) + delta });
+      this.guestStorage.update('cuentas', id, {
+        saldo: (cuenta.saldo ?? 0) + delta,
+      });
       this.refrescarLocal();
       return;
     }
@@ -93,16 +129,23 @@ export class CuentaService {
     await updateDoc(ref, { saldo: nuevoSaldo });
   }
 
-  async actualizar(id: string, datos: Partial<Pick<Cuenta, 'nombre' | 'icono' | 'color'>>): Promise<void> {
+  async actualizar(
+    id: string,
+    datos: Partial<Pick<Cuenta, 'nombre' | 'icono' | 'color' | 'divisa'>>,
+  ): Promise<void> {
+    console.log('[CuentaService.actualizar] id:', id, '| datos guardados:', datos);
     if (this.authService.esInvitado()) {
       this.guestStorage.update('cuentas', id, datos as Record<string, unknown>);
       this.refrescarLocal();
+      const local = this.guestStorage.getAll<Cuenta>('cuentas').find(c => c.id === id);
+      console.log('[CuentaService.actualizar] estado local tras guardar:', local);
       return;
     }
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/cuentas/${id}`);
     await updateDoc(ref, datos);
+    console.log('[CuentaService.actualizar] Firestore actualizado OK para cuenta', id);
   }
 
   async eliminar(id: string): Promise<void> {
@@ -125,11 +168,14 @@ export class CuentaService {
     }
   }
 
-  async convertirMontos(factor: number): Promise<void> {
+  async convertirMontos(factor: number, nuevaDivisa: string): Promise<void> {
     if (this.authService.esInvitado()) {
       const cuentas = this.guestStorage.getAll<Cuenta>('cuentas');
       for (const c of cuentas) {
-        this.guestStorage.update('cuentas', c.id, { saldo: round(c.saldo * factor) });
+        this.guestStorage.update('cuentas', c.id, {
+          saldo: round(c.saldo * factor),
+          divisa: nuevaDivisa, // <-- Actualizamos el string localmente
+        });
       }
       this.refrescarLocal();
       return;
@@ -140,9 +186,12 @@ export class CuentaService {
     const snap = await getDocs(ref);
     if (snap.empty) return;
     const batch = writeBatch(this.firestore);
-    snap.docs.forEach(d => {
+    snap.docs.forEach((d) => {
       const saldo = round((d.data()['saldo'] ?? 0) * factor);
-      batch.update(d.ref, { saldo });
+      batch.update(d.ref, {
+        saldo,
+        divisa: nuevaDivisa, // <-- Actualizamos el string en Firebase
+      });
     });
     await batch.commit();
   }
@@ -152,8 +201,13 @@ export class CuentaService {
     if (cuentas.length === 0) {
       // Seed default account for new guest
       const id = this.guestStorage.add('cuentas', {
-        nombre: 'Principal', icono: 'wallet', color: '#6c63ff',
-        saldo: 0, uid: 'guest', creadoEn: Date.now(),
+        nombre: 'Principal',
+        icono: 'wallet',
+        color: '#6c63ff',
+        saldo: 0,
+        uid: 'guest',
+        creadoEn: Date.now(),
+        divisa: 'DOP',
       });
       cuentas = this.guestStorage.getAll<Cuenta>('cuentas');
     }
@@ -169,7 +223,7 @@ export class CuentaService {
     // Keep cuentaActiva in sync if it was updated
     const activa = this.cuentaActiva();
     if (activa) {
-      const actualizada = cuentas.find(c => c.id === activa.id);
+      const actualizada = cuentas.find((c) => c.id === activa.id);
       if (actualizada) this.cuentaActiva.set(actualizada);
     }
   }

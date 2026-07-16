@@ -3,7 +3,7 @@
     <ion-title>Estadísticas</ion-title>
   </ion-toolbar>
   <ion-toolbar>
-    <ion-segment [value]="segmento()" (ionChange)="segmento.set($event.detail.value)">
+    <ion-segment [value]="segmento()" (ionChange)="cambiarSegmento($event)">
       <ion-segment-button value="cuenta">
         <ion-label>Esta cuenta</ion-label>
       </ion-segment-button>

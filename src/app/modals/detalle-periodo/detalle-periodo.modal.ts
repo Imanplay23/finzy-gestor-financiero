@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, inject, signal, computed } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChartComponent } from 'ng-apexcharts';
 import {
   ModalController,
@@ -42,8 +42,7 @@ interface AhorroEntry {
   styleUrls: ['detalle-periodo.modal.scss'],
   standalone: true,
   imports: [
-    DecimalPipe, AppCurrencyPipe, ChartComponent,
-    ModalController,
+    DatePipe, DecimalPipe, AppCurrencyPipe, ChartComponent,
     IonHeader, IonToolbar, IonTitle, IonContent, IonIcon,
     IonButtons, IonButton,
     IonCard, IonCardHeader, IonCardTitle, IonCardContent,

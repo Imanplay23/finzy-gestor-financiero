@@ -38,6 +38,15 @@ export class DashboardPage {
   cuentaService = inject(CuentaService);
   authService = inject(AuthService);
 
+  balanceEnBanco = computed<number | null>(() => {
+    const periodo = this.periodoService.periodoActivo();
+    if (!periodo) return null;
+    return periodo.presupuesto
+      + this.transaccionService.totalIngresadoPeriodo()
+      - this.transaccionService.totalGastadoOperativo()
+      - this.transaccionService.totalAbonadoPasivos();
+  });
+
   saldoDisponible = computed<number | null>(() => {
     const periodo = this.periodoService.periodoActivo();
     if (!periodo) return null;
@@ -49,8 +58,9 @@ export class DashboardPage {
   porcentajeUsado = computed(() => {
     const periodo = this.periodoService.periodoActivo();
     if (!periodo || periodo.presupuesto === 0) return 0;
+    const base = periodo.presupuesto + this.transaccionService.totalIngresadoPeriodo();
     return Math.min(
-      (this.transaccionService.totalGastadoPeriodo() / periodo.presupuesto) * 100,
+      (this.transaccionService.totalGastadoPeriodo() / base) * 100,
       100,
     );
   });

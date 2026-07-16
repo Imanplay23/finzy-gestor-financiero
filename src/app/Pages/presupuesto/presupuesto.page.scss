@@ -166,6 +166,54 @@
   }
 }
 
+// ── Balance en Banco / Disponible ───────────────────
+.balance-cards {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ion-border-color);
+}
+
+.balance-card {
+  flex: 1;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  small {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--ion-color-medium);
+  }
+
+  strong {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .balance-hint {
+    font-size: 9px;
+    color: var(--ion-color-medium);
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+
+  &.banco {
+    background: rgba(var(--ion-color-primary-rgb), 0.08);
+    border: 1px solid rgba(var(--ion-color-primary-rgb), 0.18);
+  }
+
+  &.disponible {
+    background: rgba(var(--ion-color-success-rgb), 0.08);
+    border: 1px solid rgba(var(--ion-color-success-rgb), 0.18);
+  }
+}
+
 // ── Historial ────────────────────────────────────────
 .section-header h3 {
   font-size: 16px;

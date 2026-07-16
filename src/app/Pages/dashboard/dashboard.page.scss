@@ -83,10 +83,23 @@
     opacity: 0.75;
   }
 
+  .cuenta-chip-divisa {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--ion-color-medium);
+    opacity: 0.55;
+    margin-top: 1px;
+  }
+
   &.active {
     background: var(--chip-color, var(--ion-color-primary));
     border-color: var(--chip-color, var(--ion-color-primary));
-    ion-icon, .cuenta-chip-nombre, .cuenta-chip-saldo { color: #fff !important; opacity: 1; }
+    ion-icon, .cuenta-chip-nombre, .cuenta-chip-saldo, .cuenta-chip-divisa {
+      color: #fff !important;
+      opacity: 1;
+    }
   }
 }
 
@@ -145,6 +158,46 @@
   width: 1px;
   height: 40px;
   background: var(--ion-border-color);
+}
+
+.balance-row {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ion-border-color);
+}
+
+.balance-pill {
+  flex: 1;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .balance-pill-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--ion-color-medium);
+  }
+
+  .balance-pill-value {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  &.banco {
+    background: rgba(var(--ion-color-primary-rgb), 0.08);
+    border: 1px solid rgba(var(--ion-color-primary-rgb), 0.18);
+  }
+
+  &.disponible {
+    background: rgba(var(--ion-color-success-rgb), 0.08);
+    border: 1px solid rgba(var(--ion-color-success-rgb), 0.18);
+  }
 }
 
 .progress-section {
