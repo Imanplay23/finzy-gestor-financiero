@@ -111,10 +111,15 @@ export class MetaService {
     await deleteDoc(ref);
   }
 
-  async convertirMontos(factor: number): Promise<void> {
+  /**
+   * `factorPorCuenta` mapea cada cuentaId a la tasa de conversión de SU divisa original
+   * hacia la nueva divisa (1 si esa cuenta ya estaba en la nueva divisa).
+   */
+  async convertirMontos(factorPorCuenta: Record<string, number>): Promise<void> {
     if (this.authService.esInvitado()) {
       const metas = this.guestStorage.getAll<MetaAhorro>('metas');
       for (const m of metas) {
+        const factor = factorPorCuenta[m.cuentaId] ?? 1;
         this.guestStorage.update('metas', m.id, {
           montoObjetivo: round(m.montoObjetivo * factor),
           montoActual: round(m.montoActual * factor),
@@ -131,6 +136,7 @@ export class MetaService {
     const batch = writeBatch(this.firestore);
     snap.docs.forEach(d => {
       const data = d.data();
+      const factor = factorPorCuenta[data['cuentaId']] ?? 1;
       batch.update(d.ref, {
         montoObjetivo: round((data['montoObjetivo'] ?? 0) * factor),
         montoActual: round((data['montoActual'] ?? 0) * factor),

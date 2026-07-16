@@ -1,8 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouteReuseStrategy, provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
-import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
-import { provideFirestore, getFirestore, enableIndexedDbPersistence } from '@angular/fire/firestore';
+import { provideFirebaseApp, initializeApp, getApp } from '@angular/fire/app';
+import { provideFirestore, initializeFirestore, enableIndexedDbPersistence } from '@angular/fire/firestore';
 import { provideAuth, getAuth } from '@angular/fire/auth';
 import { provideHttpClient } from '@angular/common/http';
 
@@ -19,7 +19,14 @@ bootstrapApplication(AppComponent, {
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideAuth(() => getAuth()),
     provideFirestore(() => {
-      const firestore = getFirestore();
+      // ignoreUndefinedProperties evita que Firestore lance
+      // "Unsupported field value: undefined" cuando se guardan campos
+      // opcionales sin valor (nota, divisaOrigen, divisaDestino, etc.),
+      // que era la causa de que varios traspasos y otros registros
+      // fallaran silenciosamente al guardar.
+      const firestore = initializeFirestore(getApp(), {
+        ignoreUndefinedProperties: true,
+      });
       enableIndexedDbPersistence(firestore).catch(() => {});
       return firestore;
     }),

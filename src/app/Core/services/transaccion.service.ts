@@ -179,10 +179,15 @@ export class TransaccionService {
     await updateDoc(ref, { eliminado: false });
   }
 
-  async convertirMontos(factor: number): Promise<void> {
+  /**
+   * `factorPorCuenta` mapea cada cuentaId a la tasa de conversión de SU divisa original
+   * hacia la nueva divisa (1 si esa cuenta ya estaba en la nueva divisa).
+   */
+  async convertirMontos(factorPorCuenta: Record<string, number>): Promise<void> {
     if (this.authService.esInvitado()) {
       const todas = this.guestStorage.getAll<Transaccion>('transacciones');
       for (const t of todas) {
+        const factor = factorPorCuenta[t.cuentaId] ?? 1;
         this.guestStorage.update('transacciones', t.id, { monto: round(t.monto * factor) });
       }
       if (this.periodoIdActual) this.refrescarLocal(this.periodoIdActual);
@@ -195,7 +200,9 @@ export class TransaccionService {
     if (snap.empty) return;
     const batch = writeBatch(this.firestore);
     snap.docs.forEach(d => {
-      batch.update(d.ref, { monto: round((d.data()['monto'] ?? 0) * factor) });
+      const data = d.data();
+      const factor = factorPorCuenta[data['cuentaId']] ?? 1;
+      batch.update(d.ref, { monto: round((data['monto'] ?? 0) * factor) });
     });
     await batch.commit();
   }

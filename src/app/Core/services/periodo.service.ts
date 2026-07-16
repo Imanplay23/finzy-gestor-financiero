@@ -149,10 +149,17 @@ export class PeriodoService {
     await updateDoc(ref, { presupuesto });
   }
 
-  async convertirMontos(factor: number): Promise<void> {
+  /**
+   * `factorPorCuenta` mapea cada cuentaId al factor de conversión correspondiente a
+   * LA DIVISA ORIGINAL de esa cuenta (1 si esa cuenta ya estaba en la divisa nueva).
+   * Así cada periodo se convierte con la tasa correcta según la cuenta a la que pertenece,
+   * en lugar de aplicar un único factor global a todo indiscriminadamente.
+   */
+  async convertirMontos(factorPorCuenta: Record<string, number>): Promise<void> {
     if (this.authService.esInvitado()) {
       const periodos = this.guestStorage.getAll<Periodo>('periodos');
       for (const p of periodos) {
+        const factor = factorPorCuenta[p.cuentaId] ?? 1;
         this.guestStorage.update('periodos', p.id, {
           presupuesto: round((p.presupuesto ?? 0) * factor),
           totalGastado: round((p.totalGastado ?? 0) * factor),
@@ -170,6 +177,7 @@ export class PeriodoService {
     const batch = writeBatch(this.firestore);
     snap.docs.forEach(d => {
       const data = d.data();
+      const factor = factorPorCuenta[data['cuentaId']] ?? 1;
       batch.update(d.ref, {
         presupuesto: round((data['presupuesto'] ?? 0) * factor),
         totalGastado: round((data['totalGastado'] ?? 0) * factor),

@@ -184,13 +184,22 @@ export class CuentaService {
     }
   }
 
-  async convertirMontos(factor: number, nuevaDivisa: string): Promise<void> {
+  /**
+   * Convierte los saldos de TODAS las cuentas a `nuevaDivisa`.
+   * `factoresPorDivisa` es un mapa { divisaOrigen: tasaHaciaNuevaDivisa } — cada cuenta
+   * usa el factor correspondiente a SU PROPIA divisa actual, nunca un factor único global.
+   * Una cuenta cuya divisa ya sea `nuevaDivisa` usa factor 1 (no se altera su saldo).
+   */
+  async convertirMontos(factoresPorDivisa: Record<string, number>, nuevaDivisa: string): Promise<void> {
+    const factorPara = (divisa: string) => divisa === nuevaDivisa ? 1 : (factoresPorDivisa[divisa] ?? 1);
+
     if (this.authService.esInvitado()) {
       const cuentas = this.guestStorage.getAll<Cuenta>('cuentas');
       for (const c of cuentas) {
+        const factor = factorPara(c.divisa ?? 'DOP');
         this.guestStorage.update('cuentas', c.id, {
           saldo: round(c.saldo * factor),
-          divisa: nuevaDivisa, // <-- Actualizamos el string localmente
+          divisa: nuevaDivisa,
         });
       }
       this.refrescarLocal();
@@ -203,10 +212,12 @@ export class CuentaService {
     if (snap.empty) return;
     const batch = writeBatch(this.firestore);
     snap.docs.forEach((d) => {
+      const divisaActual = (d.data()['divisa'] ?? 'DOP') as string;
+      const factor = factorPara(divisaActual);
       const saldo = round((d.data()['saldo'] ?? 0) * factor);
       batch.update(d.ref, {
         saldo,
-        divisa: nuevaDivisa, // <-- Actualizamos el string en Firebase
+        divisa: nuevaDivisa,
       });
     });
     await batch.commit();

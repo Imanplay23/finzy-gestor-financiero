@@ -123,16 +123,21 @@ export class NuevoTraspasoModal implements OnInit {
     const divisaOrigen = this.cuentaOrigen?.divisa;
     const divisaDestino = this.cuentaDestino?.divisa;
 
-    await this.traspasoService.agregar(
-      this.cuentaOrigenId,
-      this.cuentaDestinoId,
-      this.monto,
-      this.fechaInput,
-      this.nota.trim() || undefined,
-      this.montoConvertido ?? undefined,
-      divisaOrigen,
-      divisaDestino,
-    );
+    try {
+      await this.traspasoService.agregar(
+        this.cuentaOrigenId,
+        this.cuentaDestinoId,
+        this.monto,
+        this.fechaInput,
+        this.nota.trim() || undefined,
+        this.montoConvertido ?? undefined,
+        divisaOrigen,
+        divisaDestino,
+      );
+    } catch (e) {
+      console.error('Error al registrar el traspaso:', e);
+      return this.error('No se pudo registrar el traspaso. Intenta de nuevo.');
+    }
 
     this.modalCtrl.dismiss({ guardado: true });
   }

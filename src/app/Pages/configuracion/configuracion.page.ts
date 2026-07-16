@@ -25,7 +25,6 @@ import { PeriodoService } from '../../Core/services/periodo.service';
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { TraspasoService } from '../../Core/services/traspaso.service';
 import { MetaService } from '../../Core/services/meta.service';
-import { PasivoService } from '../../Core/services/pasivo.service';
 import { Divisa } from '../../Core/models';
 import { NuevaCuentaModal } from '../../modals/nueva-cuenta/nueva-cuenta.modal';
 import { CategoriasModal } from '../../modals/categorias/categorias.modal';
@@ -53,7 +52,6 @@ export class ConfiguracionPage {
   private transaccionService = inject(TransaccionService);
   private traspasoService = inject(TraspasoService);
   private metaService = inject(MetaService);
-  private pasivoService = inject(PasivoService);
   private alertCtrl = inject(AlertController);
   private toastCtrl = inject(ToastController);
   private modalCtrl = inject(ModalController);
@@ -146,21 +144,44 @@ export class ConfiguracionPage {
 
     const alert = await this.alertCtrl.create({
       header: 'Cambiar divisa',
-      message: `Se convertirán todos tus montos de ${actual} a ${nueva} usando la tasa de cambio actual. ¿Continuar?`,
+      message: `Se convertirá el saldo de cada cuenta desde SU divisa actual a ${nueva}, usando la tasa de cambio correspondiente. Las cuentas que ya estén en ${nueva} no cambiarán de valor. ¿Continuar?`,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
         {
           text: 'Convertir',
           handler: async () => {
             try {
-              const factor = await this.exchangeRateService.getRate(actual, nueva);
+              const cuentas = this.cuentaService.cuentas();
+
+              // Divisas realmente presentes entre las cuentas del usuario.
+              const divisasOrigen = Array.from(
+                new Set(cuentas.map((c) => c.divisa ?? 'DOP')),
+              );
+
+              // Un factor por CADA divisa de origen distinta hacia la nueva divisa
+              // (1 si esa divisa ya es la nueva, para no tocar esas cuentas).
+              const factoresPorDivisa: Record<string, number> = {};
+              for (const d of divisasOrigen) {
+                factoresPorDivisa[d] =
+                  d === nueva ? 1 : await this.exchangeRateService.getRate(d as Divisa, nueva);
+              }
+
+              // Factor por cuenta (según SU PROPIA divisa), para que periodos,
+              // transacciones, traspasos y metas se conviertan con la tasa correcta
+              // según la cuenta a la que pertenecen — no con un único factor global.
+              const factorPorCuenta: Record<string, number> = {};
+              for (const c of cuentas) {
+                factorPorCuenta[c.id] = factoresPorDivisa[c.divisa ?? 'DOP'] ?? 1;
+              }
+
               await Promise.all([
-                this.cuentaService.convertirMontos(factor, nueva),
-                this.periodoService.convertirMontos(factor),
-                this.transaccionService.convertirMontos(factor),
-                this.traspasoService.convertirMontos(factor),
-                this.metaService.convertirMontos(factor),
-                this.pasivoService.convertirMontos(factor),
+                this.cuentaService.convertirMontos(factoresPorDivisa, nueva),
+                this.periodoService.convertirMontos(factorPorCuenta),
+                this.transaccionService.convertirMontos(factorPorCuenta),
+                this.traspasoService.convertirMontos(factorPorCuenta, nueva),
+                this.metaService.convertirMontos(factorPorCuenta),
+                // Los pasivos NO se tocan: tienen su propia divisa fija (Pasivo.divisa)
+                // y no dependen de la divisa global del usuario.
               ]);
               await this.authService.actualizarDivisa(nueva);
               await this.mostrarToast(`Divisa cambiada a ${nueva}`, 'success');

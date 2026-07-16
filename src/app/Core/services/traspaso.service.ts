@@ -67,32 +67,45 @@ export class TraspasoService {
     divisaDestino?: string,
   ): Promise<void> {
     const efectivoDestino = montoDestino ?? monto;
+    
+    // Construimos el objeto limpiando explícitamente propiedades undefined por si acaso
     const nuevo: Omit<Traspaso, 'id'> = {
       uid: 'guest',
       cuentaOrigenId,
       cuentaDestinoId,
       monto,
       montoDestino: efectivoDestino,
-      divisaOrigen,
-      divisaDestino,
       fecha,
-      nota,
       creadoEn: Date.now(),
     };
 
+    if (nota !== undefined) nuevo.nota = nota;
+    if (divisaOrigen !== undefined) nuevo.divisaOrigen = divisaOrigen;
+    if (divisaDestino !== undefined) nuevo.divisaDestino = divisaDestino;
+
     if (this.authService.esInvitado()) {
       this.guestStorage.add('traspasos', nuevo);
+      
+      // Actualizamos saldos localmente
+      await this.cuentaService.actualizarSaldo(cuentaOrigenId, -monto);
+      await this.cuentaService.actualizarSaldo(cuentaDestinoId, efectivoDestino);
+      await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaOrigenId, -monto);
+      await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaDestinoId, efectivoDestino);
+      
       if (this.cuentaIdActual) this.refrescarLocal(this.cuentaIdActual);
     } else {
       const uid = this.authService.uid!;
       const ref = collection(this.firestore, `usuarios/${uid}/traspasos`);
+      
+      // Guardamos primero el traspaso en Firestore
       await addDoc(ref, { ...nuevo, uid });
+      
+      // Ajustamos los saldos y presupuestos correspondientes en la nube
+      await this.cuentaService.actualizarSaldo(cuentaOrigenId, -monto);
+      await this.cuentaService.actualizarSaldo(cuentaDestinoId, efectivoDestino);
+      await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaOrigenId, -monto);
+      await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaDestinoId, efectivoDestino);
     }
-
-    await this.cuentaService.actualizarSaldo(cuentaOrigenId, -monto);
-    await this.cuentaService.actualizarSaldo(cuentaDestinoId, efectivoDestino);
-    await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaOrigenId, -monto);
-    await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaDestinoId, efectivoDestino);
   }
 
   async eliminar(id: string): Promise<void> {
@@ -124,11 +137,24 @@ export class TraspasoService {
     await deleteDoc(ref);
   }
 
-  async convertirMontos(factor: number): Promise<void> {
+  /**
+   * `factorPorCuenta` mapea cada cuentaId a la tasa de conversión de SU divisa original
+   * hacia la nueva divisa. `monto` (en la divisa de origen) se convierte con el factor
+   * de cuentaOrigenId, y `montoDestino` (en la divisa de destino) con el factor de
+   * cuentaDestinoId — nunca con el mismo factor, ya que pueden ser divisas distintas.
+   */
+  async convertirMontos(factorPorCuenta: Record<string, number>, nuevaDivisa: string): Promise<void> {
     if (this.authService.esInvitado()) {
       const todos = this.guestStorage.getAll<Traspaso>('traspasos');
       for (const t of todos) {
-        this.guestStorage.update('traspasos', t.id, { monto: round(t.monto * factor) });
+        const factorOrigen = factorPorCuenta[t.cuentaOrigenId] ?? 1;
+        const factorDestino = factorPorCuenta[t.cuentaDestinoId] ?? 1;
+        this.guestStorage.update('traspasos', t.id, {
+          monto: round(t.monto * factorOrigen),
+          montoDestino: round((t.montoDestino ?? t.monto) * factorDestino),
+          divisaOrigen: nuevaDivisa,
+          divisaDestino: nuevaDivisa,
+        });
       }
       if (this.cuentaIdActual) this.refrescarLocal(this.cuentaIdActual);
       return;
@@ -140,7 +166,15 @@ export class TraspasoService {
     if (snap.empty) return;
     const batch = writeBatch(this.firestore);
     snap.docs.forEach(d => {
-      batch.update(d.ref, { monto: round((d.data()['monto'] ?? 0) * factor) });
+      const data = d.data();
+      const factorOrigen = factorPorCuenta[data['cuentaOrigenId']] ?? 1;
+      const factorDestino = factorPorCuenta[data['cuentaDestinoId']] ?? 1;
+      batch.update(d.ref, {
+        monto: round((data['monto'] ?? 0) * factorOrigen),
+        montoDestino: round((data['montoDestino'] ?? data['monto'] ?? 0) * factorDestino),
+        divisaOrigen: nuevaDivisa,
+        divisaDestino: nuevaDivisa,
+      });
     });
     await batch.commit();
   }
