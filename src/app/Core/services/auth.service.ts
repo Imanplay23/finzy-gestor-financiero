@@ -1,18 +1,29 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import {
-  Auth, GoogleAuthProvider,
-  signInWithPopup, signInWithCredential,
-  linkWithPopup, linkWithCredential,
-  signInAnonymously, signOut, onAuthStateChanged, User,
+  Auth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithCredential,
+  linkWithPopup,
+  linkWithCredential,
+  signInAnonymously,
+  signOut,
+  onAuthStateChanged,
+  User,
 } from '@angular/fire/auth';
-import { Firestore, doc, setDoc, getDoc, updateDoc } from '@angular/fire/firestore';
+import {
+  Firestore,
+  doc,
+  setDoc,
+  getDoc,
+  updateDoc,
+} from '@angular/fire/firestore';
 import { Router } from '@angular/router';
 import { Usuario, Divisa, TipoPeriodo } from '../models';
 import { GuestStorageService } from './guest-storage.service';
 import { MigrationService } from './migration.service';
 import { FirebaseAuthentication } from '@capgo/capacitor-firebase-authentication';
-
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -50,7 +61,9 @@ export class AuthService {
         }
 
         this.esInvitado.set(esAnon);
-        this.displayName.set(esAnon ? 'Invitado' : (firebaseUser.displayName ?? 'Usuario'));
+        this.displayName.set(
+          esAnon ? 'Invitado' : (firebaseUser.displayName ?? 'Usuario'),
+        );
         this.email.set(firebaseUser.email ?? '');
         const usuario = await this.cargarOCrearUsuario(firebaseUser);
         this.usuario.set(usuario);
@@ -66,21 +79,28 @@ export class AuthService {
   }
 
   async loginConGoogle(): Promise<void> {
-    if (Capacitor.isNativePlatform()) {
-      // En nativo, signInWithPopup no funciona dentro del WebView.
-      // Usamos el plugin nativo para obtener la credencial de Google y
-      // luego autenticamos el SDK JS (@angular/fire) con ella.
-      const result = await FirebaseAuthentication.signInWithGoogle();
-      const idToken = result.credential?.idToken;
-      if (!idToken) throw new Error('No se pudo obtener el token de Google');
-      const credential = GoogleAuthProvider.credential(idToken);
-      const cred = await signInWithCredential(this.auth, credential);
-      await this.cargarOCrearUsuario(cred.user);
-    } else {
-      const result = await signInWithPopup(this.auth, new GoogleAuthProvider());
-      await this.cargarOCrearUsuario(result.user);
+    try {
+      if (Capacitor.isNativePlatform()) {
+        // En nativo, signInWithPopup no funciona dentro del WebView.
+        // Usamos el plugin nativo para obtener la credencial de Google y
+        // luego autenticamos el SDK JS (@angular/fire) con ella.
+        const result = await FirebaseAuthentication.signInWithGoogle();
+        const idToken = result.credential?.idToken;
+        if (!idToken) return;
+        const credential = GoogleAuthProvider.credential(idToken);
+        const cred = await signInWithCredential(this.auth, credential);
+        await this.cargarOCrearUsuario(cred.user);
+      } else {
+        const result = await signInWithPopup(
+          this.auth,
+          new GoogleAuthProvider(),
+        );
+        await this.cargarOCrearUsuario(result.user);
+      }
+      this.router.navigate(['/tabs/dashboard']);
+    } catch {
+      return Promise.resolve();
     }
-    this.router.navigate(['/tabs/dashboard']);
   }
 
   async entrarComoInvitado(): Promise<void> {
@@ -100,7 +120,10 @@ export class AuthService {
       try {
         await linkWithCredential(this.auth.currentUser, credential);
       } catch (e: any) {
-        if (e.code === 'auth/credential-already-in-use' || e.code === 'auth/email-already-in-use') {
+        if (
+          e.code === 'auth/credential-already-in-use' ||
+          e.code === 'auth/email-already-in-use'
+        ) {
           // La cuenta de Google ya existe: iniciamos sesión con ella.
           await signInWithCredential(this.auth, credential);
         } else {
@@ -111,7 +134,10 @@ export class AuthService {
       try {
         await linkWithPopup(this.auth.currentUser, new GoogleAuthProvider());
       } catch (e: any) {
-        if (e.code === 'auth/credential-already-in-use' || e.code === 'auth/email-already-in-use') {
+        if (
+          e.code === 'auth/credential-already-in-use' ||
+          e.code === 'auth/email-already-in-use'
+        ) {
           const credential = GoogleAuthProvider.credentialFromError(e);
           if (credential) {
             await signInWithCredential(this.auth, credential);
@@ -132,7 +158,7 @@ export class AuthService {
       const ref = doc(this.firestore, `usuarios/${uid}`);
       await updateDoc(ref, { divisa: nueva });
     }
-    this.usuario.update(u => u ? { ...u, divisa: nueva } : null);
+    this.usuario.update((u) => (u ? { ...u, divisa: nueva } : null));
   }
 
   async cerrarSesion(): Promise<void> {

@@ -21,14 +21,11 @@ export class LoginPage {
   }
 
   async login(): Promise<void> {
-    this.cargando = true;
     try {
+      this.cargando = true;
       await this.authService.loginConGoogle();
-    } catch {
       this.cargando = false;
-    }
-    
-    finally {
+    } catch {
       this.cargando = false;
     }
   }
