@@ -24,7 +24,11 @@ export class LoginPage {
     this.cargando = true;
     try {
       await this.authService.loginConGoogle();
-    } finally {
+    } catch {
+      this.cargando = false;
+    }
+    
+    finally {
       this.cargando = false;
     }
   }
