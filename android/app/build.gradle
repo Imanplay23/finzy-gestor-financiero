@@ -2,11 +2,11 @@ apply plugin: 'com.android.application'
 
 android {
     // 'final' es palabra reservada de Java, no puede usarse como namespace/paquete.
-    // El applicationId sí puede conservar 'finzy.proyecto.final' (debe coincidir con Firebase).
-    namespace = "finzy.proyecto.finalapp"
+    // El applicationId sí puede conservar 'finzy.movil.app' (debe coincidir con Firebase).
+    namespace = "finzy.movil.appapp"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "finzy.proyecto.final"
+        applicationId "finzy.movil.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

@@ -1,4 +1,4 @@
-package finzy.proyecto.finalapp;
+package finzy.movil.appapp;
 
 import com.getcapacitor.BridgeActivity;
 
