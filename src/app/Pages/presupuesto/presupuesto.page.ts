@@ -178,8 +178,9 @@ export class PresupuestoPage {
                 fecha: new Date().toISOString().split('T')[0],
                 hora: this.transaccionService.horaFormateada(),
                 periodoId: periodo.id,
-                refId: m.id,      // 🔥 Guardamos a qué meta le pertenece
-                refTipo: 'meta'   // 🔥 Marcamos que es de tipo meta
+                refId: m.id,
+                refTipo: 'meta',
+                divisaOrigen: this.cuentaService.cuentaActiva()?.divisa,
               });
             }
             this.toast('Aporte registrado', 'success');
@@ -282,7 +283,7 @@ export class PresupuestoPage {
             const periodo = this.periodoService.periodoActivo();
             if (periodo) {
               const catId = this.categoriaService.categoriaPagoPasivo()?.id ?? 'pago_pasivo';
-              //  MODIFICADO: Asignamos referencias únicas para amarrar este abono únicamente a su deuda
+              const divisaCuenta = this.cuentaService.cuentaActiva()?.divisa;
               await this.transaccionService.agregar({
                 tipo: 'gasto',
                 descripcion: `Pasivo: ${p.descripcion}`,
@@ -291,8 +292,9 @@ export class PresupuestoPage {
                 fecha: new Date().toISOString().split('T')[0],
                 hora: this.transaccionService.horaFormateada(),
                 periodoId: periodo.id,
-                refId: p.id,        //  Guardamos a qué deuda pertenece
-                refTipo: 'pasivo'   //  Marcamos que es de tipo pasivo
+                refId: p.id,
+                refTipo: 'pasivo',
+                divisaOrigen: divisaCuenta,
               });
             }
             this.toast('Abono registrado', 'success');

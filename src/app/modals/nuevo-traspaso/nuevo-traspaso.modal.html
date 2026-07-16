@@ -17,22 +17,53 @@
       <div class="transfer-cuenta" [style.--c]="cuentaOrigen?.color ?? '#ccc'">
         <ion-icon [name]="(cuentaOrigen?.icono ?? 'wallet') + '-outline'"></ion-icon>
         <span>{{ cuentaOrigen?.nombre ?? '—' }}</span>
+        @if (cuentaOrigen?.divisa) {
+          <small class="divisa-tag">{{ cuentaOrigen!.divisa }}</small>
+        }
       </div>
       <ion-icon name="arrow-forward-outline" class="transfer-arrow"></ion-icon>
       <div class="transfer-cuenta" [style.--c]="cuentaDestino?.color ?? '#ccc'">
         <ion-icon [name]="(cuentaDestino?.icono ?? 'wallet') + '-outline'"></ion-icon>
         <span>{{ cuentaDestino?.nombre ?? '—' }}</span>
+        @if (cuentaDestino?.divisa) {
+          <small class="divisa-tag">{{ cuentaDestino!.divisa }}</small>
+        }
       </div>
     </div>
+
+    <!-- Banner de conversión cuando las divisas son diferentes -->
+    @if (divisasDiferentes) {
+      <div class="conversion-banner">
+        <ion-icon name="warning-outline"></ion-icon>
+        <div class="conversion-info">
+          @if (cargandoTasa) {
+            <span>Obteniendo tasa de cambio...</span>
+          } @else if (tasaCambio) {
+            <span>
+              1 {{ cuentaOrigen!.divisa }} = {{ tasaCambio | number:'1.2-4' }} {{ cuentaDestino!.divisa }}
+            </span>
+            @if (montoConvertido) {
+              <strong>
+                {{ monto | number:'1.2-2' }} {{ cuentaOrigen!.divisa }}
+                → {{ montoConvertido | number:'1.2-2' }} {{ cuentaDestino!.divisa }}
+              </strong>
+            }
+          } @else {
+            <span>Divisas diferentes — se calculará la conversión al confirmar</span>
+          }
+        </div>
+      </div>
+    }
   }
 
   <ion-card class="form-card">
 
     <ion-item lines="full">
       <ion-label position="stacked">Cuenta origen</ion-label>
-      <ion-select [(ngModel)]="cuentaOrigenId" placeholder="Seleccionar" interface="popover">
+      <ion-select [(ngModel)]="cuentaOrigenId" placeholder="Seleccionar" interface="popover"
+        (ngModelChange)="onCuentasChange()">
         @for (c of cuentaService.cuentas(); track c.id) {
-          <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+          <ion-select-option [value]="c.id">{{ c.nombre }} ({{ c.divisa ?? 'DOP' }})</ion-select-option>
         }
       </ion-select>
     </ion-item>
@@ -40,20 +71,24 @@
     <ion-item lines="full">
       <ion-label position="stacked">Cuenta destino</ion-label>
       <ion-select [(ngModel)]="cuentaDestinoId" placeholder="Seleccionar" interface="popover"
-        [disabled]="!cuentaOrigenId">
+        [disabled]="!cuentaOrigenId"
+        (ngModelChange)="onCuentasChange()">
         @for (c of cuentasDestino; track c.id) {
-          <ion-select-option [value]="c.id">{{ c.nombre }}</ion-select-option>
+          <ion-select-option [value]="c.id">{{ c.nombre }} ({{ c.divisa ?? 'DOP' }})</ion-select-option>
         }
       </ion-select>
     </ion-item>
 
     <ion-item lines="full">
-      <ion-label position="stacked">Monto</ion-label>
+      <ion-label position="stacked">
+        Monto {{ cuentaOrigen?.divisa ? '(' + cuentaOrigen!.divisa + ')' : '' }}
+      </ion-label>
       <ion-input
         type="number"
         [(ngModel)]="monto"
         placeholder="0.00"
-        min="0">
+        min="0"
+        (ngModelChange)="onMontoChange()">
       </ion-input>
     </ion-item>
 

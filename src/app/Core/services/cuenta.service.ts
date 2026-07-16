@@ -148,6 +148,22 @@ export class CuentaService {
     console.log('[CuentaService.actualizar] Firestore actualizado OK para cuenta', id);
   }
 
+  async actualizarConDivisa(
+    id: string,
+    datos: Partial<Pick<Cuenta, 'nombre' | 'icono' | 'color' | 'divisa'>>,
+    nuevoSaldo: number,
+  ): Promise<void> {
+    const payload = { ...datos, saldo: nuevoSaldo };
+    if (this.authService.esInvitado()) {
+      this.guestStorage.update('cuentas', id, payload as Record<string, unknown>);
+      this.refrescarLocal();
+      return;
+    }
+    const uid = this.authService.uid!;
+    const ref = doc(this.firestore, `usuarios/${uid}/cuentas/${id}`);
+    await updateDoc(ref, payload);
+  }
+
   async eliminar(id: string): Promise<void> {
     if (this.authService.esInvitado()) {
       this.guestStorage.remove('cuentas', id);
