@@ -30,10 +30,12 @@ export class DatabaseService {
       if (usuario) {
         this.cuentaService.iniciar();
         this.categoriaService.iniciar();
+        this.transaccionService.iniciarAbonosPasivos();
       } else {
         this.cuentaService.detener();
         this.periodoService.detenerPeriodo();
         this.transaccionService.detener();
+        this.transaccionService.detenerAbonosPasivos();
         this.traspasoService.detener();
         this.categoriaService.detener();
         this.metaService.detener();

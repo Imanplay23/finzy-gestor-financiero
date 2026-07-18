@@ -22,9 +22,13 @@ export class TransaccionService {
 
   private _transacciones = signal<Transaccion[]>([]);
   private _eliminados = signal<Transaccion[]>([]);
+  private _abonosPasivos = signal<Transaccion[]>([]);
 
   readonly transacciones = this._transacciones.asReadonly();
   readonly eliminados = this._eliminados.asReadonly();
+
+  /** Abonos a pasivos de TODAS las cuentas y periodos del usuario (los pasivos son globales). */
+  readonly abonosPasivos = this._abonosPasivos.asReadonly();
 
   readonly gastosCuentaActiva = computed(() => {
     const cuentaId = this.cuentaService.cuentaActiva()?.id;
@@ -85,7 +89,41 @@ export class TransaccionService {
   });
 
   private sub?: Subscription;
+  private subAbonosPasivos?: Subscription;
   private periodoIdActual: string | null = null;
+
+  /** Los abonos a pasivos son globales — se cargan una sola vez para el usuario completo. */
+  iniciarAbonosPasivos(): void {
+    if (this.authService.esInvitado()) {
+      this.refrescarAbonosPasivosLocal();
+      return;
+    }
+
+    this.subAbonosPasivos?.unsubscribe();
+    const uid = this.authService.uid;
+    if (!uid) return;
+
+    const ref = collection(this.firestore, `usuarios/${uid}/transacciones`);
+    const q = query(ref, where('refTipo', '==', 'pasivo'));
+    this.subAbonosPasivos = collectionData(q, { idField: 'id' }).subscribe((data) => {
+      const todas = (data as Transaccion[]).filter((t) => !t.eliminado);
+      todas.sort((a, b) => b.creadoEn - a.creadoEn);
+      this._abonosPasivos.set(todas);
+    });
+  }
+
+  detenerAbonosPasivos(): void {
+    this.subAbonosPasivos?.unsubscribe();
+    this.subAbonosPasivos = undefined;
+    this._abonosPasivos.set([]);
+  }
+
+  private refrescarAbonosPasivosLocal(): void {
+    const todas = this.guestStorage.getAll<Transaccion>('transacciones')
+      .filter((t) => !t.eliminado && t.refTipo === 'pasivo')
+      .sort((a, b) => b.creadoEn - a.creadoEn);
+    this._abonosPasivos.set(todas);
+  }
 
   iniciar(periodoId: string): void {
     this.periodoIdActual = periodoId;
@@ -129,6 +167,7 @@ export class TransaccionService {
       };
       const id = this.guestStorage.add('transacciones', nueva);
       if (this.periodoIdActual) this.refrescarLocal(this.periodoIdActual);
+      this.refrescarAbonosPasivosLocal();
       return id;
     }
 
@@ -146,6 +185,7 @@ export class TransaccionService {
       const { id, ...datos } = transaccion;
       this.guestStorage.update('transacciones', id, datos as Record<string, unknown>);
       if (this.periodoIdActual) this.refrescarLocal(this.periodoIdActual);
+      this.refrescarAbonosPasivosLocal();
       return;
     }
 
@@ -159,6 +199,7 @@ export class TransaccionService {
     if (this.authService.esInvitado()) {
       this.guestStorage.update('transacciones', id, { eliminado: true });
       if (this.periodoIdActual) this.refrescarLocal(this.periodoIdActual);
+      this.refrescarAbonosPasivosLocal();
       return;
     }
 
@@ -171,6 +212,7 @@ export class TransaccionService {
     if (this.authService.esInvitado()) {
       this.guestStorage.update('transacciones', id, { eliminado: false });
       if (this.periodoIdActual) this.refrescarLocal(this.periodoIdActual);
+      this.refrescarAbonosPasivosLocal();
       return;
     }
 
@@ -191,6 +233,7 @@ export class TransaccionService {
         this.guestStorage.update('transacciones', t.id, { monto: round(t.monto * factor) });
       }
       if (this.periodoIdActual) this.refrescarLocal(this.periodoIdActual);
+      this.refrescarAbonosPasivosLocal();
       return;
     }
 

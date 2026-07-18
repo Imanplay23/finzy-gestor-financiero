@@ -14,6 +14,7 @@ import {
   closeCircleOutline, createOutline, checkmarkCircleOutline,
   trendingDownOutline, trendingUpOutline, walletOutline,
   trashOutline, flagOutline, alertCircleOutline,
+  chevronDownOutline, chevronUpOutline,
 } from 'ionicons/icons';
 import { PeriodoService } from '../../Core/services/periodo.service';
 import { TransaccionService } from '../../Core/services/transaccion.service';
@@ -64,11 +65,15 @@ export class PresupuestoPage {
     );
   }
 
-  // 👇 MODIFICADO: Retorna una función de filtrado limpio por ID específico de Pasivo
+  // 👇 MODIFICADO: Los pasivos son visibles desde todas las cuentas, así que el
+  // historial de abonos usa el stream global (todas las cuentas y periodos),
+  // no las transacciones del periodo activo, que solo cubren la cuenta actual.
   obtenerHistorialAbonos(pasivoId: string) {
-    return this.transaccionService.gastosCuentaActiva().filter(t =>
-      t.refId === pasivoId && t.refTipo === 'pasivo'
-    );
+    return this.transaccionService.abonosPasivos().filter(t => t.refId === pasivoId);
+  }
+
+  nombreCuenta(cuentaId: string): string {
+    return this.cuentaService.cuentas().find(c => c.id === cuentaId)?.nombre ?? cuentaId;
   }
 
   porcentajeUsado = computed(() => {
@@ -110,7 +115,25 @@ export class PresupuestoPage {
       closeCircleOutline, createOutline, checkmarkCircleOutline,
       trendingDownOutline, trendingUpOutline, walletOutline,
       trashOutline, flagOutline, alertCircleOutline,
+      chevronDownOutline, chevronUpOutline,
     });
+  }
+
+  private pasivosExpandidos = signal<Set<string>>(new Set());
+
+  historialVisible(pasivoId: string): boolean {
+    return this.pasivosExpandidos().has(pasivoId);
+  }
+
+  toggleHistorialAbonos(pasivoId: string, event: Event): void {
+    event.stopPropagation();
+    const actual = new Set(this.pasivosExpandidos());
+    if (actual.has(pasivoId)) {
+      actual.delete(pasivoId);
+    } else {
+      actual.add(pasivoId);
+    }
+    this.pasivosExpandidos.set(actual);
   }
 
   porcentajeMeta(m: MetaAhorro): number {
