@@ -72,11 +72,20 @@ export class DashboardPage {
     return '#2dd36f';
   });
 
-  ultimosGastosOperativos = computed(() => {
+  mayoresGastos = computed(() => {
     return this.transaccionService.gastosCuentaActiva()
-    .filter(t => !t.refTipo)
-    .slice(0, 5);
-    });
+      .filter(t => !t.refTipo)
+      .slice()
+      .sort((a, b) => b.monto - a.monto)
+      .slice(0, 4);
+  });
+
+  mayoresIngresos = computed(() => {
+    return this.transaccionService.ingresosCuentaActiva()
+      .slice()
+      .sort((a, b) => b.monto - a.monto)
+      .slice(0, 4);
+  });
 
   constructor() {
     addIcons({

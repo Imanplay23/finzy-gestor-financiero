@@ -113,8 +113,8 @@
         </div>
       }
 
-      <!-- Mayores ahorros / abonos -->
-      @if (ahorrosAbonos().length > 0) {
+      <!-- Ahorros y abonos -->
+      @if (ahorrosAbonosAgrupado().length > 0) {
         <ion-card>
           <ion-card-header>
             <ion-card-title>
@@ -123,13 +123,37 @@
             </ion-card-title>
             <span class="card-subtitle">Aportes a metas y pasivos · este periodo</span>
           </ion-card-header>
+          <ion-card-content>
+            <apx-chart
+              [series]="ahorrosAbonosChartOptions().series"
+              [chart]="ahorrosAbonosChartOptions().chart"
+              [labels]="ahorrosAbonosChartOptions().labels"
+              [colors]="ahorrosAbonosChartOptions().colors"
+              [legend]="ahorrosAbonosChartOptions().legend"
+              [dataLabels]="ahorrosAbonosChartOptions().dataLabels"
+              [plotOptions]="ahorrosAbonosChartOptions().plotOptions"
+              [stroke]="ahorrosAbonosChartOptions().stroke"
+              [theme]="ahorrosAbonosChartOptions().theme">
+            </apx-chart>
+          </ion-card-content>
+        </ion-card>
+
+        <!-- Mayores ahorros / abonos -->
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="trophy-outline"></ion-icon>
+              Mayores ahorros y abonos
+            </ion-card-title>
+            <span class="card-subtitle">Este periodo</span>
+          </ion-card-header>
           <ion-card-content class="top-list">
             @for (item of ahorrosAbonos(); track $index) {
               <div class="top-item">
-                <div class="top-icon" [style.background]="item.tipo === 'meta' ? '#50C87822' : '#4A90D922'">
+                <div class="top-icon" [style.background]="item.color + '22'">
                   <ion-icon
                     [name]="item.tipo === 'meta' ? 'sparkles-outline' : 'arrow-up-outline'"
-                    [style.color]="item.tipo === 'meta' ? '#50C878' : '#4A90D9'"
+                    [style.color]="item.color"
                     style="font-size:16px">
                   </ion-icon>
                 </div>
@@ -137,7 +161,7 @@
                   <span class="top-nombre">{{ item.nombre }}</span>
                   <small class="top-pct">{{ item.tipo === 'meta' ? 'Meta de ahorro' : 'Abono a pasivo' }}</small>
                 </div>
-                <strong class="top-monto" [style.color]="item.tipo === 'meta' ? 'var(--ion-color-success)' : 'var(--ion-color-primary)'">
+                <strong class="top-monto" [style.color]="item.color">
                   {{ item.monto | appCurrency }}
                 </strong>
               </div>

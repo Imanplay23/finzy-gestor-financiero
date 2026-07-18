@@ -80,8 +80,13 @@ export class EstadisticasPage {
 
   mayoresGastos = computed(() => this.gastosRealesPorCategoria().slice(0, 5));
 
-  /** Aportes a metas y abonos a pasivos en el periodo actual */
-  ahorrosAbonos = computed(() => {
+  private static readonly PALETA_AHORROS = [
+    '#50C878', '#4A90D9', '#FFA94D', '#B983FF',
+    '#FF6B9D', '#38BDF8', '#FBBF24', '#34D399',
+  ];
+
+  /** Aportes a metas y abonos a pasivos en el periodo actual, agrupados por meta/pasivo */
+  ahorrosAbonosAgrupado = computed(() => {
     const transacciones = this.transaccionService.gastosPeriodoActivo()
       .filter((t) => t.refTipo);
     const mapa: Record<string, { nombre: string; monto: number; tipo: 'meta' | 'pasivo' }> = {};
@@ -94,14 +99,19 @@ export class EstadisticasPage {
         tipo: t.refTipo!,
       };
     }
-    return Object.values(mapa).sort((a, b) => b.monto - a.monto).slice(0, 5);
+    return Object.values(mapa)
+      .sort((a, b) => b.monto - a.monto)
+      .map((item, i) => ({ ...item, color: EstadisticasPage.PALETA_AHORROS[i % EstadisticasPage.PALETA_AHORROS.length] }));
   });
 
+  ahorrosAbonos = computed(() => this.ahorrosAbonosAgrupado().slice(0, 5));
+
   totalAhorrosAbonos = computed(() =>
-    this.ahorrosAbonos().reduce((a, x) => a + x.monto, 0)
+    this.ahorrosAbonosAgrupado().reduce((a, x) => a + x.monto, 0)
   );
 
-  // Donut chart para gastos reales
+  // Donut chart para gastos reales (compacto: menor tamaño pero info legible
+  // gracias al total central, % en cada corte y leyenda con montos)
   chartOptions = computed(() => {
     const oscuro = this.themeService.darkMode();
     const items = this.gastosRealesPorCategoria();
@@ -109,7 +119,7 @@ export class EstadisticasPage {
       series: items.map((c) => c.monto),
       chart: {
         type: 'donut' as const,
-        height: 280,
+        height: 200,
         background: 'transparent',
         animations: { enabled: true },
       },
@@ -117,15 +127,70 @@ export class EstadisticasPage {
       colors: items.map((c) => c.color),
       legend: {
         position: 'bottom' as const,
+        fontSize: '11px',
         labels: { colors: oscuro ? '#a8a8a8' : '#555555' },
-        markers: { size: 9 },
-        itemMargin: { horizontal: 8, vertical: 4 },
+        markers: { size: 8 },
+        itemMargin: { horizontal: 6, vertical: 2 },
       },
-      dataLabels: { enabled: false },
+      dataLabels: {
+        enabled: true,
+        formatter: (v: number) => `${v.toFixed(0)}%`,
+        style: { fontSize: '11px', fontWeight: 600 },
+        dropShadow: { enabled: false },
+      },
       plotOptions: {
         pie: {
           donut: {
-            size: '62%',
+            size: '52%',
+            labels: {
+              show: true,
+              total: {
+                show: true,
+                label: 'Total',
+                color: oscuro ? '#fff' : '#1a1a1a',
+                formatter: (w: any) =>
+                  w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0).toFixed(0),
+              },
+            },
+          },
+        },
+      },
+      stroke: { show: false },
+      theme: { mode: oscuro ? ('dark' as const) : ('light' as const) },
+    };
+  });
+
+  // Donut chart para ahorros (metas) y abonos (pasivos), mismo estilo compacto
+  ahorrosAbonosChartOptions = computed(() => {
+    const oscuro = this.themeService.darkMode();
+    const items = this.ahorrosAbonosAgrupado();
+    return {
+      series: items.map((c) => c.monto),
+      chart: {
+        type: 'donut' as const,
+        height: 200,
+        background: 'transparent',
+        animations: { enabled: true },
+      },
+      labels: items.map((c) => c.nombre),
+      colors: items.map((c) => c.color),
+      legend: {
+        position: 'bottom' as const,
+        fontSize: '11px',
+        labels: { colors: oscuro ? '#a8a8a8' : '#555555' },
+        markers: { size: 8 },
+        itemMargin: { horizontal: 6, vertical: 2 },
+      },
+      dataLabels: {
+        enabled: true,
+        formatter: (v: number) => `${v.toFixed(0)}%`,
+        style: { fontSize: '11px', fontWeight: 600 },
+        dropShadow: { enabled: false },
+      },
+      plotOptions: {
+        pie: {
+          donut: {
+            size: '52%',
             labels: {
               show: true,
               total: {

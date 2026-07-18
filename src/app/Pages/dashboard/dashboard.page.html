@@ -102,24 +102,47 @@
       </div>
     </div>
 
-    <!-- Últimos gastos -->
-   @if (ultimosGastosOperativos().length > 0) {
+    <!-- Mayores gastos / Mayores ingresos -->
+    @if (mayoresGastos().length > 0 || mayoresIngresos().length > 0) {
       <div class="section-header">
-        <h3>Últimos gastos</h3>
+        <h3>Este periodo</h3>
         <button class="ver-todos" (click)="irAMovimientos()">Ver todos</button>
       </div>
 
-      <div class="ultimos-gastos">
-        <!-- Modificado aquí: Ahora iteramos sobre los gastos operativos reales -->
-        @for (gasto of ultimosGastosOperativos(); track gasto.id) {
-          <div class="gasto-row">
-            <div class="gasto-info">
-              <strong class="gasto-desc">{{ gasto.descripcion }}</strong>
-              <span class="gasto-meta">{{ gasto.fecha | date:'dd/MM/yyyy' }} · {{ gasto.hora }}</span>
-            </div>
-            <span class="gasto-monto">{{ gasto.monto | appCurrency }}</span>
+      <div class="mayores-split">
+        <div class="mayores-col">
+          <span class="mayores-col-title">Mayores gastos</span>
+          <div class="ultimos-gastos">
+            @for (gasto of mayoresGastos(); track gasto.id) {
+              <div class="gasto-row">
+                <div class="gasto-info">
+                  <strong class="gasto-desc">{{ gasto.descripcion }}</strong>
+                  <span class="gasto-meta">{{ gasto.fecha | date:'dd/MM' }}</span>
+                </div>
+                <span class="gasto-monto">{{ gasto.monto | appCurrency }}</span>
+              </div>
+            } @empty {
+              <div class="gasto-row-empty">Sin gastos</div>
+            }
           </div>
-        }
+        </div>
+
+        <div class="mayores-col">
+          <span class="mayores-col-title">Mayores ingresos</span>
+          <div class="ultimos-gastos">
+            @for (ingreso of mayoresIngresos(); track ingreso.id) {
+              <div class="gasto-row">
+                <div class="gasto-info">
+                  <strong class="gasto-desc">{{ ingreso.descripcion }}</strong>
+                  <span class="gasto-meta">{{ ingreso.fecha | date:'dd/MM' }}</span>
+                </div>
+                <span class="gasto-monto ingreso">{{ ingreso.monto | appCurrency }}</span>
+              </div>
+            } @empty {
+              <div class="gasto-row-empty">Sin ingresos</div>
+            }
+          </div>
+        </div>
       </div>
     }
   }
