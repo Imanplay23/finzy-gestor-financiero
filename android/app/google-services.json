@@ -7,14 +7,14 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:685126373464:android:164a234c9a872a91f4ba2d",
+        "mobilesdk_app_id": "1:685126373464:android:23ccc7492f980a86f4ba2d",
         "android_client_info": {
           "package_name": "finzy.movil.app"
         }
       },
       "oauth_client": [
         {
-          "client_id": "685126373464-r5huf3d1uda0it69827s72te34s5bgp4.apps.googleusercontent.com",
+          "client_id": "685126373464-gftcd4be03hk0mr5apbveav4745idasb.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "finzy.movil.app",
