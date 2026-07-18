@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import {
-  IonContent, IonButton, IonIcon, IonSpinner,
+  IonContent, IonButton, IonIcon, IonSpinner, ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { logoGoogle, walletOutline } from 'ionicons/icons';
@@ -14,6 +14,7 @@ import { AuthService } from '../../Core/services/auth.service';
 })
 export class LoginPage {
   private authService = inject(AuthService);
+  private toastCtrl = inject(ToastController);
   // Signal en vez de booleano: al cancelar el popup de Google el plugin nativo
   // resuelve la promesa FUERA de la zona de Angular, por lo que asignar un campo
   // normal no dispara change detection y el spinner se quedaba pegado. Un signal
@@ -28,8 +29,19 @@ export class LoginPage {
     this.cargando.set(true);
     try {
       await this.authService.loginConGoogle();
-    } catch {
-      // Cancelado o error: el finally restablece el estado del botón.
+    } catch (e: any) {
+      // El usuario cerró el selector de cuenta: no es un error a mostrar.
+      const cancelado = e?.code === 'auth/popup-closed-by-user'
+        || (e?.message ?? '').toLowerCase().includes('cancel');
+      if (!cancelado) {
+        const toast = await this.toastCtrl.create({
+          message: e?.message ?? 'No se pudo iniciar sesión con Google',
+          duration: 3000,
+          color: 'danger',
+          position: 'bottom',
+        });
+        await toast.present();
+      }
     } finally {
       this.cargando.set(false);
     }

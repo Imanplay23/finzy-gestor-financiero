@@ -98,8 +98,9 @@ export class AuthService {
         await this.cargarOCrearUsuario(result.user);
       }
       this.router.navigate(['/tabs/dashboard']);
-    } catch {
-      return Promise.resolve();
+    } catch (e) {
+      console.error('Error al iniciar sesión con Google:', e);
+      throw e;
     }
   }
 
