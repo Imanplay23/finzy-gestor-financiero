@@ -1,23 +1,53 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, effect } from '@angular/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { TransaccionService } from './transaccion.service';
 import { PeriodoService } from './periodo.service';
+import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
   private transaccionService = inject(TransaccionService);
   private periodoService = inject(PeriodoService);
+  private authService = inject(AuthService);
 
   private yaNotificado80 = false;
   private yaNotificado100 = false;
+  private periodoIdAnterior: string | null = null;
+  private inicializado = false;
 
-  async init(): Promise<void> {
+  constructor() {
+    // Al iniciar sesión (cuenta real o invitado) pedimos permiso y programamos
+    // el recordatorio diario y el resumen semanal una sola vez por sesión.
+    effect(() => {
+      if (this.authService.usuario() && !this.inicializado) {
+        this.inicializado = true;
+        void this.init();
+      }
+    });
+
+    // Cada vez que cambian los gastos del periodo activo (o empieza un periodo
+    // nuevo) revisamos si toca avisar por 80%/100% de presupuesto usado.
+    effect(() => {
+      const periodo = this.periodoService.periodoActivo();
+      this.transaccionService.totalGastadoPeriodo();
+      if ((periodo?.id ?? null) !== this.periodoIdAnterior) {
+        this.periodoIdAnterior = periodo?.id ?? null;
+        this.resetearAlertas();
+      }
+      void this.verificarPresupuesto();
+    });
+  }
+
+  /** Pide permiso y (re)programa el recordatorio diario y el resumen semanal.
+   *  Devuelve `false` si el usuario no concedió el permiso de notificaciones. */
+  async init(): Promise<boolean> {
     const permisos = await LocalNotifications.requestPermissions();
-    if (permisos.display !== 'granted') return;
+    if (permisos.display !== 'granted') return false;
 
     await this.cancelarTodas();
     await this.programarRecordatorioDiario();
     await this.programarResumenSemanal();
+    return true;
   }
 
   async verificarPresupuesto(): Promise<void> {
@@ -82,17 +112,14 @@ export class NotificationService {
     trigger.setDate(ahora.getDate() + diasParaDomingo);
     trigger.setHours(10, 0, 0, 0);
 
-    const total = this.transaccionService.totalGastadoPeriodo();
-    const periodo = this.periodoService.periodoActivo();
-    const disponible = periodo ? periodo.presupuesto - total : 0;
-
+    // El cuerpo NO lleva montos: al ser una notificación repetitiva ('repeats: true'),
+    // el texto se fija una sola vez aquí y se reutiliza en cada disparo semanal, por lo
+    // que cualquier cifra horneada en este momento quedaría desactualizada en la próxima.
     await LocalNotifications.schedule({
       notifications: [{
         id: 20,
         title: '📊 Resumen semanal — Finzy',
-        body: periodo
-          ? `Esta semana gastaste ${total.toFixed(2)}. Te quedan ${disponible.toFixed(2)} disponibles.`
-          : 'Revisa tus gastos de esta semana en Finzy.',
+        body: 'Ya cerró tu semana. Entra a Finzy para ver cuánto gastaste y cuánto te queda disponible.',
         schedule: { at: trigger, repeats: true, every: 'week' },
         sound: 'default',
         extra: { tipo: 'resumen_semanal' },

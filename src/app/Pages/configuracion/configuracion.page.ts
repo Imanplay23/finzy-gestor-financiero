@@ -125,8 +125,17 @@ export class ConfiguracionPage {
   }
 
   async reprogramarNotificaciones(): Promise<void> {
-    await this.notificationService.resetearAlertas();
-    await this.mostrarToast('Notificaciones reprogramadas', 'success');
+    this.notificationService.resetearAlertas();
+    try {
+      const concedido = await this.notificationService.init();
+      if (concedido) {
+        await this.mostrarToast('Notificaciones reprogramadas', 'success');
+      } else {
+        await this.mostrarToast('Activa los permisos de notificación en los ajustes del sistema', 'warning');
+      }
+    } catch (e: any) {
+      await this.mostrarToast(e.message ?? 'No se pudieron reprogramar las notificaciones', 'danger');
+    }
   }
   
   async vincularConGoogle(): Promise<void> {
