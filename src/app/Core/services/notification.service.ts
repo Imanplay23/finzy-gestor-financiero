@@ -57,7 +57,12 @@ export class NotificationService {
     const total = this.transaccionService.totalGastadoPeriodo();
     const porcentaje = (total / periodo.presupuesto) * 100;
 
-    if (porcentaje >= 100 && !this.yaNotificado100) {
+    if (porcentaje >= 100) {
+      // Una vez notificado el 100%, el umbral del 80% queda cubierto y no debe
+      // volver a avisar aunque el gasto baje de 100% otra vez (p. ej. al editar
+      // o eliminar una transacción) y luego vuelva a cruzar el 80%.
+      this.yaNotificado80 = true;
+      if (this.yaNotificado100) return;
       this.yaNotificado100 = true;
       await LocalNotifications.schedule({
         notifications: [{
@@ -68,7 +73,7 @@ export class NotificationService {
           extra: { tipo: 'presupuesto_100' },
         }],
       });
-    } else if (porcentaje >= 80 && !this.yaNotificado80) {
+    } else if (porcentaje >= 80 && !this.yaNotificado80 && !this.yaNotificado100) {
       this.yaNotificado80 = true;
       await LocalNotifications.schedule({
         notifications: [{
