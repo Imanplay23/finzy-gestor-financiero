@@ -94,7 +94,7 @@ export class NotificationService {
 
   private async programarRecordatorioDiario(): Promise<void> {
     const ahora = new Date();
-    const trigger = new Date(Date.now() + 5 * 60 * 1000);
+    const trigger = new Date();
     trigger.setHours(20, 0, 0, 0);
     if (trigger <= ahora) trigger.setDate(trigger.getDate() + 1);
 
@@ -103,7 +103,7 @@ export class NotificationService {
         id: 10,
         title: '📝 ¿Registraste tus gastos hoy?',
         body: 'Mantén tu presupuesto al día registrando tus gastos diarios.',
-        schedule: { at: trigger, repeats: true, every: 'minute' },
+        schedule: { at: trigger, repeats: true, every: 'day' },
         sound: 'default',
         extra: { tipo: 'recordatorio_diario' },
       }],
