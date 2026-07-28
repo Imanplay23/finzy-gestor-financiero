@@ -1,0 +1,17 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Todo el dato de la app vive bajo usuarios/{uid}/... . Solo el dueño del
+    // uid puede leer o escribir su propio documento de perfil y cualquier
+    // subcolección (cuentas, periodos, transacciones, traspasos, metas,
+    // pasivos, categorias) sin necesidad de listarlas una por una.
+    match /usuarios/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /{subcoleccion}/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+  }
+}

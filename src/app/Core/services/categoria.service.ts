@@ -1,6 +1,6 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import {
-  Firestore, collection, collectionData,
+  Firestore, collection, collectionData, getDocs,
   doc, addDoc, updateDoc, deleteDoc, query, orderBy, writeBatch,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
@@ -20,7 +20,7 @@ export interface CategoriaDoc {
   creadoEn: number;
 }
 
-export const MAX_CATEGORIAS = 10;
+export const MAX_CATEGORIAS = 20;
 
 export const COLORES_CATEGORIA: string[] = [
   '#FF6384', '#36A2EB', '#CC65FE', '#FF9F40', '#4BC0C0',
@@ -62,15 +62,33 @@ export class CategoriaService {
     const ref = collection(this.firestore, `usuarios/${uid}/categorias`);
     const q = query(ref, orderBy('creadoEn', 'asc'));
 
+    // El listener en tiempo real SOLO refleja datos, nunca decide sembrar
+    // defaults — un snapshot desde caché offline puede llegar vacío antes de
+    // sincronizar con el servidor, y sembrar ahí duplicaba las categorías en
+    // cuanto llegaban las reales. Sembrar se resuelve aparte con una lectura
+    // única y autoritativa (ver asegurarDefaults).
     this.sub = collectionData(q, { idField: 'id' }).subscribe((data) => {
-      const cats = data as CategoriaDoc[];
-      if (cats.length === 0 && !this.sembrando) {
-        this.sembrando = true;
-        this.sembrarDefaults(uid).finally(() => (this.sembrando = false));
-        return;
-      }
-      this._categorias.set(cats);
+      this._categorias.set(data as CategoriaDoc[]);
     });
+
+    this.asegurarDefaults(uid);
+  }
+
+  /** Siembra las categorías por defecto solo si, tras una lectura directa al
+   *  servidor, la colección está realmente vacía — nunca a partir de un
+   *  snapshot reactivo que pudo venir de una caché desactualizada. */
+  private async asegurarDefaults(uid: string): Promise<void> {
+    if (this.sembrando) return;
+    this.sembrando = true;
+    try {
+      const ref = collection(this.firestore, `usuarios/${uid}/categorias`);
+      const snap = await getDocs(ref);
+      if (snap.empty) {
+        await this.sembrarDefaults(uid);
+      }
+    } finally {
+      this.sembrando = false;
+    }
   }
 
   detener(): void {

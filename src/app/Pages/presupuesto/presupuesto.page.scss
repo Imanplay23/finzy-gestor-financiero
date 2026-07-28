@@ -299,8 +299,65 @@ ion-item {
 .meta-progress-fill {
   height: 100%;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--ion-color-primary), var(--ion-color-primary-tint));
+  background: var(--gradient-primary);
   transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// ── Historial interno (aportes/abonos dentro de una meta/pasivo) ────
+.historial-interno-list {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--ion-border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.historial-interno-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease;
+
+  &:hover { background: rgba(var(--ion-color-medium-rgb), 0.06); }
+}
+
+.historial-interno-fecha {
+  color: var(--ion-color-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historial-interno-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.historial-interno-monto {
+  font-weight: 700;
+
+  &.aporte { color: var(--ion-color-success); }
+  &.abono  { color: var(--ion-color-danger); }
+}
+
+.historial-toggle {
+  margin-top: 8px;
+
+  ion-button {
+    --padding-start: 4px;
+    --padding-end: 4px;
+    height: 32px;
+    font-size: 12px;
+    font-weight: 600;
+    --color: var(--color-accent);
+  }
 }
 
 .meta-bottom {
@@ -403,7 +460,7 @@ ion-item {
   border-radius: 16px;
   padding: 16px 20px;
   margin-bottom: 16px;
-  background: linear-gradient(135deg, var(--ion-color-warning), var(--ion-color-warning-shade));
+  background: var(--gradient-warning);
 
   small {
     font-size: 11px;
@@ -457,7 +514,7 @@ ion-item {
 .pasivo-progress-fill {
   height: 100%;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--ion-color-warning), var(--ion-color-warning-shade));
+  background: var(--gradient-warning);
   transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 

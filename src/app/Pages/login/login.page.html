@@ -1,5 +1,8 @@
 <ion-content class="login-content">
   <div class="login-container">
+    <div class="glow-top"></div>
+    <div class="glow-bottom"></div>
+
     <div class="logo-area">
       <img src="assets/icon/logo.png" alt="Finzy" class="logo-img" />
       <h1 class="app-name">Finzy</h1>
@@ -14,10 +17,13 @@
           <ion-icon slot="start" name="logo-google"></ion-icon>
           Continuar con Google
         </ion-button>
-        <ion-button expand="block" fill="clear" (click)="continuarSinCuenta()" class="guest-btn">
+        <ion-button expand="block" fill="outline" (click)="continuarSinCuenta()" class="guest-btn">
           Continuar sin cuenta
         </ion-button>
-        <span class="signin-label">Seguro y cifrado con Firebase</span>
+        <span class="signin-label">
+          <ion-icon name="lock-closed-outline"></ion-icon>
+          Seguro y cifrado con Firebase
+        </span>
       }
     </div>
   </div>

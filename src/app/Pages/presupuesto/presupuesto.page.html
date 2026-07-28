@@ -1,6 +1,9 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Presupuesto</ion-title>
+    <ion-title>
+      <span class="header-icon-badge"><ion-icon name="wallet-outline"></ion-icon></span>
+      Presupuesto
+    </ion-title>
   </ion-toolbar>
   <ion-toolbar>
     <ion-segment [value]="segmento()" (ionChange)="cambiarSegmento($event)">
@@ -169,11 +172,11 @@
                 </div>
 
                 @if (obtenerHistorialAportes(m.id).length > 0) {
-                  <div class="historial-interno-list" style="margin-top: 10px; border-top: 1px dashed #e0e0e0; padding-top: 8px;">
+                  <div class="historial-interno-list">
                     @for (t of obtenerHistorialAportes(m.id); track t.id) {
-                      <div class="historial-item" style="display: flex; justify-content: space-between; font-size: 0.85em; padding: 4px 0;">
-                        <span style="color: #666;">Aporte del {{ t.fecha | date:'dd/MM' }} a las {{ t.hora }}</span>
-                        <strong style="color: #2dd36f;">+{{ t.monto | appCurrency }}</strong>
+                      <div class="historial-interno-item">
+                        <span class="historial-interno-fecha">Aporte del {{ t.fecha | date:'dd/MM' }} a las {{ t.hora }}</span>
+                        <strong class="historial-interno-monto aporte">+{{ t.monto | appCurrency }}</strong>
                       </div>
                     }
                   </div>
@@ -261,7 +264,7 @@
                 </div>
 
                 @if (obtenerHistorialAbonos(p.id).length > 0) {
-                  <div class="historial-toggle" style="margin-top: 8px;">
+                  <div class="historial-toggle">
                     <ion-button fill="clear" size="small" (click)="toggleHistorialAbonos(p.id, $event)">
                       {{ historialVisible(p.id) ? 'Ocultar abonos' : 'Ver abonos' }} ({{ obtenerHistorialAbonos(p.id).length }})
                       <ion-icon slot="end" [name]="historialVisible(p.id) ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
@@ -269,12 +272,12 @@
                   </div>
 
                   @if (historialVisible(p.id)) {
-                    <div class="historial-interno-list" style="margin-top: 4px; border-top: 1px dashed #e0e0e0; padding-top: 8px;">
+                    <div class="historial-interno-list">
                       @for (t of obtenerHistorialAbonos(p.id); track t.id) {
-                        <div class="historial-item" style="display: flex; justify-content: space-between; font-size: 0.85em; padding: 4px 0; align-items: center;">
-                          <span style="color: #666;">Abono del {{ t.fecha | date:'dd/MM' }} a las {{ t.hora }} · {{ nombreCuenta(t.cuentaId) }}</span>
-                          <span style="display:flex;align-items:center;gap:4px;">
-                            <strong style="color: #eb445a;">-{{ t.monto | appCurrency:t.divisaOrigen }}</strong>
+                        <div class="historial-interno-item">
+                          <span class="historial-interno-fecha">Abono del {{ t.fecha | date:'dd/MM' }} a las {{ t.hora }} · {{ nombreCuenta(t.cuentaId) }}</span>
+                          <span class="historial-interno-right">
+                            <strong class="historial-interno-monto abono">-{{ t.monto | appCurrency:t.divisaOrigen }}</strong>
                             @if (t.divisaOrigen) {
                               <span class="divisa-badge">{{ t.divisaOrigen }}</span>
                             }

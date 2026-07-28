@@ -5,8 +5,7 @@ import {
   IonCard, IonCardHeader, IonCardTitle,
   IonItem, IonLabel, IonIcon, IonToggle,
   IonItemSliding, IonItemOptions, IonItemOption,
-  IonNote, IonSelect, IonSelectOption,
-} from '@ionic/angular/standalone';
+  IonNote, IonSelect, IonSelectOption, IonButtons, IonBackButton } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   moonOutline, sunnyOutline, calendarOutline, cashOutline,
@@ -15,6 +14,7 @@ import {
   walletOutline, cardOutline, businessOutline, phonePortraitOutline,
   briefcaseOutline, homeOutline, carOutline,
   notificationsOutline, pricetagsOutline, chevronForwardOutline, logoGoogle,
+  settingsOutline,
 } from 'ionicons/icons';
 import { ThemeService } from '../../Core/services/theme.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
@@ -34,7 +34,7 @@ import { Cuenta } from '../../Core/models';
   selector: 'app-configuracion',
   templateUrl: 'configuracion.page.html',
   styleUrls: ['configuracion.page.scss'],
-  imports: [
+  imports: [IonBackButton, IonButtons, 
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonCard, IonCardHeader, IonCardTitle,
     IonItem, IonLabel, IonIcon, IonToggle,
@@ -77,6 +77,7 @@ export class ConfiguracionPage {
       walletOutline, cardOutline, businessOutline, phonePortraitOutline,
       briefcaseOutline, homeOutline, carOutline,
       notificationsOutline, pricetagsOutline, chevronForwardOutline, logoGoogle,
+      settingsOutline,
     });
   }
 

@@ -49,16 +49,26 @@
 ion-card-title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 16px;
 
-  ion-icon { font-size: 18px; color: var(--ion-color-primary); }
+  ion-icon {
+    font-size: 15px;
+    color: #fff;
+    background: var(--gradient-primary);
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 .card-subtitle {
   font-size: 12px;
   color: var(--ion-color-medium);
-  margin-left: 26px;
+  margin-left: 38px;
 }
 
 .top-list {
@@ -70,11 +80,15 @@ ion-card-title {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 0;
+  padding: 10px 8px;
+  margin: 0 -8px;
+  border-radius: var(--radius-sm);
   border-bottom: 1px solid var(--ion-border-color);
+  transition: background-color 0.15s ease;
 
-  &:last-child { border-bottom: none; padding-bottom: 0; }
-  &:first-child { padding-top: 0; }
+  &:hover { background: rgba(var(--ion-color-medium-rgb), 0.06); }
+  &:last-child { border-bottom: none; padding-bottom: 10px; }
+  &:first-child { padding-top: 10px; }
 
   .top-icon {
     width: 36px;

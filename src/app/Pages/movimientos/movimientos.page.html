@@ -1,6 +1,9 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Movimientos</ion-title>
+    <ion-title>
+      <span class="header-icon-badge"><ion-icon name="swap-horizontal-outline"></ion-icon></span>
+      Movimientos
+    </ion-title>
     <ion-buttons slot="end">
       @if (transaccionService.eliminados().length > 0) {
       <ion-button (click)="toggleEliminados()">

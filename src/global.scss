@@ -15,14 +15,25 @@
 :root {
   --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --ion-color-primary:        #4F6EF7;
-  --ion-color-primary-rgb:    79, 110, 247;
-  --ion-color-primary-shade:  #3a57d4;
-  --ion-color-primary-tint:   #6b85f8;
+  // Paleta oficial de marca (icono + splash): teal/esmeralda sobre azul marino.
+  --ion-color-primary:        #14B8A6;
+  --ion-color-primary-rgb:    20, 184, 166;
+  --ion-color-primary-shade:  #109c8d;
+  --ion-color-primary-tint:   #3fc7b8;
 
   --color-success: #2dd36f;
+  --color-success-rgb: 45, 211, 111;
   --color-danger:  #eb445a;
+  --color-danger-rgb: 235, 68, 90;
   --color-warning: #ffc409;
+  --color-warning-rgb: 255, 196, 9;
+
+  // Acento = extremo más profundo del degradé del propio ícono de la app
+  --color-accent:     #0EA5B0;
+  --color-accent-rgb: 14, 165, 176;
+  // Azul marino del splash — cierre de los degradés "vibrantes" y fondos oscuros de marca
+  --color-navy:       #14213D;
+  --color-navy-rgb:   20, 33, 61;
 
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -32,6 +43,15 @@
   --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.08);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
   --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.18);
+  --shadow-glow-primary: 0 8px 24px rgba(var(--ion-color-primary-rgb), 0.3);
+  --shadow-glow-accent:  0 8px 24px rgba(var(--color-accent-rgb), 0.28);
+
+  // Gradientes de marca, derivados del ícono/splash oficiales de Finzy
+  --gradient-primary: linear-gradient(135deg, #14B8A6 0%, #0EA5B0 100%);
+  --gradient-vibrant: linear-gradient(135deg, #14B8A6 0%, #0EA5B0 55%, #14213D 100%);
+  --gradient-success: linear-gradient(135deg, #2dd36f 0%, #0ac2ba 100%);
+  --gradient-warning: linear-gradient(135deg, #ffc409 0%, #ff8a3d 100%);
+  --gradient-danger:  linear-gradient(135deg, #eb445a 0%, #ff6b9d 100%);
 
   --picker-icon-filter: invert(0.4);
 }
@@ -88,11 +108,49 @@ ion-toolbar {
     font-size:      20px;
     font-weight:    700;
     letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
   }
 
   ion-menu-button,
   ion-back-button,
   ion-button { color: var(--ion-text-color); }
+}
+
+// Franja de acento con el gradiente de marca al pie del primer toolbar de
+// cada header — una firma visual consistente en todas las tabs.
+ion-header ion-toolbar:first-of-type {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--gradient-primary);
+    opacity: 0.85;
+  }
+}
+
+// Insignia de ícono para acompañar el título de cada tab (misma identidad
+// visual que ya usan los card-title de Estadísticas).
+.header-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--gradient-primary);
+  margin-right: 10px;
+
+  ion-icon {
+    font-size: 16px;
+    color: #fff;
+  }
 }
 
 // ── CARDS ─────────────────────────────────────────────────────
@@ -177,6 +235,17 @@ ion-button {
   text-transform:  none;
 }
 
+// Botón CTA con gradiente vibrante — para la acción principal de una pantalla
+// (login, guardar, confirmar), no para cada ion-button por defecto.
+.btn-gradient {
+  --background:           var(--gradient-primary);
+  --background-activated: var(--gradient-primary);
+  --background-hover:     var(--gradient-primary);
+  --background-focused:   var(--gradient-primary);
+  --color:                #fff;
+  --box-shadow:           var(--shadow-glow-primary);
+}
+
 // ── INPUTS ────────────────────────────────────────────────────
 ion-input {
   font-size:   16px;
@@ -229,6 +298,11 @@ ion-badge {
 // ── TRANSICIONES ─────────────────────────────────────────────
 ion-content, ion-card, ion-item, ion-toolbar {
   transition: background-color 0.25s ease, color 0.2s ease, border-color 0.25s ease;
+}
+
+ion-card[button], ion-item[button] {
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s ease;
+  &:active { transform: scale(0.98); }
 }
 
 // ── UTILIDADES ───────────────────────────────────────────────

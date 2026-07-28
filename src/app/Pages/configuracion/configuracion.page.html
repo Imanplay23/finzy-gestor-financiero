@@ -1,6 +1,12 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Configuración</ion-title>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/dashboard" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <span class="header-icon-badge"><ion-icon name="settings-outline"></ion-icon></span>
+      Configuración
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -128,7 +134,7 @@
     </ion-card-header>
 
     <ion-item lines="full">
-      <ion-icon slot="start" size="large" name="person-circle-outline" color="primary"></ion-icon>
+      <ion-icon slot="start" size="large" name="person-circle-outline" class="avatar-icon"></ion-icon>
       <ion-label>
         {{ authService.displayName() }}
         <p>{{ authService.esInvitado() ? 'Modo invitado — tus datos no están respaldados' : authService.email() }}</p>

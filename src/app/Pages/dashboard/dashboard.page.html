@@ -1,6 +1,9 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Finzy</ion-title>
+    <ion-title>
+      <img src="assets/icon/logo.png" alt="" class="brand-logo" />
+      Finzy
+    </ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="irAConfiguracion()">
         <ion-icon slot="icon-only" name="settings-outline"></ion-icon>
@@ -95,7 +98,8 @@
           <div
             class="progress-fill"
             [style.width.%]="porcentajeUsado()"
-            [style.background]="colorBarra()">
+            [style.background]="colorBarra()"
+            [style.box-shadow]="'0 0 8px ' + colorBarra() + '80'">
           </div>
         </div>
         <span class="progress-caption">{{ porcentajeUsado() | number:'1.0-0' }}% del presupuesto utilizado</span>
