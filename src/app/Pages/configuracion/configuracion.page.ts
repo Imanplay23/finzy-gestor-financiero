@@ -14,7 +14,7 @@ import {
   walletOutline, cardOutline, businessOutline, phonePortraitOutline,
   briefcaseOutline, homeOutline, carOutline,
   notificationsOutline, pricetagsOutline, chevronForwardOutline, logoGoogle,
-  settingsOutline,
+  settingsOutline, refreshOutline,
 } from 'ionicons/icons';
 import { ThemeService } from '../../Core/services/theme.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
@@ -77,8 +77,31 @@ export class ConfiguracionPage {
       walletOutline, cardOutline, businessOutline, phonePortraitOutline,
       briefcaseOutline, homeOutline, carOutline,
       notificationsOutline, pricetagsOutline, chevronForwardOutline, logoGoogle,
-      settingsOutline,
+      settingsOutline, refreshOutline,
     });
+  }
+
+  actualizandoTasas = false;
+
+  get ultimaActualizacionTasas(): string | null {
+    const ts = this.exchangeRateService.obtenerUltimaActualizacion();
+    if (!ts) return null;
+    return new Date(ts).toLocaleString('es-DO', {
+      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+    });
+  }
+
+  async actualizarTasas(): Promise<void> {
+    if (this.actualizandoTasas) return;
+    this.actualizandoTasas = true;
+    try {
+      await this.exchangeRateService.actualizarTodas();
+      await this.mostrarToast('Tasas de cambio actualizadas', 'success');
+    } catch {
+      await this.mostrarToast('No se pudieron actualizar las tasas. Revisa tu conexión.', 'danger');
+    } finally {
+      this.actualizandoTasas = false;
+    }
   }
 
   async abrirCategorias(tipo: 'gasto' | 'ingreso'): Promise<void> {

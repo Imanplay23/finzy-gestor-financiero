@@ -110,6 +110,18 @@
         }
       </ion-select>
     </ion-item>
+
+    <ion-item button lines="none" [disabled]="actualizandoTasas" (click)="actualizarTasas()">
+      <ion-icon slot="start" size="large" name="refresh-outline" color="primary"></ion-icon>
+      <ion-label>
+        {{ actualizandoTasas ? 'Actualizando...' : 'Actualizar tasas de cambio' }}
+        @if (ultimaActualizacionTasas) {
+          <p>Última actualización: {{ ultimaActualizacionTasas }}</p>
+        } @else {
+          <p>Nunca actualizadas — necesarias para convertir entre divisas</p>
+        }
+      </ion-label>
+    </ion-item>
   </ion-card>
 
   <!-- Notificaciones -->
