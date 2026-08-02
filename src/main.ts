@@ -27,7 +27,12 @@ bootstrapApplication(AppComponent, {
       const firestore = initializeFirestore(getApp(), {
         ignoreUndefinedProperties: true,
       });
-      enableIndexedDbPersistence(firestore).catch(() => {});
+      enableIndexedDbPersistence(firestore).catch((e) => {
+        // Si esto falla (ej. la app abierta en otra pestaña, o el navegador
+        // no soporta IndexedDB), la app sigue funcionando pero SIN caché
+        // offline — se deja este log para que no pase inadvertido.
+        console.warn('No se pudo habilitar la persistencia offline de Firestore:', e);
+      });
       return firestore;
     }),
   ],

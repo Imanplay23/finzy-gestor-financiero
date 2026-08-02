@@ -17,6 +17,7 @@ import {
   doc,
   setDoc,
   getDoc,
+  getDocFromCache,
   updateDoc,
 } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
@@ -157,7 +158,7 @@ export class AuthService {
     const uid = this.uid;
     if (uid) {
       const ref = doc(this.firestore, `usuarios/${uid}`);
-      await updateDoc(ref, { divisa: nueva });
+      updateDoc(ref, { divisa: nueva }).catch((e) => console.error('Error al actualizar divisa:', e));
     }
     this.usuario.update((u) => (u ? { ...u, divisa: nueva } : null));
   }
@@ -172,6 +173,21 @@ export class AuthService {
 
   private async cargarOCrearUsuario(firebaseUser: User): Promise<Usuario> {
     const ref = doc(this.firestore, 'usuarios/' + firebaseUser.uid);
+
+    // Leemos primero del caché local (instantáneo, sin red). getDoc() normal
+    // por defecto intenta el servidor primero y espera su timeout interno
+    // antes de caer al caché — eso es lo que hacía tardar el arranque de la
+    // app sin conexión, ya que este await bloquea authService.cargando().
+    try {
+      const cacheSnap = await getDocFromCache(ref);
+      if (cacheSnap.exists()) {
+        return cacheSnap.data() as Usuario;
+      }
+    } catch {
+      // Sin nada en caché todavía (primer inicio en este dispositivo) —
+      // seguimos con la lectura normal más abajo.
+    }
+
     const snap = await getDoc(ref);
 
     if (snap.exists()) {
@@ -187,7 +203,7 @@ export class AuthService {
       creadoEn: Date.now(),
     };
 
-    await setDoc(ref, nuevo);
+    setDoc(ref, nuevo).catch((e) => console.error('Error al crear usuario:', e));
     return nuevo;
   }
 }

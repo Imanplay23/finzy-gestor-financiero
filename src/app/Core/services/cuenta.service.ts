@@ -4,7 +4,7 @@ import {
   collection,
   collectionData,
   doc,
-  addDoc,
+  setDoc,
   updateDoc,
   deleteDoc,
   query,
@@ -102,10 +102,13 @@ export class CuentaService {
       uid,
       creadoEn: Date.now(),
     };
-    console.log('Guardando en Firebase:', nueva);
-    const docRef = await addDoc(ref, nueva);
-    return docRef.id;
-    
+    // El id se genera en el cliente (sin red) para no depender de la
+    // confirmación del servidor: offline, esa confirmación no llega hasta
+    // reconectar y dejaría el guardado colgado indefinidamente. El dato ya
+    // queda aplicado al caché local de Firestore de inmediato.
+    const nuevaRef = doc(ref);
+    setDoc(nuevaRef, nueva).catch((e) => console.error('Error al guardar cuenta:', e));
+    return nuevaRef.id;
   }
 
   async actualizarSaldo(id: string, delta: number): Promise<void> {
@@ -126,26 +129,22 @@ export class CuentaService {
     if (!cuenta) return;
     const nuevoSaldo = (cuenta.saldo ?? 0) + delta;
     const ref = doc(this.firestore, `usuarios/${uid}/cuentas/${id}`);
-    await updateDoc(ref, { saldo: nuevoSaldo });
+    updateDoc(ref, { saldo: nuevoSaldo }).catch((e) => console.error('Error al actualizar saldo:', e));
   }
 
   async actualizar(
     id: string,
     datos: Partial<Pick<Cuenta, 'nombre' | 'icono' | 'color' | 'divisa'>>,
   ): Promise<void> {
-    console.log('[CuentaService.actualizar] id:', id, '| datos guardados:', datos);
     if (this.authService.esInvitado()) {
       this.guestStorage.update('cuentas', id, datos as Record<string, unknown>);
       this.refrescarLocal();
-      const local = this.guestStorage.getAll<Cuenta>('cuentas').find(c => c.id === id);
-      console.log('[CuentaService.actualizar] estado local tras guardar:', local);
       return;
     }
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/cuentas/${id}`);
-    await updateDoc(ref, datos);
-    console.log('[CuentaService.actualizar] Firestore actualizado OK para cuenta', id);
+    updateDoc(ref, datos).catch((e) => console.error('Error al actualizar cuenta:', e));
   }
 
   async actualizarConDivisa(
@@ -161,7 +160,7 @@ export class CuentaService {
     }
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/cuentas/${id}`);
-    await updateDoc(ref, payload);
+    updateDoc(ref, payload).catch((e) => console.error('Error al actualizar cuenta:', e));
   }
 
   async eliminar(id: string): Promise<void> {
@@ -177,7 +176,7 @@ export class CuentaService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/cuentas/${id}`);
-    await deleteDoc(ref);
+    deleteDoc(ref).catch((e) => console.error('Error al eliminar cuenta:', e));
     if (this.cuentaActiva()?.id === id) {
       const restantes = this.cuentas().filter((c) => c.id !== id);
       this.cuentaActiva.set(restantes[0] ?? null);

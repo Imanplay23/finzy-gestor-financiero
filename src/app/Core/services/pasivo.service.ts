@@ -79,7 +79,7 @@ export class PasivoService {
       uid, descripcion, divisa, montoTotal, montoPagado: 0, fechaVencimiento, creadoEn: Date.now(),
     };
     const ref = collection(this.firestore, `usuarios/${uid}/pasivos`);
-    await addDoc(ref, nuevo);
+    addDoc(ref, nuevo).catch((e) => console.error('Error al guardar pasivo:', e));
   }
 
   async editar(id: string, datos: Partial<Pick<Pasivo, 'descripcion' | 'montoTotal' | 'fechaVencimiento'>>): Promise<void> {
@@ -91,7 +91,7 @@ export class PasivoService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/pasivos/${id}`);
-    await updateDoc(ref, datos);
+    updateDoc(ref, datos).catch((e) => console.error('Error al editar pasivo:', e));
   }
 
   /**
@@ -117,7 +117,7 @@ export class PasivoService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/pasivos/${id}`);
-    await updateDoc(ref, { montoPagado: nuevoMonto });
+    updateDoc(ref, { montoPagado: nuevoMonto }).catch((e) => console.error('Error al abonar pasivo:', e));
     return montoConvertido;
   }
 
@@ -130,7 +130,7 @@ export class PasivoService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/pasivos/${id}`);
-    await deleteDoc(ref);
+    deleteDoc(ref).catch((e) => console.error('Error al eliminar pasivo:', e));
   }
 
   // Nota: NO existe convertirMontos() aquí a propósito. Los pasivos tienen una divisa

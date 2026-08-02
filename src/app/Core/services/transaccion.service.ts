@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import {
   Firestore, collection, collectionData,
-  doc, addDoc, updateDoc, query, where, orderBy,
+  doc, setDoc, updateDoc, query, where, orderBy,
   getDocs, writeBatch,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
@@ -176,8 +176,11 @@ export class TransaccionService {
       ...datos, uid, cuentaId, eliminado: false, creadoEn: Date.now(),
     };
     const ref = collection(this.firestore, `usuarios/${uid}/transacciones`);
-    const docRef = await addDoc(ref, nueva);
-    return docRef.id;
+    // Id generado en el cliente (sin red): no bloqueamos la UI esperando el
+    // ack del servidor, que offline no llega hasta reconectar.
+    const nuevaRef = doc(ref);
+    setDoc(nuevaRef, nueva).catch((e) => console.error('Error al guardar transacción:', e));
+    return nuevaRef.id;
   }
 
   async editar(transaccion: Transaccion): Promise<void> {
@@ -192,7 +195,7 @@ export class TransaccionService {
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/transacciones/${transaccion.id}`);
     const { id, ...datos } = transaccion;
-    await updateDoc(ref, datos);
+    updateDoc(ref, datos).catch((e) => console.error('Error al editar transacción:', e));
   }
 
   async eliminar(id: string): Promise<void> {
@@ -205,7 +208,7 @@ export class TransaccionService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/transacciones/${id}`);
-    await updateDoc(ref, { eliminado: true });
+    updateDoc(ref, { eliminado: true }).catch((e) => console.error('Error al eliminar transacción:', e));
   }
 
   async restaurar(id: string): Promise<void> {
@@ -218,7 +221,7 @@ export class TransaccionService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/transacciones/${id}`);
-    await updateDoc(ref, { eliminado: false });
+    updateDoc(ref, { eliminado: false }).catch((e) => console.error('Error al restaurar transacción:', e));
   }
 
   /**

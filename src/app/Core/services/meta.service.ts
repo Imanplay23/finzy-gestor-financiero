@@ -67,7 +67,7 @@ export class MetaService {
       cuentaId, uid, nombre, montoObjetivo, montoActual: 0, fechaLimite, creadoEn: Date.now(),
     };
     const ref = collection(this.firestore, `usuarios/${uid}/metas`);
-    await addDoc(ref, nueva);
+    addDoc(ref, nueva).catch((e) => console.error('Error al guardar meta:', e));
   }
 
   async editar(id: string, datos: Partial<Pick<MetaAhorro, 'nombre' | 'montoObjetivo' | 'fechaLimite'>>): Promise<void> {
@@ -79,7 +79,7 @@ export class MetaService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/metas/${id}`);
-    await updateDoc(ref, datos);
+    updateDoc(ref, datos).catch((e) => console.error('Error al editar meta:', e));
   }
 
   async aportar(id: string, monto: number): Promise<void> {
@@ -96,7 +96,7 @@ export class MetaService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/metas/${id}`);
-    await updateDoc(ref, { montoActual: nuevoMonto });
+    updateDoc(ref, { montoActual: nuevoMonto }).catch((e) => console.error('Error al aportar a meta:', e));
   }
 
   async eliminar(id: string): Promise<void> {
@@ -108,7 +108,7 @@ export class MetaService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/metas/${id}`);
-    await deleteDoc(ref);
+    deleteDoc(ref).catch((e) => console.error('Error al eliminar meta:', e));
   }
 
   /**

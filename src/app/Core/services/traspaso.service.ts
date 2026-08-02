@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
   Firestore, collection, collectionData,
-  doc, addDoc, deleteDoc, getDoc, query, where, or,
+  doc, setDoc, deleteDoc, getDoc, query, where, or,
   getDocs, writeBatch,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
@@ -96,11 +96,14 @@ export class TraspasoService {
     } else {
       const uid = this.authService.uid!;
       const ref = collection(this.firestore, `usuarios/${uid}/traspasos`);
-      
-      // Guardamos primero el traspaso en Firestore
-      await addDoc(ref, { ...nuevo, uid });
-      
-      // Ajustamos los saldos y presupuestos correspondientes en la nube
+
+      // Id generado en el cliente (sin red): no bloqueamos la UI esperando el
+      // ack del servidor, que offline no llega hasta reconectar. El resto de
+      // los ajustes (saldos, presupuestos) también quedan aplicados al
+      // instante en el caché local de cada servicio.
+      const nuevaRef = doc(ref);
+      setDoc(nuevaRef, { ...nuevo, uid }).catch((e) => console.error('Error al guardar traspaso:', e));
+
       await this.cuentaService.actualizarSaldo(cuentaOrigenId, -monto);
       await this.cuentaService.actualizarSaldo(cuentaDestinoId, efectivoDestino);
       await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaOrigenId, -monto);
@@ -125,6 +128,8 @@ export class TraspasoService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/traspasos/${id}`);
+    // Lectura puntual: con persistencia offline habilitada, se resuelve desde
+    // el caché local al instante si no hay red, no se queda esperando.
     const snap = await getDoc(ref);
     if (snap.exists()) {
       const t = snap.data() as Omit<Traspaso, 'id'>;
@@ -134,7 +139,7 @@ export class TraspasoService {
       await this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaOrigenId, t.monto);
       await this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaDestinoId, -efectivoDestino);
     }
-    await deleteDoc(ref);
+    deleteDoc(ref).catch((e) => console.error('Error al eliminar traspaso:', e));
   }
 
   /**

@@ -113,7 +113,8 @@ export class CategoriaService {
 
     const uid = this.authService.uid!;
     const ref = collection(this.firestore, `usuarios/${uid}/categorias`);
-    await addDoc(ref, { uid, tipo, nombre, icono, color, protegida: false, creadoEn: Date.now() });
+    addDoc(ref, { uid, tipo, nombre, icono, color, protegida: false, creadoEn: Date.now() })
+      .catch((e) => console.error('Error al guardar categoría:', e));
   }
 
   async editar(id: string, datos: Partial<Pick<CategoriaDoc, 'nombre' | 'icono' | 'color'>>): Promise<void> {
@@ -125,7 +126,7 @@ export class CategoriaService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/categorias/${id}`);
-    await updateDoc(ref, datos);
+    updateDoc(ref, datos).catch((e) => console.error('Error al editar categoría:', e));
   }
 
   async eliminar(id: string): Promise<void> {
@@ -140,7 +141,7 @@ export class CategoriaService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/categorias/${id}`);
-    await deleteDoc(ref);
+    deleteDoc(ref).catch((e) => console.error('Error al eliminar categoría:', e));
   }
 
   nombrePorId(id: string): string {

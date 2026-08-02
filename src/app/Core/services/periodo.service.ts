@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
   Firestore, collection, collectionData,
-  doc, addDoc, updateDoc, query, where, orderBy, limit, getDocs, writeBatch,
+  doc, setDoc, updateDoc, query, where, orderBy, limit, getDocs, writeBatch,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Periodo, TipoPeriodo } from '../models';
@@ -90,9 +90,12 @@ export class PeriodoService {
       presupuesto, activo: true, creadoEn: Date.now(),
     };
     const ref = collection(this.firestore, `usuarios/${uid}/periodos`);
-    const docRef = await addDoc(ref, nuevo);
-    this.periodoActivo.set({ ...nuevo, id: docRef.id });
-    return docRef.id;
+    // Id generado en el cliente (sin red): no bloqueamos la UI esperando el
+    // ack del servidor, que offline no llega hasta reconectar.
+    const nuevoRef = doc(ref);
+    setDoc(nuevoRef, nuevo).catch((e) => console.error('Error al crear periodo:', e));
+    this.periodoActivo.set({ ...nuevo, id: nuevoRef.id });
+    return nuevoRef.id;
   }
 
   async cerrar(periodo: Periodo, totalGastado: number, totalIngresado: number): Promise<void> {
@@ -105,7 +108,7 @@ export class PeriodoService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/periodos/${periodo.id}`);
-    await updateDoc(ref, { activo: false, totalGastado, totalIngresado });
+    updateDoc(ref, { activo: false, totalGastado, totalIngresado }).catch((e) => console.error('Error al cerrar periodo:', e));
     this.periodoActivo.set(null);
   }
 
@@ -131,7 +134,8 @@ export class PeriodoService {
     if (snap.empty) return;
     const periodoDoc = snap.docs[0];
     const datos = periodoDoc.data() as Periodo;
-    await updateDoc(periodoDoc.ref, { presupuesto: (datos.presupuesto ?? 0) + delta });
+    updateDoc(periodoDoc.ref, { presupuesto: (datos.presupuesto ?? 0) + delta })
+      .catch((e) => console.error('Error al ajustar presupuesto por traspaso:', e));
   }
 
   async actualizarPresupuesto(periodoId: string, presupuesto: number): Promise<void> {
@@ -146,7 +150,7 @@ export class PeriodoService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/periodos/${periodoId}`);
-    await updateDoc(ref, { presupuesto });
+    updateDoc(ref, { presupuesto }).catch((e) => console.error('Error al actualizar presupuesto:', e));
   }
 
   /**
