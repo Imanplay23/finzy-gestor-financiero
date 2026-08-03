@@ -52,13 +52,24 @@ export class AuthService {
         this._uid = firebaseUser.uid;
         const esAnon = firebaseUser.isAnonymous;
 
+        const { usuario, esNuevo } = await this.cargarOCrearUsuario(firebaseUser);
+
         if (!esAnon && this.guestStorage.hasData()) {
-          try {
-            await this.migrationService.migrate(firebaseUser.uid);
-            this.guestStorage.clear();
-          } catch (e) {
-            console.error('Error al migrar datos de invitado:', e);
+          // Solo migramos los datos locales de invitado cuando la cuenta de
+          // Google es realmente nueva en la app. Si el usuario vincula (o
+          // inicia sesión con) una cuenta de Google que YA tenía sus propios
+          // datos, mezclar la "Cuenta Principal" que se crea automáticamente
+          // al entrar como invitado (y el resto de datos de invitado)
+          // duplicaría/ensuciaría los datos reales ya existentes — se
+          // descartan en su lugar.
+          if (esNuevo) {
+            try {
+              await this.migrationService.migrate(firebaseUser.uid);
+            } catch (e) {
+              console.error('Error al migrar datos de invitado:', e);
+            }
           }
+          this.guestStorage.clear();
         }
 
         this.esInvitado.set(esAnon);
@@ -66,7 +77,6 @@ export class AuthService {
           esAnon ? 'Invitado' : (firebaseUser.displayName ?? 'Usuario'),
         );
         this.email.set(firebaseUser.email ?? '');
-        const usuario = await this.cargarOCrearUsuario(firebaseUser);
         this.usuario.set(usuario);
       } else {
         this._uid = null;
@@ -171,7 +181,9 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
-  private async cargarOCrearUsuario(firebaseUser: User): Promise<Usuario> {
+  private async cargarOCrearUsuario(
+    firebaseUser: User,
+  ): Promise<{ usuario: Usuario; esNuevo: boolean }> {
     const ref = doc(this.firestore, 'usuarios/' + firebaseUser.uid);
 
     // Leemos primero del caché local (instantáneo, sin red). getDoc() normal
@@ -181,7 +193,7 @@ export class AuthService {
     try {
       const cacheSnap = await getDocFromCache(ref);
       if (cacheSnap.exists()) {
-        return cacheSnap.data() as Usuario;
+        return { usuario: cacheSnap.data() as Usuario, esNuevo: false };
       }
     } catch {
       // Sin nada en caché todavía (primer inicio en este dispositivo) —
@@ -191,7 +203,7 @@ export class AuthService {
     const snap = await getDoc(ref);
 
     if (snap.exists()) {
-      return snap.data() as Usuario;
+      return { usuario: snap.data() as Usuario, esNuevo: false };
     }
 
     const nuevo: Usuario = {
@@ -204,6 +216,6 @@ export class AuthService {
     };
 
     setDoc(ref, nuevo).catch((e) => console.error('Error al crear usuario:', e));
-    return nuevo;
+    return { usuario: nuevo, esNuevo: true };
   }
 }

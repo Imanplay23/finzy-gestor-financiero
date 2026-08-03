@@ -25,13 +25,20 @@ export class DatabaseService {
 
   constructor() {
     // 1. Cuando el usuario se autentica → suscribirse a sus cuentas y categorías
+    let uidAnterior: string | null = null;
     effect(() => {
       const usuario = this.authService.usuario();
-      if (usuario) {
-        this.cuentaService.iniciar();
-        this.categoriaService.iniciar();
-        this.transaccionService.iniciarAbonosPasivos();
-      } else {
+      const uidActual = usuario?.uid ?? null;
+
+      // Reiniciamos TODO el estado reactivo (incluida cuentaActiva) cada vez
+      // que el uid realmente cambia, no solo cuando se cierra sesión. Esto es
+      // necesario porque al vincular una sesión de invitado con una cuenta de
+      // Google que YA existía, Firebase Auth cambia de uid anónimo al uid
+      // real sin pasar por un estado intermedio "sin usuario" — sin este
+      // reinicio explícito, cuentaActiva se quedaba apuntando a la cuenta
+      // local de invitado (que ya no existe en la nueva suscripción) en vez
+      // de recalcularse a la primera cuenta real del usuario.
+      if (uidActual !== uidAnterior) {
         this.cuentaService.detener();
         this.periodoService.detenerPeriodo();
         this.transaccionService.detener();
@@ -40,6 +47,13 @@ export class DatabaseService {
         this.categoriaService.detener();
         this.metaService.detener();
         this.pasivoService.detener();
+        uidAnterior = uidActual;
+      }
+
+      if (usuario) {
+        this.cuentaService.iniciar();
+        this.categoriaService.iniciar();
+        this.transaccionService.iniciarAbonosPasivos();
       }
     });
 
