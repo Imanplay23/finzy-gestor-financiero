@@ -36,6 +36,7 @@ export class CuentaService {
       return;
     }
 
+    this.sub?.unsubscribe();
     const uid = this.authService.uid;
     if (!uid) return;
 

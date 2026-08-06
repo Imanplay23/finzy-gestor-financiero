@@ -112,14 +112,13 @@ export class AuthService {
         const idToken = result.credential?.idToken;
         if (!idToken) return;
         const credential = GoogleAuthProvider.credential(idToken);
-        const cred = await signInWithCredential(this.auth, credential);
-        await this.procesarUsuario(cred.user);
+        // No llamamos a procesarUsuario() a mano: signInWithCredential
+        // SIEMPRE cambia el usuario actual, así que onAuthStateChanged se
+        // dispara solo. Llamarlo también aquí lo ejecutaría dos veces para
+        // el mismo login (ver el comentario en vincularConGoogle).
+        await signInWithCredential(this.auth, credential);
       } else {
-        const result = await signInWithPopup(
-          this.auth,
-          new GoogleAuthProvider(),
-        );
-        await this.procesarUsuario(result.user);
+        await signInWithPopup(this.auth, new GoogleAuthProvider());
       }
       this.router.navigate(['/tabs/dashboard']);
     } catch (e) {
@@ -144,30 +143,30 @@ export class AuthService {
 
     const usuarioDespues = this.auth.currentUser;
     console.log('[vincularConGoogle] uidDespues=', usuarioDespues?.uid, 'mismoUid=', usuarioDespues?.uid === uidAntes);
-    if (usuarioDespues) {
-      if (usuarioDespues.uid === uidAntes && teniaDatosInvitado) {
-        console.log('[vincularConGoogle] migrando datos de invitado a', uidAntes);
-        // El link fue exitoso: sigue siendo la MISMA cuenta (antes anónima,
-        // ahora con Google agregado como proveedor), así que estos datos de
-        // invitado sí le pertenecen y se migran a Firestore. No podemos usar
-        // "¿ya existía el perfil en Firestore?" para decidir esto — como el
-        // uid no cambia, el perfil siempre existe (se creó al entrar como
-        // invitado).
-        try {
-          await this.migrationService.migrate(uidAntes);
-        } catch (e) {
-          console.error('Error al migrar datos de invitado:', e);
-        }
-        this.guestStorage.clear();
+    if (usuarioDespues?.uid === uidAntes && teniaDatosInvitado) {
+      console.log('[vincularConGoogle] migrando datos de invitado a', uidAntes);
+      // El link fue exitoso: sigue siendo la MISMA cuenta (antes anónima,
+      // ahora con Google agregado como proveedor), así que estos datos de
+      // invitado sí le pertenecen y se migran a Firestore. onAuthStateChanged
+      // NO se dispara en este caso concreto porque el uid no cambió, así que
+      // hay que migrar y refrescar las señales (procesarUsuario) a mano.
+      //
+      // Si en cambio el uid CAMBIÓ (nos pasamos a una cuenta de Google que ya
+      // existía, vía signInWithCredential dentro de vincularOIniciarSesion),
+      // NO llamamos a procesarUsuario acá: signInWithCredential sí dispara
+      // onAuthStateChanged por sí solo, y ese listener ya descarta los datos
+      // de invitado sin migrarlos (mismo código de procesarUsuario). Llamarlo
+      // también acá lo ejecutaría DOS VECES para el mismo login — disparando
+      // cuentaService.iniciar() dos veces sin desuscribirse entre medio (dos
+      // listeners de Firestore en paralelo, cada uno con su propio
+      // "primeraVez"), que era la causa real de que apareciera una "Cuenta
+      // Principal" duplicada.
+      try {
+        await this.migrationService.migrate(uidAntes);
+      } catch (e) {
+        console.error('Error al migrar datos de invitado:', e);
       }
-
-      // Si el uid cambió, significa que la cuenta de Google ya existía y nos
-      // cambiamos a ella (signInWithCredential): procesarUsuario descarta
-      // cualquier dato de invitado restante sin migrarlo, para no mezclarlo
-      // con los datos reales que esa cuenta ya tenía. Un linkWithCredential/
-      // linkWithPopup exitoso tampoco dispara onAuthStateChanged por sí solo
-      // (el uid no cambió), así que esta llamada explícita es necesaria en
-      // ambos casos para salir del modo invitado.
+      this.guestStorage.clear();
       await this.procesarUsuario(usuarioDespues);
     }
 
