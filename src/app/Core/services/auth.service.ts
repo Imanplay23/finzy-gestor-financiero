@@ -47,46 +47,59 @@ export class AuthService {
   }
 
   constructor() {
-    onAuthStateChanged(this.auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        this._uid = firebaseUser.uid;
-        const esAnon = firebaseUser.isAnonymous;
+    onAuthStateChanged(this.auth, (firebaseUser) => this.procesarUsuario(firebaseUser));
+  }
 
-        const { usuario, esNuevo } = await this.cargarOCrearUsuario(firebaseUser);
+  /**
+   * Aplica el estado de sesión (perfil, migración de invitado, señales) para
+   * un `firebaseUser` dado. Es el cuerpo del listener de `onAuthStateChanged`,
+   * pero también se llama a mano desde `vincularConGoogle()`: un
+   * `linkWithCredential`/`linkWithPopup` exitoso NO dispara
+   * `onAuthStateChanged` (el uid no cambia, solo se agrega el proveedor de
+   * Google), así que sin esta llamada explícita la migración de datos de
+   * invitado nunca se ejecutaba al vincular una cuenta de Google nueva — la
+   * app se quedaba "en modo invitado" indefinidamente.
+   */
+  private async procesarUsuario(firebaseUser: User | null): Promise<void> {
+    if (firebaseUser) {
+      this._uid = firebaseUser.uid;
+      const esAnon = firebaseUser.isAnonymous;
 
-        if (!esAnon && this.guestStorage.hasData()) {
-          // Solo migramos los datos locales de invitado cuando la cuenta de
-          // Google es realmente nueva en la app. Si el usuario vincula (o
-          // inicia sesión con) una cuenta de Google que YA tenía sus propios
-          // datos, mezclar la "Cuenta Principal" que se crea automáticamente
-          // al entrar como invitado (y el resto de datos de invitado)
-          // duplicaría/ensuciaría los datos reales ya existentes — se
-          // descartan en su lugar.
-          if (esNuevo) {
-            try {
-              await this.migrationService.migrate(firebaseUser.uid);
-            } catch (e) {
-              console.error('Error al migrar datos de invitado:', e);
-            }
+      const { usuario, esNuevo } = await this.cargarOCrearUsuario(firebaseUser);
+      console.log('[procesarUsuario] uid=', firebaseUser.uid, 'esAnon=', esAnon, 'esNuevo=', esNuevo, 'hasData=', this.guestStorage.hasData());
+
+      if (!esAnon && this.guestStorage.hasData()) {
+        // Solo migramos los datos locales de invitado cuando la cuenta de
+        // Google es realmente nueva en la app. Si el usuario vincula (o
+        // inicia sesión con) una cuenta de Google que YA tenía sus propios
+        // datos, mezclar la "Cuenta Principal" que se crea automáticamente
+        // al entrar como invitado (y el resto de datos de invitado)
+        // duplicaría/ensuciaría los datos reales ya existentes — se
+        // descartan en su lugar.
+        if (esNuevo) {
+          try {
+            await this.migrationService.migrate(firebaseUser.uid);
+          } catch (e) {
+            console.error('Error al migrar datos de invitado:', e);
           }
-          this.guestStorage.clear();
         }
-
-        this.esInvitado.set(esAnon);
-        this.displayName.set(
-          esAnon ? 'Invitado' : (firebaseUser.displayName ?? 'Usuario'),
-        );
-        this.email.set(firebaseUser.email ?? '');
-        this.usuario.set(usuario);
-      } else {
-        this._uid = null;
-        this.esInvitado.set(false);
-        this.displayName.set('Usuario');
-        this.email.set('');
-        this.usuario.set(null);
+        this.guestStorage.clear();
       }
-      this.cargando.set(false);
-    });
+
+      this.esInvitado.set(esAnon);
+      this.displayName.set(
+        esAnon ? 'Invitado' : (firebaseUser.displayName ?? 'Usuario'),
+      );
+      this.email.set(firebaseUser.email ?? '');
+      this.usuario.set(usuario);
+    } else {
+      this._uid = null;
+      this.esInvitado.set(false);
+      this.displayName.set('Usuario');
+      this.email.set('');
+      this.usuario.set(null);
+    }
+    this.cargando.set(false);
   }
 
   async loginConGoogle(): Promise<void> {
@@ -100,13 +113,13 @@ export class AuthService {
         if (!idToken) return;
         const credential = GoogleAuthProvider.credential(idToken);
         const cred = await signInWithCredential(this.auth, credential);
-        await this.cargarOCrearUsuario(cred.user);
+        await this.procesarUsuario(cred.user);
       } else {
         const result = await signInWithPopup(
           this.auth,
           new GoogleAuthProvider(),
         );
-        await this.cargarOCrearUsuario(result.user);
+        await this.procesarUsuario(result.user);
       }
       this.router.navigate(['/tabs/dashboard']);
     } catch (e) {
@@ -121,30 +134,76 @@ export class AuthService {
   }
 
   async vincularConGoogle(): Promise<void> {
-    if (!this.auth.currentUser) return;
+    const usuarioAntes = this.auth.currentUser;
+    if (!usuarioAntes) return;
+    const uidAntes = usuarioAntes.uid;
+    const teniaDatosInvitado = this.guestStorage.hasData();
+    console.log('[vincularConGoogle] uidAntes=', uidAntes, 'teniaDatosInvitado=', teniaDatosInvitado);
+
+    await this.vincularOIniciarSesion();
+
+    const usuarioDespues = this.auth.currentUser;
+    console.log('[vincularConGoogle] uidDespues=', usuarioDespues?.uid, 'mismoUid=', usuarioDespues?.uid === uidAntes);
+    if (usuarioDespues) {
+      if (usuarioDespues.uid === uidAntes && teniaDatosInvitado) {
+        console.log('[vincularConGoogle] migrando datos de invitado a', uidAntes);
+        // El link fue exitoso: sigue siendo la MISMA cuenta (antes anónima,
+        // ahora con Google agregado como proveedor), así que estos datos de
+        // invitado sí le pertenecen y se migran a Firestore. No podemos usar
+        // "¿ya existía el perfil en Firestore?" para decidir esto — como el
+        // uid no cambia, el perfil siempre existe (se creó al entrar como
+        // invitado).
+        try {
+          await this.migrationService.migrate(uidAntes);
+        } catch (e) {
+          console.error('Error al migrar datos de invitado:', e);
+        }
+        this.guestStorage.clear();
+      }
+
+      // Si el uid cambió, significa que la cuenta de Google ya existía y nos
+      // cambiamos a ella (signInWithCredential): procesarUsuario descarta
+      // cualquier dato de invitado restante sin migrarlo, para no mezclarlo
+      // con los datos reales que esa cuenta ya tenía. Un linkWithCredential/
+      // linkWithPopup exitoso tampoco dispara onAuthStateChanged por sí solo
+      // (el uid no cambió), así que esta llamada explícita es necesaria en
+      // ambos casos para salir del modo invitado.
+      await this.procesarUsuario(usuarioDespues);
+    }
+
+    this.router.navigate(['/tabs/dashboard']);
+  }
+
+  private async vincularOIniciarSesion(): Promise<void> {
+    const usuarioActual = this.auth.currentUser;
+    if (!usuarioActual) return;
 
     if (Capacitor.isNativePlatform()) {
       // En nativo obtenemos la credencial vía el plugin y la vinculamos en el SDK JS.
       const result = await FirebaseAuthentication.signInWithGoogle();
       const idToken = result.credential?.idToken;
+      console.log('[vincularOIniciarSesion] idToken obtenido=', !!idToken, 'email plugin=', (result.user as any)?.email);
       if (!idToken) throw new Error('No se pudo obtener el token de Google');
       const credential = GoogleAuthProvider.credential(idToken);
       try {
-        await linkWithCredential(this.auth.currentUser, credential);
+        await linkWithCredential(usuarioActual, credential);
+        console.log('[vincularOIniciarSesion] linkWithCredential OK, mismo uid=', usuarioActual.uid);
       } catch (e: any) {
+        console.log('[vincularOIniciarSesion] linkWithCredential FALLÓ, code=', e?.code, 'message=', e?.message);
         if (
           e.code === 'auth/credential-already-in-use' ||
           e.code === 'auth/email-already-in-use'
         ) {
           // La cuenta de Google ya existe: iniciamos sesión con ella.
           await signInWithCredential(this.auth, credential);
+          console.log('[vincularOIniciarSesion] signInWithCredential OK, nuevo uid=', this.auth.currentUser?.uid);
         } else {
           throw e;
         }
       }
     } else {
       try {
-        await linkWithPopup(this.auth.currentUser, new GoogleAuthProvider());
+        await linkWithPopup(usuarioActual, new GoogleAuthProvider());
       } catch (e: any) {
         if (
           e.code === 'auth/credential-already-in-use' ||
@@ -161,7 +220,6 @@ export class AuthService {
         }
       }
     }
-    this.router.navigate(['/tabs/dashboard']);
   }
 
   async actualizarDivisa(nueva: Divisa): Promise<void> {

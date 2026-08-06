@@ -15,9 +15,13 @@ export class MigrationService {
    * new Firestore-generated IDs.
    */
   async migrate(uid: string): Promise<void> {
-    if (!this.guestStorage.hasData()) return;
+    if (!this.guestStorage.hasData()) {
+      console.log('[MigrationService] migrate() llamado pero guestStorage no tiene datos, uid=', uid);
+      return;
+    }
 
     const data = this.guestStorage.exportAll() as Record<string, any[]>;
+    console.log('[MigrationService] migrando a uid=', uid, 'cuentas=', data['cuentas']?.length, 'transacciones=', data['transacciones']?.length);
     const col = (name: string) => collection(this.firestore, `usuarios/${uid}/${name}`);
 
     const cuentaMap:    IdMap = {};
@@ -91,5 +95,7 @@ export class MigrationService {
         cuentaId: cuentaMap[rest.cuentaId] ?? rest.cuentaId,
       });
     }
+
+    console.log('[MigrationService] migración completa para uid=', uid);
   }
 }
