@@ -375,8 +375,8 @@ npx cap sync android --prod
 
 ## 👨‍💼 Autores
 
-- **Imanol Vallejo Sánchez** (Frontend) — [GitHub](https://github.com/Imanplay23)
-- **Evans Issac Almonte Roque** (Backend) — [GitHub](https://github.com/Arkanait056) 
+- **Imanol Vallejo Sánchez** — [GitHub](https://github.com/Imanplay23)
+- **Evans Issac Almonte Roque** — [GitHub](https://github.com/Arkanait056) 
 
 **Asesor:** Ing. Héctor Emilio Canario Leal  
 **Validadora Temática:** Lic. Amada Recio  
