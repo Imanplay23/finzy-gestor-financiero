@@ -37,3 +37,10 @@ ion-card {
   background: var(--gradient-vibrant);
   border-radius: 50%;
 }
+.guest-data-notice {
+  --background: rgba(var(--ion-color-warning-rgb), .08);
+  --border-radius: 12px;
+  margin: 10px 0;
+  ion-label { white-space: normal; }
+  p { line-height: 1.45; }
+}

@@ -85,6 +85,24 @@ export class PresupuestoPage {
     );
   });
 
+  presupuestosCategoria = computed(() => {
+    const periodo = this.periodoService.periodoActivo();
+    if (!periodo) return [];
+    return this.categoriaService.categoriasGasto().map((categoria) => {
+      const gastado = this.transaccionService.gastosPeriodoActivo()
+        .filter((t) => t.categoriaId === categoria.id && !t.refTipo)
+        .reduce((total, t) => total + t.monto, 0);
+      const limite = periodo.presupuestosCategoria?.[categoria.id] ?? null;
+      return {
+        ...categoria,
+        gastado,
+        limite,
+        porcentaje: limite ? Math.min((gastado / limite) * 100, 100) : 0,
+        restante: limite === null ? null : limite - gastado,
+      };
+    });
+  });
+
   colorBarra = computed(() => {
     const p = this.porcentajeUsado();
     if (p >= 90) return '#eb445a';
@@ -107,6 +125,17 @@ export class PresupuestoPage {
     return periodo.presupuesto
       + this.transaccionService.totalIngresadoPeriodo()
       - this.transaccionService.totalGastadoPeriodo();
+  });
+
+  proyeccionCierre = computed(() => {
+    const periodo = this.periodoService.periodoActivo();
+    if (!periodo) return null;
+    const inicio = new Date(`${periodo.fechaInicio}T00:00:00`).getTime();
+    const fin = new Date(`${periodo.fechaFin}T23:59:59`).getTime();
+    const hoy = Date.now();
+    const diasTotal = Math.max(1, Math.ceil((fin - inicio) / 86_400_000) + 1);
+    const diasUsados = Math.max(1, Math.min(diasTotal, Math.ceil((hoy - inicio) / 86_400_000) + 1));
+    return (this.transaccionService.totalGastadoOperativo() / diasUsados) * diasTotal;
   });
 
   constructor() {
@@ -408,6 +437,36 @@ export class PresupuestoPage {
             return true;
           },
         },
+      ],
+    });
+    await alert.present();
+  }
+
+  async editarPresupuestoCategoria(categoria: { id: string; nombre: string; limite: number | null }): Promise<void> {
+    const periodo = this.periodoService.periodoActivo();
+    if (!periodo) return;
+    const alert = await this.alertCtrl.create({
+      header: `Límite de ${categoria.nombre}`,
+      message: 'Define un tope para esta categoría durante el periodo actual. Déjalo vacío para quitar el límite.',
+      inputs: [{ name: 'limite', type: 'number', value: categoria.limite ?? undefined, min: 0, placeholder: 'Sin límite' }],
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Quitar', role: 'destructive', handler: async () => {
+          await this.periodoService.actualizarPresupuestoCategoria(periodo, categoria.id, null);
+          await this.toast('Límite eliminado', 'medium');
+        } },
+        { text: 'Guardar', handler: async (data) => {
+          const limite = Number(data.limite);
+          if (!Number.isFinite(limite) || limite <= 0) return false;
+          try {
+            await this.periodoService.actualizarPresupuestoCategoria(periodo, categoria.id, limite);
+            await this.toast('Límite actualizado', 'success');
+            return true;
+          } catch {
+            await this.toast('No se pudo guardar el límite. Revisa tu conexión.', 'danger');
+            return false;
+          }
+        } },
       ],
     });
     await alert.present();

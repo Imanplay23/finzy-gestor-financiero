@@ -3,13 +3,15 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChartComponent } from 'ng-apexcharts';
 import {
   ModalController,
+  ToastController,
   IonHeader, IonToolbar, IonTitle, IonContent, IonIcon,
   IonButtons, IonButton,
+  IonList, IonItem, IonLabel, IonNote, IonSpinner,
   IonCard, IonCardHeader, IonCardTitle, IonCardContent,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
-  closeOutline, walletOutline, trendingUpOutline, cashOutline,
+  closeOutline, walletOutline, trendingUpOutline, cashOutline, downloadOutline,
   pieChartOutline, trophyOutline, sparklesOutline, arrowUpOutline,
 } from 'ionicons/icons';
 import {
@@ -19,6 +21,7 @@ import { AuthService } from '../../Core/services/auth.service';
 import { CategoriaService } from '../../Core/services/categoria.service';
 import { ThemeService } from '../../Core/services/theme.service';
 import { GuestStorageService } from '../../Core/services/guest-storage.service';
+import { CuentaService } from '../../Core/services/cuenta.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 import { Periodo, Transaccion } from '../../Core/models';
 import { FechaDominicanaPipe } from "../../Core/pipes/date.pipe";
@@ -46,6 +49,7 @@ interface AhorroEntry {
     DatePipe, DecimalPipe, AppCurrencyPipe, ChartComponent,
     IonHeader, IonToolbar, IonTitle, IonContent, IonIcon,
     IonButtons, IonButton,
+    IonList, IonItem, IonLabel, IonNote, IonSpinner,
     IonCard, IonCardHeader, IonCardTitle, IonCardContent,
     FechaDominicanaPipe
 ],
@@ -55,16 +59,24 @@ export class DetallePeriodoModal implements OnInit {
 
   private firestore = inject(Firestore);
   private authService = inject(AuthService);
-  private categoriaService = inject(CategoriaService);
+  categoriaService = inject(CategoriaService);
+  private cuentaService = inject(CuentaService);
   private guestStorage = inject(GuestStorageService);
   themeService = inject(ThemeService);
   private modalCtrl = inject(ModalController);
+  private toastCtrl = inject(ToastController);
 
   readonly cargando = signal(true);
   readonly transacciones = signal<Transaccion[]>([]);
+  readonly exportando = signal(false);
+  readonly transaccionesOrdenadas = computed(() =>
+    [...this.transacciones()].sort((a, b) =>
+      b.fecha.localeCompare(a.fecha) || b.creadoEn - a.creadoEn,
+    )
+  );
 
   readonly saldoDisponible = computed(() => {
-    const gastos = this.transacciones().filter((t) => t.tipo === 'gasto' && !t.refTipo);
+    const gastos = this.transacciones().filter((t) => t.tipo === 'gasto');
     const ingresos = this.transacciones().filter((t) => t.tipo === 'ingreso');
     const totalGastos = gastos.reduce((a, t) => a + t.monto, 0);
     const totalIngresos = ingresos.reduce((a, t) => a + t.monto, 0);
@@ -72,6 +84,12 @@ export class DetallePeriodoModal implements OnInit {
   });
 
   readonly totalGastado = computed(() =>
+    this.transacciones()
+      .filter((t) => t.tipo === 'gasto')
+      .reduce((a, t) => a + t.monto, 0)
+  );
+
+  readonly totalGastosOperativos = computed(() =>
     this.transacciones()
       .filter((t) => t.tipo === 'gasto' && !t.refTipo)
       .reduce((a, t) => a + t.monto, 0)
@@ -160,7 +178,7 @@ export class DetallePeriodoModal implements OnInit {
   constructor() {
     addIcons({
       closeOutline, walletOutline, trendingUpOutline, cashOutline,
-      pieChartOutline, trophyOutline, sparklesOutline, arrowUpOutline,
+      pieChartOutline, trophyOutline, sparklesOutline, arrowUpOutline, downloadOutline,
     });
   }
 
@@ -170,6 +188,64 @@ export class DetallePeriodoModal implements OnInit {
 
   cerrar(): void {
     this.modalCtrl.dismiss();
+  }
+
+  async exportarPeriodo(): Promise<void> {
+    if (this.exportando()) return;
+    this.exportando.set(true);
+    try {
+      const escapar = (valor: unknown) => {
+        const texto = String(valor ?? '');
+        const seguro = typeof valor === 'string' && /^[\s]*[=+@-]/.test(texto) ? "'" + texto : texto;
+        return '"' + seguro.replace(/"/g, '""') + '"';
+      };
+      const cuenta = this.cuentaService.cuentas().find((c) => c.id === this.periodo.cuentaId);
+      const divisa = cuenta?.divisa ?? this.authService.usuario()?.divisa ?? 'DOP';
+      const resumen = [
+        ['Período', this.periodo.fechaInicio + ' a ' + this.periodo.fechaFin],
+        ['Frecuencia', this.periodo.tipo],
+        ['Presupuesto inicial', this.periodo.presupuesto],
+        ['Total ingresado', this.totalIngresado()],
+        ['Total de gastos', this.totalGastado()],
+        ['Ahorros y abonos incluidos', this.totalAhorros()],
+        ['Gastos operativos', this.totalGastosOperativos()],
+        ['Balance final', this.saldoDisponible()],
+        ['Moneda', divisa],
+        [],
+        ['Fecha', 'Hora', 'Tipo', 'Descripción', 'Categoría', 'Monto', 'Moneda'],
+      ];
+      const movimientos = this.transaccionesOrdenadas().map((t) => [
+        t.fecha, t.hora, t.tipo, t.descripcion,
+        this.categoriaService.nombrePorId(t.categoriaId), t.monto,
+        t.divisaOrigen ?? divisa,
+      ]);
+      const csv = '\uFEFF' + [...resumen, ...movimientos]
+        .map((fila) => fila.map(escapar).join(',')).join('\r\n');
+      const nombre = 'finzy-periodo-' + this.periodo.fechaInicio + '-' + this.periodo.fechaFin + '.csv';
+      const archivo = new File([csv], nombre, { type: 'text/csv;charset=utf-8' });
+      if (navigator.canShare?.({ files: [archivo] })) {
+        await navigator.share({ files: [archivo], title: 'Historial de período Finzy' });
+      } else {
+        const url = URL.createObjectURL(archivo);
+        const enlace = document.createElement('a');
+        enlace.href = url;
+        enlace.download = nombre;
+        enlace.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch (error: any) {
+      if (error?.name !== 'AbortError') {
+        const toast = await this.toastCtrl.create({
+          message: 'No se pudo exportar el historial del período.',
+          duration: 2500,
+          color: 'danger',
+          position: 'bottom',
+        });
+        await toast.present();
+      }
+    } finally {
+      this.exportando.set(false);
+    }
   }
 
   private async cargarTransacciones(): Promise<void> {

@@ -64,7 +64,7 @@
           <div class="progreso-labels">
             <span>{{ porcentajeUsado() | number:'1.0-0' }}% usado</span>
             <span [style.color]="saldoDisponible() < 0 ? '#eb445a' : '#2dd36f'">
-              {{ saldoDisponible() | appCurrency }} disponible
+              {{ saldoDisponible() | appCurrency:undefined:false }} disponible
             </span>
           </div>
           <div class="progreso-bg">
@@ -79,17 +79,17 @@
           <div class="resumen-col">
             <ion-icon name="wallet-outline" color="primary"></ion-icon>
             <small>Balance Inicial</small>
-            <strong>{{ periodoService.periodoActivo()!.presupuesto | appCurrency }}</strong>
+            <strong>{{ periodoService.periodoActivo()!.presupuesto | appCurrency:undefined:false }}</strong>
           </div>
           <div class="resumen-col">
             <ion-icon name="trending-down-outline" color="danger"></ion-icon>
             <small>Gastado</small>
-            <strong>{{ transaccionService.totalGastadoPeriodo() | appCurrency }}</strong>
+            <strong>{{ transaccionService.totalGastadoPeriodo() | appCurrency:undefined:false }}</strong>
           </div>
           <div class="resumen-col">
             <ion-icon name="trending-up-outline" color="success"></ion-icon>
             <small>Ingresado</small>
-            <strong>{{ transaccionService.totalIngresadoPeriodo() | appCurrency }}</strong>
+            <strong>{{ transaccionService.totalIngresadoPeriodo() | appCurrency:undefined:false }}</strong>
           </div>
         </div>
 
@@ -97,19 +97,61 @@
           <div class="balance-card banco">
             <small>Balance en Banco</small>
             <strong [style.color]="balanceEnBanco() < 0 ? '#eb445a' : 'inherit'">
-              {{ balanceEnBanco() | appCurrency }}
+              {{ balanceEnBanco() | appCurrency:undefined:false }}
             </strong>
             <span class="balance-hint">Inicial + Ingresos − Gastos − Pasivos</span>
           </div>
           <div class="balance-card disponible">
             <small>Balance Disponible</small>
             <strong [style.color]="saldoDisponible() < 0 ? '#eb445a' : '#2dd36f'">
-              {{ saldoDisponible() | appCurrency }}
+              {{ saldoDisponible() | appCurrency:undefined:false }}
             </strong>
             <span class="balance-hint">En Banco − Metas</span>
           </div>
         </div>
 
+        <div class="proyeccion-cierre">
+          <div>
+            <small>Proyección al cierre</small>
+            <p>Si mantienes el ritmo actual de gastos</p>
+          </div>
+          <strong [class.over-limit-text]="(proyeccionCierre() ?? 0) > periodoService.periodoActivo()!.presupuesto">
+            {{ proyeccionCierre() | appCurrency:undefined:false }}
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="section-header category-budget-heading">
+        <div>
+          <h3>Límites por categoría</h3>
+          <p>Controla cuánto quieres gastar en cada área.</p>
+        </div>
+      </div>
+      <div class="category-budget-list">
+        @for (item of presupuestosCategoria(); track item.id) {
+          <button class="category-budget-row" (click)="editarPresupuestoCategoria(item)" [attr.aria-label]="'Editar límite de ' + item.nombre">
+            <span class="category-budget-icon" [style.background]="item.color + '20'" [style.color]="item.color">
+              <ion-icon [name]="item.icono"></ion-icon>
+            </span>
+            <span class="category-budget-main">
+              <span class="category-budget-title">{{ item.nombre }}</span>
+              <span class="category-budget-caption">
+                @if (item.limite === null) { {{ item.gastado | appCurrency:undefined:false }} gastado · Sin límite }
+                @else { {{ item.gastado | appCurrency:undefined:false }} de {{ item.limite | appCurrency:undefined:false }} }
+              </span>
+              @if (item.limite !== null) {
+                <span class="category-budget-track"><span [style.width.%]="item.porcentaje" [class.over-limit]="item.gastado > item.limite"></span></span>
+              }
+            </span>
+            <span class="category-budget-end">
+              @if (item.restante !== null) {
+                <strong [class.over-limit-text]="item.restante < 0">{{ item.restante | appCurrency:undefined:false }}</strong>
+                <small>{{ item.restante < 0 ? 'excedido' : 'restante' }}</small>
+              } @else { <ion-icon name="add-outline"></ion-icon> }
+            </span>
+          </button>
+        }
       </div>
 
     }
@@ -125,8 +167,8 @@
               <p>{{ p.tipo }} · {{ p.fechaInicio | date:'dd/MM' }} – {{ p.fechaFin | date:'dd/MM' }}</p>
             </ion-label>
             <div slot="end" class="historial-end">
-              <span class="historial-gasto">-{{ (p.totalGastado ?? 0) | appCurrency }}</span>
-              <span class="historial-ingreso">+{{ (p.totalIngresado ?? 0) | appCurrency }}</span>
+              <span class="historial-gasto">-{{ (p.totalGastado ?? 0) | appCurrency:undefined:false }}</span>
+              <span class="historial-ingreso">+{{ (p.totalIngresado ?? 0) | appCurrency:undefined:false }}</span>
             </div>
           </ion-item>
         }

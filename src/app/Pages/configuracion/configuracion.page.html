@@ -153,6 +153,16 @@
       </ion-label>
     </ion-item>
 
+    @if (authService.datosInvitadoConservados()) {
+      <ion-item lines="full" class="guest-data-notice">
+        <ion-icon slot="start" name="information-circle-outline" color="warning"></ion-icon>
+        <ion-label>
+          Datos de invitado conservados
+          <p>Encontramos movimientos de una sesión sin cuenta en este dispositivo. Se mantienen guardados y no se mezclaron con esta cuenta.</p>
+        </ion-label>
+      </ion-item>
+    }
+
     @if (authService.esInvitado()) {
       <ion-item button lines="full" (click)="vincularConGoogle()">
         <ion-icon slot="start" size="large" name="logo-google" color="primary"></ion-icon>
@@ -166,6 +176,13 @@
     <ion-item button lines="none" (click)="cerrarSesion()">
       <ion-icon slot="start" size="large" name="log-out-outline" color="danger"></ion-icon>
       <ion-label color="danger">Cerrar sesión</ion-label>
+    </ion-item>
+    <ion-item button lines="none" (click)="exportarMovimientos()">
+      <ion-icon slot="start" size="large" name="download-outline" color="primary"></ion-icon>
+      <ion-label>
+        Exportar movimientos
+        <p>Descarga o comparte tus movimientos en CSV</p>
+      </ion-label>
     </ion-item>
   </ion-card>
 

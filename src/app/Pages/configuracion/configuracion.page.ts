@@ -14,7 +14,7 @@ import {
   walletOutline, cardOutline, businessOutline, phonePortraitOutline,
   briefcaseOutline, homeOutline, carOutline,
   notificationsOutline, pricetagsOutline, chevronForwardOutline, logoGoogle,
-  settingsOutline, refreshOutline,
+  settingsOutline, refreshOutline, downloadOutline,
 } from 'ionicons/icons';
 import { ThemeService } from '../../Core/services/theme.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
@@ -77,7 +77,7 @@ export class ConfiguracionPage {
       walletOutline, cardOutline, businessOutline, phonePortraitOutline,
       briefcaseOutline, homeOutline, carOutline,
       notificationsOutline, pricetagsOutline, chevronForwardOutline, logoGoogle,
-      settingsOutline, refreshOutline,
+      settingsOutline, refreshOutline, downloadOutline,
     });
   }
 
@@ -101,6 +101,17 @@ export class ConfiguracionPage {
       await this.mostrarToast('No se pudieron actualizar las tasas. Revisa tu conexión.', 'danger');
     } finally {
       this.actualizandoTasas = false;
+    }
+  }
+
+  async exportarMovimientos(): Promise<void> {
+    try {
+      await this.transaccionService.exportarCSV();
+      await this.mostrarToast('Exportación lista', 'success');
+    } catch (error: any) {
+      if (error?.name !== 'AbortError') {
+        await this.mostrarToast(error?.message ?? 'No se pudieron exportar los movimientos.', 'danger');
+      }
     }
   }
 

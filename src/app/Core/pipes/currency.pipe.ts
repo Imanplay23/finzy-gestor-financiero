@@ -7,7 +7,7 @@ export class AppCurrencyPipe implements PipeTransform {
   private authService = inject(AuthService);
   private cuentaService = inject(CuentaService);
 
-  transform(value: number | null | undefined, divisaOverride?: string): string {
+  transform(value: number | null | undefined, divisaOverride?: string, abreviar = true): string {
     if (value == null) return '';
     const divisa = divisaOverride
       ?? this.cuentaService.cuentaActiva()?.divisa
@@ -17,10 +17,10 @@ export class AppCurrencyPipe implements PipeTransform {
     const sign = value < 0 ? '-' : '';
     const symbol = this.getSymbol(divisa);
     
-    if (abs >= 1_000_000) {
+    if (abreviar && abs >= 1_000_000) {
       return `${sign}${symbol}${(abs / 1_000_000).toLocaleString('es-DO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`;
     }
-    if (abs >= 10_000) {
+    if (abreviar && abs >= 10_000) {
       return `${sign}${symbol}${(abs / 1_000).toLocaleString('es-DO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}K`;
     }
     return new Intl.NumberFormat('es-DO', {

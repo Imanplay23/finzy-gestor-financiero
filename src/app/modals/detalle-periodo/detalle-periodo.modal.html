@@ -6,6 +6,12 @@
       </ion-button>
     </ion-buttons>
     <ion-title>Periodo cerrado</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="exportarPeriodo()" [disabled]="cargando() || exportando()" aria-label="Exportar historial del periodo">
+        @if (exportando()) { <ion-spinner name="crescent"></ion-spinner> }
+        @else { <ion-icon name="download-outline" slot="icon-only"></ion-icon> }
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -31,14 +37,14 @@
           <ion-icon name="wallet-outline" color="primary"></ion-icon>
           <div>
             <small>Presupuesto</small>
-            <strong>{{ periodo.presupuesto | appCurrency }}</strong>
+            <strong>{{ periodo.presupuesto | appCurrency:undefined:false }}</strong>
           </div>
         </div>
         <div class="resumen-item">
           <ion-icon name="trending-up-outline" color="danger"></ion-icon>
           <div>
             <small>Gastado</small>
-            <strong>{{ totalGastado() | appCurrency }}</strong>
+            <strong>{{ totalGastado() | appCurrency:undefined:false }}</strong>
           </div>
         </div>
         <div class="resumen-item">
@@ -51,7 +57,7 @@
             <strong
               [style.color]="saldoDisponible() < 0 ? 'var(--ion-color-danger)' : 'var(--ion-color-success)'"
             >
-              {{ saldoDisponible() | appCurrency }}
+              {{ saldoDisponible() | appCurrency:undefined:false }}
             </strong>
           </div>
         </div>
@@ -65,7 +71,7 @@
         ></ion-icon>
         <span
           >Ingresos adicionales:
-          <strong>{{ totalIngresado() | appCurrency }}</strong></span
+          <strong>{{ totalIngresado() | appCurrency:undefined:false }}</strong></span
         >
       </div>
       }
@@ -117,7 +123,7 @@
             >{{ item.porcentaje | number:'1.0-0' }}% del total</small
           >
         </div>
-        <strong class="top-monto">{{ item.monto | appCurrency }}</strong>
+        <strong class="top-monto">{{ item.monto | appCurrency:undefined:false }}</strong>
       </div>
       }
     </ion-card-content>
@@ -163,15 +169,37 @@
           class="top-monto"
           [style.color]="item.tipo === 'meta' ? 'var(--ion-color-success)' : 'var(--ion-color-primary)'"
         >
-          {{ item.monto | appCurrency }}
+          {{ item.monto | appCurrency:undefined:false }}
         </strong>
       </div>
       }
       <div class="ahorro-total">
         <span>Total ahorrado / abonado</span>
-        <strong>{{ totalAhorros() | appCurrency }}</strong>
+        <strong>{{ totalAhorros() | appCurrency:undefined:false }}</strong>
       </div>
     </ion-card-content>
+  </ion-card>
+  <ion-card class="movimientos-card">
+    <ion-card-header>
+      <ion-card-title>Movimientos del período</ion-card-title>
+    </ion-card-header>
+    @if (transaccionesOrdenadas().length > 0) {
+      <ion-list>
+        @for (movimiento of transaccionesOrdenadas(); track movimiento.id) {
+          <ion-item lines="inset">
+            <ion-label>
+              <h2>{{ movimiento.descripcion }}</h2>
+              <p>{{ movimiento.fecha | fechaDominicana }} · {{ movimiento.hora }} · {{ categoriaService.nombrePorId(movimiento.categoriaId) }}</p>
+            </ion-label>
+            <ion-note slot="end" [color]="movimiento.tipo === 'ingreso' ? 'success' : 'danger'">
+              {{ movimiento.tipo === 'ingreso' ? '+' : '−' }}{{ movimiento.monto | appCurrency:undefined:false }}
+            </ion-note>
+          </ion-item>
+        }
+      </ion-list>
+    } @else {
+      <ion-card-content class="empty-transactions">No hay movimientos registrados en este período.</ion-card-content>
+    }
   </ion-card>
   } }
 </ion-content>

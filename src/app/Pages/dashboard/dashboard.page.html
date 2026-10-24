@@ -16,8 +16,9 @@
 
   <!-- Bienvenida -->
   <div class="hero-card">
-    <p class="hero-label">Bienvenido</p>
+    <p class="hero-label">Tu resumen financiero</p>
     <h2 class="hero-name">{{ authService.displayName() }}</h2>
+    <p class="hero-subtitle">Un vistazo claro a tu dinero, cuenta por cuenta.</p>
   </div>
 
   <!-- Selector de cuenta -->
@@ -30,9 +31,11 @@
     <ion-card-content>
       <div class="cuenta-chips">
         @for (c of cuentaService.cuentas(); track c.id) {
-          <div
+          <button type="button"
             class="cuenta-chip"
             [class.active]="cuentaService.cuentaActiva()?.id === c.id"
+            [attr.aria-pressed]="cuentaService.cuentaActiva()?.id === c.id"
+            [attr.aria-label]="'Seleccionar ' + c.nombre + ', saldo ' + (c.saldo ?? 0) + ' ' + c.divisa"
             [style.--chip-color]="c.color"
             (click)="seleccionarCuenta(c)">
             <ion-icon [name]="c.icono + '-outline'"></ion-icon>
@@ -41,7 +44,7 @@
               <span class="cuenta-chip-saldo">{{ (c.saldo ?? 0) | appCurrency:c.divisa }}</span>
               <span class="cuenta-chip-divisa">{{ c.divisa ?? 'DOP' }}</span>
             </div>
-          </div>
+          </button>
         }
       </div>
     </ion-card-content>

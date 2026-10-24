@@ -7,9 +7,12 @@
 }
 
 .hero-card {
-  text-align: center;
-  padding: 28px 16px 20px;
-  margin-bottom: 8px;
+  text-align: left;
+  padding: 20px 18px 18px;
+  margin: 4px 0 14px;
+  border-radius: 20px;
+  border: 1px solid var(--ion-border-color);
+  background: linear-gradient(135deg, rgba(var(--ion-color-primary-rgb), .12), var(--ion-card-background) 72%);
 
   .hero-label {
     font-size: 13px;
@@ -21,7 +24,7 @@
   }
 
   .hero-name {
-    font-size: 32px;
+    font-size: 26px;
     font-weight: 900;
     letter-spacing: -1px;
     margin: 0 0 4px;
@@ -29,6 +32,12 @@
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+  }
+
+  .hero-subtitle {
+    margin: 6px 0 0;
+    color: var(--ion-color-medium);
+    font-size: 13px;
   }
 }
 
@@ -67,6 +76,9 @@
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.2s ease;
+  font: inherit;
+  text-align: left;
+  appearance: none;
 
   ion-icon {
     font-size: 16px;

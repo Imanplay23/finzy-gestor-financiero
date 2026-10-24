@@ -39,6 +39,7 @@ export class AuthService {
   readonly displayName = signal<string>('Usuario');
   readonly email = signal<string>('');
   readonly esInvitado = signal(false);
+  readonly datosInvitadoConservados = signal(false);
 
   private _uid: string | null = null;
 
@@ -62,8 +63,10 @@ export class AuthService {
    */
   private async procesarUsuario(firebaseUser: User | null): Promise<void> {
     if (firebaseUser) {
+      if (!this.guestStorage.hasData()) this.datosInvitadoConservados.set(false);
       this._uid = firebaseUser.uid;
       const esAnon = firebaseUser.isAnonymous;
+      if (esAnon) this.datosInvitadoConservados.set(false);
 
       const { usuario, esNuevo } = await this.cargarOCrearUsuario(firebaseUser);
       console.log('[procesarUsuario] uid=', firebaseUser.uid, 'esAnon=', esAnon, 'esNuevo=', esNuevo, 'hasData=', this.guestStorage.hasData());
@@ -79,11 +82,17 @@ export class AuthService {
         if (esNuevo) {
           try {
             await this.migrationService.migrate(firebaseUser.uid);
+            this.guestStorage.clear();
+            this.datosInvitadoConservados.set(false);
           } catch (e) {
             console.error('Error al migrar datos de invitado:', e);
+            this.datosInvitadoConservados.set(true);
           }
+        } else {
+          this.datosInvitadoConservados.set(true);
         }
-        this.guestStorage.clear();
+        // Si la cuenta ya existía, conservamos el almacenamiento local. La
+        // app no mezcla datos de dos usuarios ni descarta registros sin avisar.
       }
 
       this.esInvitado.set(esAnon);
@@ -94,6 +103,7 @@ export class AuthService {
       this.usuario.set(usuario);
     } else {
       this._uid = null;
+      this.datosInvitadoConservados.set(false);
       this.esInvitado.set(false);
       this.displayName.set('Usuario');
       this.email.set('');
@@ -154,8 +164,8 @@ export class AuthService {
       // Si en cambio el uid CAMBIÓ (nos pasamos a una cuenta de Google que ya
       // existía, vía signInWithCredential dentro de vincularOIniciarSesion),
       // NO llamamos a procesarUsuario acá: signInWithCredential sí dispara
-      // onAuthStateChanged por sí solo, y ese listener ya descarta los datos
-      // de invitado sin migrarlos (mismo código de procesarUsuario). Llamarlo
+      // onAuthStateChanged por sí solo. Los datos locales se conservan para
+      // evitar una pérdida silenciosa al entrar en una cuenta existente. Llamarlo
       // también acá lo ejecutaría DOS VECES para el mismo login — disparando
       // cuentaService.iniciar() dos veces sin desuscribirse entre medio (dos
       // listeners de Firestore en paralelo, cada uno con su propio
@@ -163,10 +173,12 @@ export class AuthService {
       // Principal" duplicada.
       try {
         await this.migrationService.migrate(uidAntes);
+        this.guestStorage.clear();
+        this.datosInvitadoConservados.set(false);
       } catch (e) {
         console.error('Error al migrar datos de invitado:', e);
+        this.datosInvitadoConservados.set(true);
       }
-      this.guestStorage.clear();
       await this.procesarUsuario(usuarioDespues);
     }
 

@@ -139,6 +139,9 @@
             <ion-item-option color="primary" (click)="editar(t)">
               <ion-icon slot="icon-only" name="create-outline"></ion-icon>
             </ion-item-option>
+            <ion-item-option color="tertiary" aria-label="Usar movimiento como plantilla" (click)="usarComoPlantilla(t)">
+              <ion-icon slot="icon-only" name="copy-outline"></ion-icon>
+            </ion-item-option>
           </ion-item-options>
           <ion-item-options side="end">
             <ion-item-option color="danger" (click)="eliminar(t)">
@@ -171,6 +174,9 @@
           <ion-item-options side="start">
             <ion-item-option color="primary" (click)="editar(t)">
               <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+            </ion-item-option>
+            <ion-item-option color="tertiary" aria-label="Usar movimiento como plantilla" (click)="usarComoPlantilla(t)">
+              <ion-icon slot="icon-only" name="copy-outline"></ion-icon>
             </ion-item-option>
           </ion-item-options>
           <ion-item-options side="end">

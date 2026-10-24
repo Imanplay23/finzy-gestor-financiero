@@ -9,6 +9,8 @@ export interface Periodo {
   fechaInicio: string;
   fechaFin: string;
   presupuesto: number;
+  /** Límites opcionales por categoría para este periodo. */
+  presupuestosCategoria?: Record<string, number>;
   activo: boolean;
   totalGastado?: number;
   totalIngresado?: number;

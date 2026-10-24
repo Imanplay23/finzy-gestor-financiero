@@ -150,7 +150,23 @@ export class PeriodoService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/periodos/${periodoId}`);
-    updateDoc(ref, { presupuesto }).catch((e) => console.error('Error al actualizar presupuesto:', e));
+    await updateDoc(ref, { presupuesto });
+  }
+
+  async actualizarPresupuestoCategoria(periodo: Periodo, categoriaId: string, monto: number | null): Promise<void> {
+    const presupuestos = { ...(periodo.presupuestosCategoria ?? {}) };
+    if (monto === null) delete presupuestos[categoriaId];
+    else presupuestos[categoriaId] = monto;
+
+    if (this.authService.esInvitado()) {
+      this.guestStorage.update('periodos', periodo.id, { presupuestosCategoria: presupuestos });
+      this.periodoActivo.set({ ...periodo, presupuestosCategoria: presupuestos });
+      return;
+    }
+
+    const uid = this.authService.uid!;
+    const ref = doc(this.firestore, `usuarios/${uid}/periodos/${periodo.id}`);
+    await updateDoc(ref, { presupuestosCategoria: presupuestos });
   }
 
   /**
@@ -164,10 +180,12 @@ export class PeriodoService {
       const periodos = this.guestStorage.getAll<Periodo>('periodos');
       for (const p of periodos) {
         const factor = factorPorCuenta[p.cuentaId] ?? 1;
+        const presupuestosCategoria = this.convertirPresupuestosCategoria(p.presupuestosCategoria ?? {}, factor);
         this.guestStorage.update('periodos', p.id, {
           presupuesto: round((p.presupuesto ?? 0) * factor),
           totalGastado: round((p.totalGastado ?? 0) * factor),
           totalIngresado: round((p.totalIngresado ?? 0) * factor),
+          presupuestosCategoria,
         });
       }
       if (this.cuentaIdActual) this.refrescarPeriodoLocal(this.cuentaIdActual);
@@ -182,10 +200,14 @@ export class PeriodoService {
     snap.docs.forEach(d => {
       const data = d.data();
       const factor = factorPorCuenta[data['cuentaId']] ?? 1;
+      const presupuestosCategoria = this.convertirPresupuestosCategoria(
+        (data['presupuestosCategoria'] ?? {}) as Record<string, number>, factor,
+      );
       batch.update(d.ref, {
         presupuesto: round((data['presupuesto'] ?? 0) * factor),
         totalGastado: round((data['totalGastado'] ?? 0) * factor),
         totalIngresado: round((data['totalIngresado'] ?? 0) * factor),
+        presupuestosCategoria,
       });
     });
     await batch.commit();
@@ -194,6 +216,12 @@ export class PeriodoService {
   porcentajeGastado(gastado: number, presupuesto: number): number {
     if (presupuesto <= 0) return 0;
     return Math.min((gastado / presupuesto) * 100, 100);
+  }
+
+  private convertirPresupuestosCategoria(presupuestos: Record<string, number>, factor: number): Record<string, number> {
+    const convertidos: Record<string, number> = {};
+    for (const [id, monto] of Object.entries(presupuestos)) convertidos[id] = round(monto * factor);
+    return convertidos;
   }
 
   private refrescarPeriodoLocal(cuentaId: string): void {

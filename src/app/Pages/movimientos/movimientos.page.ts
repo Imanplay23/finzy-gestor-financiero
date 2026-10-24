@@ -42,6 +42,7 @@ import {
   receiptOutline,
   arrowForwardOutline,
   trendingUpOutline,
+  copyOutline,
   helpCircleOutline,
 } from 'ionicons/icons';
 import { TransaccionService } from '../../Core/services/transaccion.service';
@@ -195,6 +196,7 @@ export class MovimientosPage {
       arrowForwardOutline,
       trendingUpOutline,
       helpCircleOutline,
+      copyOutline,
     });
   }
 
@@ -309,6 +311,21 @@ export class MovimientosPage {
     if (data?.guardado) {
       await this.toast(t.tipo === 'gasto' ? 'Gasto actualizado' : 'Ingreso actualizado', 'success');
     }
+  }
+
+  async usarComoPlantilla(t: Transaccion): Promise<void> {
+    const periodo = this.periodoService.periodoActivo();
+    if (!periodo) {
+      await this.toast('Crea un periodo activo antes de registrar movimientos.', 'warning');
+      return;
+    }
+    const modal = await this.modalCtrl.create({
+      component: NuevoGastoModal,
+      componentProps: { tipo: t.tipo, periodoId: periodo.id, plantilla: t },
+      breakpoints: [0, 0.85, 1],
+      initialBreakpoint: 0.85,
+    });
+    await modal.present();
   }
 
   async eliminar(t: Transaccion): Promise<void> {

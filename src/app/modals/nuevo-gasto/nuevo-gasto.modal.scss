@@ -48,3 +48,35 @@
   letter-spacing: 0.2px;
   margin: 0 0 8px;
 }
+
+.voice-entry {
+  padding: 12px 16px 14px;
+  border-bottom: 1px solid var(--ion-border-color);
+  background: rgba(var(--ion-color-primary-rgb), .035);
+
+  ion-button {
+    --border-radius: 12px;
+    margin: 0;
+    font-weight: 700;
+  }
+  p {
+    margin: 8px 2px 0;
+    color: var(--ion-color-medium);
+    font-size: 11px;
+    line-height: 1.45;
+    text-align: center;
+  }
+  .voice-unavailable { color: var(--ion-color-warning-shade); }
+  .voice-privacy { font-size: 10px; }
+}
+
+.voice-result {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), .2);
+  border-radius: 10px;
+  background: var(--ion-card-background);
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: center;
+}

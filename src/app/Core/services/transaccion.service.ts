@@ -9,6 +9,7 @@ import { Transaccion } from '../models';
 import { AuthService } from './auth.service';
 import { CuentaService } from './cuenta.service';
 import { GuestStorageService } from './guest-storage.service';
+import { CategoriaService } from './categoria.service';
 
 const MAX_ELIMINADOS = 20;
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -19,6 +20,7 @@ export class TransaccionService {
   private authService = inject(AuthService);
   private cuentaService = inject(CuentaService);
   private guestStorage = inject(GuestStorageService);
+  private categoriaService = inject(CategoriaService);
 
   private _transacciones = signal<Transaccion[]>([]);
   private _eliminados = signal<Transaccion[]>([]);
@@ -179,7 +181,7 @@ export class TransaccionService {
     // Id generado en el cliente (sin red): no bloqueamos la UI esperando el
     // ack del servidor, que offline no llega hasta reconectar.
     const nuevaRef = doc(ref);
-    setDoc(nuevaRef, nueva).catch((e) => console.error('Error al guardar transacción:', e));
+    await setDoc(nuevaRef, nueva);
     return nuevaRef.id;
   }
 
@@ -195,7 +197,7 @@ export class TransaccionService {
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/transacciones/${transaccion.id}`);
     const { id, ...datos } = transaccion;
-    updateDoc(ref, datos).catch((e) => console.error('Error al editar transacción:', e));
+    await updateDoc(ref, datos);
   }
 
   async eliminar(id: string): Promise<void> {
@@ -208,7 +210,7 @@ export class TransaccionService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/transacciones/${id}`);
-    updateDoc(ref, { eliminado: true }).catch((e) => console.error('Error al eliminar transacción:', e));
+    await updateDoc(ref, { eliminado: true });
   }
 
   async restaurar(id: string): Promise<void> {
@@ -221,7 +223,7 @@ export class TransaccionService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/transacciones/${id}`);
-    updateDoc(ref, { eliminado: false }).catch((e) => console.error('Error al restaurar transacción:', e));
+    await updateDoc(ref, { eliminado: false });
   }
 
   /**
@@ -260,6 +262,43 @@ export class TransaccionService {
     const ampm = h >= 12 ? 'PM' : 'AM';
     const h12 = h % 12 || 12;
     return `${h12}:${m} ${ampm}`;
+  }
+
+  async exportarCSV(): Promise<void> {
+    let datos: Transaccion[];
+    if (this.authService.esInvitado()) {
+      datos = this.guestStorage.getAll<Transaccion>('transacciones');
+    } else {
+      const uid = this.authService.uid;
+      if (!uid) throw new Error('Inicia sesión para exportar tus movimientos.');
+      const ref = collection(this.firestore, `usuarios/${uid}/transacciones`);
+      const snap = await getDocs(ref);
+      datos = snap.docs.map((d) => ({ ...d.data(), id: d.id }) as Transaccion);
+    }
+
+    const cuentas = new Map(this.cuentaService.cuentas().map((c) => [c.id, c.nombre]));
+    const encabezados = ['Fecha', 'Hora', 'Tipo', 'Descripción', 'Categoría', 'Monto', 'Moneda', 'Cuenta', 'Periodo'];
+    const escapar = (valor: unknown) => `"${String(valor ?? '').replace(/"/g, '""')}"`;
+    const filas = datos.filter((t) => !t.eliminado).map((t) => [
+      t.fecha, t.hora, t.tipo, t.descripcion, this.categoriaService.nombrePorId(t.categoriaId), t.monto,
+      t.divisaOrigen ?? this.cuentaService.cuentas().find((c) => c.id === t.cuentaId)?.divisa ?? '',
+      cuentas.get(t.cuentaId) ?? t.cuentaId, t.periodoId,
+    ]);
+    const csv = '\uFEFF' + [encabezados, ...filas].map((fila) => fila.map(escapar).join(',')).join('\r\n');
+    const nombre = `finzy-movimientos-${new Date().toISOString().slice(0, 10)}.csv`;
+    const archivo = new File([csv], nombre, { type: 'text/csv;charset=utf-8' });
+
+    if (navigator.canShare?.({ files: [archivo] })) {
+      await navigator.share({ files: [archivo], title: 'Exportación de Finzy' });
+      return;
+    }
+
+    const url = URL.createObjectURL(archivo);
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = nombre;
+    enlace.click();
+    URL.revokeObjectURL(url);
   }
 
   horaInputA12h(horaInput: string): string {
