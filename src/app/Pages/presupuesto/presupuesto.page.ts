@@ -78,9 +78,11 @@ export class PresupuestoPage {
 
   porcentajeUsado = computed(() => {
     const periodo = this.periodoService.periodoActivo();
-    if (!periodo || periodo.presupuesto === 0) return 0;
+    if (!periodo) return 0;
+    const disponible = periodo.presupuesto + this.transaccionService.totalIngresadoPeriodo();
+    if (disponible <= 0) return 0;
     return Math.min(
-      (this.transaccionService.totalGastadoPeriodo() / periodo.presupuesto) * 100,
+      (this.transaccionService.totalGastadoPeriodo() / disponible) * 100,
       100,
     );
   });

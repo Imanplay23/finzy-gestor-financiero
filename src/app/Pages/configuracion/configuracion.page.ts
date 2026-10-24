@@ -106,8 +106,13 @@ export class ConfiguracionPage {
 
   async exportarMovimientos(): Promise<void> {
     try {
-      await this.transaccionService.exportarCSV();
-      await this.mostrarToast('Exportación lista', 'success');
+      const resultado = await this.transaccionService.exportarCSV();
+      await this.mostrarToast(
+        resultado === 'compartido'
+          ? 'Elige una app o ubicación para guardar el archivo CSV.'
+          : 'CSV descargado. Búscalo en la carpeta Descargas.',
+        'success',
+      );
     } catch (error: any) {
       if (error?.name !== 'AbortError') {
         await this.mostrarToast(error?.message ?? 'No se pudieron exportar los movimientos.', 'danger');
@@ -160,7 +165,6 @@ export class ConfiguracionPage {
   }
 
   async reprogramarNotificaciones(): Promise<void> {
-    this.notificationService.resetearAlertas();
     try {
       const concedido = await this.notificationService.init();
       if (concedido) {

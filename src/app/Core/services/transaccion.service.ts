@@ -264,7 +264,7 @@ export class TransaccionService {
     return `${h12}:${m} ${ampm}`;
   }
 
-  async exportarCSV(): Promise<void> {
+  async exportarCSV(): Promise<'compartido' | 'descargado'> {
     let datos: Transaccion[];
     if (this.authService.esInvitado()) {
       datos = this.guestStorage.getAll<Transaccion>('transacciones');
@@ -290,7 +290,7 @@ export class TransaccionService {
 
     if (navigator.canShare?.({ files: [archivo] })) {
       await navigator.share({ files: [archivo], title: 'Exportación de Finzy' });
-      return;
+      return 'compartido';
     }
 
     const url = URL.createObjectURL(archivo);
@@ -299,6 +299,7 @@ export class TransaccionService {
     enlace.download = nombre;
     enlace.click();
     URL.revokeObjectURL(url);
+    return 'descargado';
   }
 
   horaInputA12h(horaInput: string): string {
