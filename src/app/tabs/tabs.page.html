@@ -1,25 +1,46 @@
-<ion-tabs>
-  <ion-tab-bar slot="bottom">
+<div class="app-shell">
+  <aside class="desktop-sidebar" aria-label="Navegación principal">
+    <a class="brand" routerLink="/tabs/dashboard" aria-label="Finzy, inicio">
+      <img src="assets/icon/logo.png" alt="" />
+      <span><strong>Finzy</strong><small>Tu dinero bajo control</small></span>
+    </a>
 
-    <ion-tab-button tab="dashboard">
-      <ion-icon name="home-outline" aria-hidden="true"></ion-icon>
-      <ion-label>Inicio</ion-label>
-    </ion-tab-button>
+    <p class="nav-caption">ESPACIO PERSONAL</p>
+    <nav class="desktop-nav">
+      <a routerLink="/tabs/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <ion-icon name="home-outline" aria-hidden="true"></ion-icon><span>Inicio</span>
+      </a>
+      <a routerLink="/tabs/movimientos" routerLinkActive="active">
+        <ion-icon name="swap-horizontal-outline" aria-hidden="true"></ion-icon><span>Movimientos</span>
+      </a>
+      <a routerLink="/tabs/presupuesto" routerLinkActive="active">
+        <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon><span>Presupuesto</span>
+      </a>
+      <a routerLink="/tabs/estadisticas" routerLinkActive="active">
+        <ion-icon name="bar-chart-outline" aria-hidden="true"></ion-icon><span>Estadísticas</span>
+      </a>
+      <a routerLink="/tabs/configuracion" routerLinkActive="active">
+        <ion-icon name="settings-outline" aria-hidden="true"></ion-icon><span>Configuración</span>
+      </a>
+    </nav>
+  </aside>
 
-    <ion-tab-button tab="movimientos">
-      <ion-icon name="swap-horizontal-outline" aria-hidden="true"></ion-icon>
-      <ion-label>Movimientos</ion-label>
-    </ion-tab-button>
+  <main class="app-main">
+    <ion-router-outlet></ion-router-outlet>
 
-    <ion-tab-button tab="presupuesto">
-      <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>
-      <ion-label>Presupuesto</ion-label>
-    </ion-tab-button>
-
-    <ion-tab-button tab="estadisticas">
-      <ion-icon name="bar-chart-outline" aria-hidden="true"></ion-icon>
-      <ion-label>Estadísticas</ion-label>
-    </ion-tab-button>
-
-  </ion-tab-bar>
-</ion-tabs>
+    <nav class="mobile-nav" aria-label="Navegación principal">
+      <a routerLink="/tabs/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <ion-icon name="home-outline" aria-hidden="true"></ion-icon><span>Inicio</span>
+      </a>
+      <a routerLink="/tabs/movimientos" routerLinkActive="active">
+        <ion-icon name="swap-horizontal-outline" aria-hidden="true"></ion-icon><span>Movimientos</span>
+      </a>
+      <a routerLink="/tabs/presupuesto" routerLinkActive="active">
+        <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon><span>Presupuesto</span>
+      </a>
+      <a routerLink="/tabs/estadisticas" routerLinkActive="active">
+        <ion-icon name="bar-chart-outline" aria-hidden="true"></ion-icon><span>Estadísticas</span>
+      </a>
+    </nav>
+  </main>
+</div>

@@ -1,11 +1,11 @@
-# Finzy — Aplicación Móvil de Gestión Financiera Personal
+# Finzy — Gestión Financiera Personal para Android y Web
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Ionic](https://img.shields.io/badge/Ionic-v8-blue)](https://ionicframework.com)
 [![Angular](https://img.shields.io/badge/Angular-v21-red)](https://angular.io)
 [![Firebase](https://img.shields.io/badge/Firebase-Firestore-orange)](https://firebase.google.com)
 
-**Finzy** es una aplicación móvil de gestión financiera personal diseñada para el contexto dominicano. Permite registrar, analizar y controlar gastos personales de forma intuitiva, sin conexión a internet y sin depender de instituciones bancarias.
+**Finzy** es una aplicación de gestión financiera personal diseñada para el contexto dominicano. Comparte la misma base de código entre Android y navegador, con navegación móvil en teléfonos y un menú lateral en pantallas grandes.
 
 ---
 
@@ -20,6 +20,7 @@
 - **Control de pasivos** — Registra y abona deudas
 - **Alertas de presupuesto** — Notificaciones locales sin servidor
 - **Validación contable** — Modelo basado en partida doble
+- **Diseño adaptable** — Navegación optimizada para teléfonos y computadoras
 
 ---
 
@@ -57,22 +58,7 @@ npm install
 
 ### 3. Configurar Firebase
 
-Copia el archivo `.env.example` a `.env` y completa con tus credenciales:
-
-```bash
-cp .env.example .env
-```
-
-Luego edita `.env` con tu configuración de Firebase:
-
-```
-VITE_FIREBASE_API_KEY=your_api_key
-VITE_FIREBASE_AUTH_DOMAIN=your_app.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your_project_id
-VITE_FIREBASE_STORAGE_BUCKET=your_storage_bucket
-VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-VITE_FIREBASE_APP_ID=your_app_id
-```
+La configuración por entorno se encuentra en `src/environments/environment.ts` y `src/environments/environment.prod.ts`. Para conectar otro proyecto Firebase, actualiza esos archivos y las reglas de Firestore. En Firebase Authentication, agrega los dominios web publicados a **Dominios autorizados** para que Google Login funcione en navegador.
 
 ### 4. Ejecutar en desarrollo
 
@@ -81,6 +67,28 @@ npm start
 ```
 
 La aplicación se abrirá en el navegador en `http://localhost:4200`
+
+## 🌐 Usar y publicar la versión web
+
+El servidor de desarrollo permite abrir Finzy en un navegador de teléfono o computadora:
+
+```bash
+npm start
+```
+
+Para generar el sitio listo para hosting:
+
+```bash
+npm run build
+```
+
+Angular genera los archivos en `www/`. Firebase Hosting ya está configurado en `firebase.json` para servir esa carpeta y redirigir las rutas de la aplicación a `index.html`. Con Firebase CLI instalado y autenticado, puedes publicar solo el sitio web con:
+
+```bash
+firebase deploy --only hosting
+```
+
+Antes del primer despliegue, confirma el proyecto seleccionado con `firebase use` y agrega el dominio publicado a los dominios autorizados de Firebase Authentication. El despliegue web no publica una nueva versión Android.
 
 ---
 

@@ -1,23 +1,22 @@
 import { Component } from '@angular/core';
-import {
-  IonTabs,
-  IonTabBar,
-  IonTabButton,
-  IonIcon,
-  IonLabel,
-} from '@ionic/angular/standalone';
+import { IonIcon, IonRouterOutlet } from '@ionic/angular/standalone';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { addIcons } from 'ionicons';
 import {
   homeOutline, home,
   swapHorizontalOutline,
   walletOutline, wallet,
   barChartOutline, barChart,
+  settingsOutline,
 } from 'ionicons/icons';
 
 @Component({
   selector: 'app-tabs',
   templateUrl: 'tabs.page.html',
-  imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel],
+  styleUrl: 'tabs.page.scss',
+  imports: [
+    IonIcon, IonRouterOutlet, RouterLink, RouterLinkActive,
+  ],
 })
 export class TabsPage {
   constructor() {
@@ -26,6 +25,7 @@ export class TabsPage {
       swapHorizontalOutline,
       walletOutline, wallet,
       barChartOutline, barChart,
+      settingsOutline,
     });
   }
 }

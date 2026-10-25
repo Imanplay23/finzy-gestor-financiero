@@ -65,7 +65,7 @@ export class ConfiguracionPage {
     { valor: 'COP', label: 'Peso colombiano (COP)' },
   ];
 
-  readonly version = '1.0.0';
+  readonly version = '1.3.0';
 
   // displayName y email se leen directamente de authService.displayName() y authService.email() en el template
 

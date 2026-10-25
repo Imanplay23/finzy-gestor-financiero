@@ -95,6 +95,13 @@ h1, h2, h3, h4, h5, h6 {
 // ── FONDO ─────────────────────────────────────────────────────
 ion-content { --background: var(--ion-background-color); }
 
+@media (min-width: 1200px) {
+  ion-content::part(scroll) {
+    max-width: 1480px;
+    margin-inline: auto;
+  }
+}
+
 // ── TOOLBAR ───────────────────────────────────────────────────
 ion-toolbar {
   --background:   var(--ion-toolbar-background);

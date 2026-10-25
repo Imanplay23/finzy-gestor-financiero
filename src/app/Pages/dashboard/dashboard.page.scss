@@ -6,6 +6,10 @@
   vertical-align: middle;
 }
 
+@media (min-width: 768px) {
+  .settings-access { display: none; }
+}
+
 .hero-card {
   text-align: left;
   padding: 20px 18px 18px;

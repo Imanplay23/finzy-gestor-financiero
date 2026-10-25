@@ -17,6 +17,7 @@ import { TransaccionService } from '../../Core/services/transaccion.service';
 import { PeriodoService } from '../../Core/services/periodo.service';
 import { CategoriaService } from '../../Core/services/categoria.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
+import { AuthService } from '../../Core/services/auth.service';
 import { ThemeService } from '../../Core/services/theme.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 
@@ -37,6 +38,7 @@ export class EstadisticasPage {
   periodoService = inject(PeriodoService);
   categoriaService = inject(CategoriaService);
   cuentaService = inject(CuentaService);
+  authService = inject(AuthService);
   themeService = inject(ThemeService);
 
   segmento = signal< SegmentValue| undefined | 'cuenta' | 'general'>('cuenta');
@@ -110,8 +112,8 @@ export class EstadisticasPage {
     this.ahorrosAbonosAgrupado().reduce((a, x) => a + x.monto, 0)
   );
 
-  // Donut chart para gastos reales (compacto: menor tamaño pero info legible
-  // gracias al total central, % en cada corte y leyenda con montos)
+  // La leyenda presenta las categorías; dejamos los segmentos limpios para
+  // evitar que sus porcentajes se amontonen con la dona en pantallas pequeñas.
   chartOptions = computed(() => {
     const oscuro = this.themeService.darkMode();
     const items = this.gastosRealesPorCategoria();
@@ -119,11 +121,12 @@ export class EstadisticasPage {
       series: items.map((c) => c.monto),
       chart: {
         type: 'donut' as const,
-        height: 200,
+        height: 280,
         background: 'transparent',
         animations: { enabled: true },
       },
       labels: items.map((c) => c.nombre),
+      tooltip: { y: { formatter: (valor: number) => this.formatearMonto(valor) } },
       colors: items.map((c) => c.color),
       legend: {
         position: 'bottom' as const,
@@ -133,10 +136,7 @@ export class EstadisticasPage {
         itemMargin: { horizontal: 6, vertical: 2 },
       },
       dataLabels: {
-        enabled: true,
-        formatter: (v: number) => `${v.toFixed(0)}%`,
-        style: { fontSize: '11px', fontWeight: 600 },
-        dropShadow: { enabled: false },
+        enabled: false,
       },
       plotOptions: {
         pie: {
@@ -148,8 +148,9 @@ export class EstadisticasPage {
                 show: true,
                 label: 'Total',
                 color: oscuro ? '#fff' : '#1a1a1a',
-                formatter: (w: any) =>
-                  w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0).toFixed(0),
+                formatter: (w: any) => this.formatearMonto(
+                  w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0),
+                ),
               },
             },
           },
@@ -160,7 +161,7 @@ export class EstadisticasPage {
     };
   });
 
-  // Donut chart para ahorros (metas) y abonos (pasivos), mismo estilo compacto
+  // Donut para ahorros y abonos con la misma separación y legibilidad.
   ahorrosAbonosChartOptions = computed(() => {
     const oscuro = this.themeService.darkMode();
     const items = this.ahorrosAbonosAgrupado();
@@ -168,11 +169,12 @@ export class EstadisticasPage {
       series: items.map((c) => c.monto),
       chart: {
         type: 'donut' as const,
-        height: 200,
+        height: 280,
         background: 'transparent',
         animations: { enabled: true },
       },
       labels: items.map((c) => c.nombre),
+      tooltip: { y: { formatter: (valor: number) => this.formatearMonto(valor) } },
       colors: items.map((c) => c.color),
       legend: {
         position: 'bottom' as const,
@@ -182,10 +184,7 @@ export class EstadisticasPage {
         itemMargin: { horizontal: 6, vertical: 2 },
       },
       dataLabels: {
-        enabled: true,
-        formatter: (v: number) => `${v.toFixed(0)}%`,
-        style: { fontSize: '11px', fontWeight: 600 },
-        dropShadow: { enabled: false },
+        enabled: false,
       },
       plotOptions: {
         pie: {
@@ -197,8 +196,9 @@ export class EstadisticasPage {
                 show: true,
                 label: 'Total',
                 color: oscuro ? '#fff' : '#1a1a1a',
-                formatter: (w: any) =>
-                  w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0).toFixed(0),
+                formatter: (w: any) => this.formatearMonto(
+                  w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0),
+                ),
               },
             },
           },
@@ -292,5 +292,17 @@ export class EstadisticasPage {
   private formatMes(fechaInicio: string): string {
     const d = new Date(fechaInicio);
     return d.toLocaleDateString('es-DO', { month: 'short', year: '2-digit' });
+  }
+
+  private formatearMonto(valor: number): string {
+    const divisa = this.cuentaService.cuentaActiva()?.divisa
+      ?? this.authService.usuario()?.divisa
+      ?? 'DOP';
+    return new Intl.NumberFormat('es-DO', {
+      style: 'currency',
+      currency: divisa,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(valor);
   }
 }
