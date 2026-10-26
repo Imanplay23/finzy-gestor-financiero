@@ -3,6 +3,18 @@ import { authGuard } from './Core/guards/auth.guard';
 
 export const routes: Routes = [
   {
+    path: 'preguntas-frecuentes',
+    loadComponent: () => import('./Pages/ayuda/faq.page').then((m) => m.FaqPage),
+  },
+  {
+    path: 'privacidad',
+    loadComponent: () => import('./Pages/ayuda/privacidad.page').then((m) => m.PrivacidadPage),
+  },
+  {
+    path: 'eliminar-cuenta',
+    loadComponent: () => import('./Pages/ayuda/eliminar-cuenta.page').then((m) => m.EliminarCuentaPage),
+  },
+  {
     path: 'login',
     loadComponent: () => import('./Pages/login/login.page').then((m) => m.LoginPage),
   },

@@ -9,6 +9,9 @@ import {
   linkWithCredential,
   signInAnonymously,
   signOut,
+  deleteUser,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   onAuthStateChanged,
   User,
 } from '@angular/fire/auth';
@@ -18,6 +21,10 @@ import {
   setDoc,
   getDoc,
   getDocFromCache,
+  getDocsFromServer,
+  collection,
+  writeBatch,
+  deleteDoc,
   updateDoc,
 } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
@@ -112,7 +119,7 @@ export class AuthService {
     this.cargando.set(false);
   }
 
-  async loginConGoogle(): Promise<void> {
+  async loginConGoogle(redirigir = true): Promise<void> {
     try {
       if (Capacitor.isNativePlatform()) {
         // En nativo, signInWithPopup no funciona dentro del WebView.
@@ -130,7 +137,7 @@ export class AuthService {
       } else {
         await signInWithPopup(this.auth, new GoogleAuthProvider());
       }
-      this.router.navigate(['/tabs/dashboard']);
+      if (redirigir) this.router.navigate(['/tabs/dashboard']);
     } catch (e) {
       console.error('Error al iniciar sesión con Google:', e);
       throw e;
@@ -248,6 +255,46 @@ export class AuthService {
     }
     await signOut(this.auth);
     this.router.navigate(['/login']);
+  }
+
+  /** Elimina los documentos del usuario y su identidad de Firebase Authentication. */
+  async eliminarCuentaCompleta(): Promise<void> {
+    const user = this.auth.currentUser;
+    if (!user) throw new Error('Inicia sesión para eliminar tu cuenta.');
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      throw new Error('Necesitas conexión a internet para eliminar tu cuenta y sus datos.');
+    }
+
+    // Firebase exige autenticación reciente para borrar una cuenta Google.
+    if (!user.isAnonymous && user.providerData.some((p) => p.providerId === 'google.com')) {
+      if (Capacitor.isNativePlatform()) {
+        const result = await FirebaseAuthentication.signInWithGoogle();
+        const idToken = result.credential?.idToken;
+        if (!idToken) throw new Error('No se pudo verificar tu cuenta de Google.');
+        await reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken));
+      } else {
+        await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      }
+    }
+
+    const uid = user.uid;
+    const collections = ['categorias', 'cuentas', 'periodos', 'transacciones', 'traspasos', 'metas', 'pasivos'];
+    for (const name of collections) {
+      const snapshot = await getDocsFromServer(collection(this.firestore, `usuarios/${uid}/${name}`));
+      for (let start = 0; start < snapshot.docs.length; start += 450) {
+        const batch = writeBatch(this.firestore);
+        snapshot.docs.slice(start, start + 450).forEach((item) => batch.delete(item.ref));
+        await batch.commit();
+      }
+    }
+
+    await deleteDoc(doc(this.firestore, `usuarios/${uid}`));
+    await deleteUser(user);
+    if (Capacitor.isNativePlatform()) {
+      await FirebaseAuthentication.signOut().catch(() => undefined);
+    }
+    if (user.isAnonymous) this.guestStorage.clear();
+    await this.router.navigate(['/login']);
   }
 
   private async cargarOCrearUsuario(

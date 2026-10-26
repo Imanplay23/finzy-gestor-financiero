@@ -7,6 +7,7 @@ import {
   IonItemSliding, IonItemOptions, IonItemOption,
   IonNote, IonSelect, IonSelectOption, IonButtons, IonBackButton } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
+import { RouterLink } from '@angular/router';
 import {
   moonOutline, sunnyOutline, calendarOutline, cashOutline,
   personCircleOutline, logOutOutline, informationCircleOutline,
@@ -15,6 +16,7 @@ import {
   briefcaseOutline, homeOutline, carOutline,
   notificationsOutline, pricetagsOutline, chevronForwardOutline, logoGoogle,
   settingsOutline, refreshOutline, downloadOutline,
+  helpCircleOutline, shieldCheckmarkOutline,
 } from 'ionicons/icons';
 import { ThemeService } from '../../Core/services/theme.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
@@ -34,7 +36,7 @@ import { Cuenta } from '../../Core/models';
   selector: 'app-configuracion',
   templateUrl: 'configuracion.page.html',
   styleUrls: ['configuracion.page.scss'],
-  imports: [IonBackButton, IonButtons, 
+  imports: [RouterLink, IonBackButton, IonButtons, 
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonCard, IonCardHeader, IonCardTitle,
     IonItem, IonLabel, IonIcon, IonToggle,
@@ -78,6 +80,7 @@ export class ConfiguracionPage {
       briefcaseOutline, homeOutline, carOutline,
       notificationsOutline, pricetagsOutline, chevronForwardOutline, logoGoogle,
       settingsOutline, refreshOutline, downloadOutline,
+      helpCircleOutline, shieldCheckmarkOutline,
     });
   }
 
@@ -253,6 +256,34 @@ export class ConfiguracionPage {
           text: 'Cerrar sesión',
           role: 'destructive',
           handler: () => this.authService.cerrarSesion(),
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  async confirmarEliminarCuenta(): Promise<void> {
+    const alert = await this.alertCtrl.create({
+      header: 'Eliminar cuenta y datos',
+      message: 'Se eliminarán permanentemente tu perfil y los datos financieros sincronizados. Esta acción no se puede deshacer.',
+      inputs: [{ name: 'confirmacion', type: 'text', placeholder: 'Escribe ELIMINAR' }],
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Eliminar definitivamente', role: 'destructive',
+          handler: async (data) => {
+            if (data.confirmacion?.trim().toUpperCase() !== 'ELIMINAR') {
+              await this.mostrarToast('Escribe ELIMINAR para confirmar.', 'warning');
+              return false;
+            }
+            try {
+              await this.authService.eliminarCuentaCompleta();
+            } catch (error: any) {
+              await this.mostrarToast(error?.message ?? 'No se pudo eliminar la cuenta.', 'danger');
+              return false;
+            }
+            return true;
+          },
         },
       ],
     });

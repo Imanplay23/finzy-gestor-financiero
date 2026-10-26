@@ -33,7 +33,7 @@
     "@capgo/capacitor-speech-recognition": "^8.4.4",
     "@ionic/angular": "^8.0.0",
     "apexcharts": "^5.15.2",
-    "firebase": "^12.16.0",
+    "firebase": "^12.19.0",
     "ionicons": "^7.0.0",
     "ng-apexcharts": "^2.4.0",
     "rxjs": "~7.8.0",

@@ -5,6 +5,8 @@ import { NotificationService } from './Core/services/notification.service';
 import { AuthService } from './Core/services/auth.service';
 import { TransaccionService } from './Core/services/transaccion.service';
 import { ThemeService } from './Core/services/theme.service';
+import { initializeApp } from 'firebase/app';
+import { getAnalytics } from "firebase/analytics";
 
 @Component({
   selector: 'app-root',
