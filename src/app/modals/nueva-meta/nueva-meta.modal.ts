@@ -10,6 +10,8 @@ import { closeOutline, saveOutline } from 'ionicons/icons';
 import { MetaService } from '../../Core/services/meta.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
 import { MetaAhorro } from '../../Core/models';
+import { VoiceDictationComponent } from '../../shared/voice-dictation/voice-dictation.component';
+import { cleanVoiceName, extractVoiceAmount, extractVoiceDate } from '../../shared/voice-dictation/voice-finance.parser';
 
 @Component({
   selector: 'app-nueva-meta-modal',
@@ -18,7 +20,7 @@ import { MetaAhorro } from '../../Core/models';
   imports: [
     FormsModule,
     IonHeader, IonToolbar, IonTitle, IonContent,
-    IonButtons, IonButton, IonItem, IonLabel, IonInput, IonIcon, IonCard,
+    IonButtons, IonButton, IonItem, IonLabel, IonInput, IonIcon, IonCard, VoiceDictationComponent,
   ],
 })
 export class NuevaMetaModal implements OnInit {
@@ -52,6 +54,21 @@ export class NuevaMetaModal implements OnInit {
 
   cancelar(): void {
     this.modalCtrl.dismiss();
+  }
+
+  aplicarDictado(texto: string): void {
+    const nombre = cleanVoiceName(texto);
+    const monto = extractVoiceAmount(texto);
+    const fecha = extractVoiceDate(texto);
+    if (nombre) this.nombre = nombre;
+    if (monto !== null) this.montoObjetivo = monto;
+    if (fecha && fecha >= this.hoy) this.fechaLimite = fecha;
+    const faltantes = [
+      ...(monto === null ? ['No detecté el monto objetivo'] : []),
+      ...(!fecha ? ['selecciona la fecha límite'] : []),
+    ];
+    if (fecha && fecha < this.hoy) void this.error('La fecha reconocida ya pasó. Elige una fecha futura para la meta.');
+    else if (faltantes.length) void this.error(`${faltantes.join(' y ')} antes de guardar.`);
   }
 
   async guardar(): Promise<void> {

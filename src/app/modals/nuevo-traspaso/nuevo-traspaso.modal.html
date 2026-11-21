@@ -79,6 +79,12 @@
       </ion-select>
     </ion-item>
 
+    <app-voice-dictation
+      label="Dictar traspaso"
+      hint="Di el monto y los nombres de las cuentas: “mueve 500 desde Efectivo hacia Ahorros”. Revisa antes de confirmar."
+      (transcript)="aplicarDictado($event)">
+    </app-voice-dictation>
+
     <ion-item lines="full">
       <ion-label position="stacked">
         Monto {{ cuentaOrigen?.divisa ? '(' + cuentaOrigen!.divisa + ')' : '' }}

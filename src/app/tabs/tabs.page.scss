@@ -62,9 +62,11 @@
     ion-icon { font-size: 19px; }
     &:hover { background: rgba(var(--ion-color-primary-rgb), .07); }
     &.active {
-      background: rgba(var(--ion-color-primary-rgb), .12);
+      background: rgba(var(--color-accent-rgb), .14);
       color: var(--ion-color-primary);
       font-weight: 700;
+      box-shadow: inset 3px 0 var(--color-accent);
+      ion-icon { color: var(--color-accent); }
     }
   }
 }
@@ -109,9 +111,14 @@
     font-size: var(--type-caption);
     font-weight: 600;
     text-decoration: none;
+    border-radius: 12px;
 
     ion-icon { font-size: 21px; }
-    &.active { color: var(--ion-color-primary); }
+    &.active {
+      color: var(--ion-color-primary);
+      background: rgba(var(--color-accent-rgb), .12);
+      ion-icon { color: var(--color-accent); }
+    }
   }
 }
 

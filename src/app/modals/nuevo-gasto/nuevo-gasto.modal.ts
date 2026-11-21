@@ -91,6 +91,8 @@ export class NuevoGastoModal implements OnInit {
     return this.tipo === 'gasto' ? 'Agregar gasto' : 'Agregar ingreso';
   }
 
+  get etiquetaDictado(): string { return this.tipo === 'gasto' ? 'Dictar gasto' : 'Dictar ingreso'; }
+
   constructor() {
     addIcons({ saveOutline, closeOutline, micOutline, stopCircleOutline });
   }
@@ -151,7 +153,7 @@ export class NuevoGastoModal implements OnInit {
     reconocimiento.onerror = (evento) => {
       this.grabandoVoz = false;
       void this.error(evento.error === 'not-allowed'
-        ? 'Activa el permiso del micrófono para dictar un gasto.'
+        ? 'Activa el permiso del micrófono para dictar este movimiento.'
         : 'No se entendió el audio. Inténtalo de nuevo o escribe el movimiento.');
     };
     reconocimiento.onend = () => { this.grabandoVoz = false; };
@@ -170,7 +172,7 @@ export class NuevoGastoModal implements OnInit {
     try {
       const permisos = await SpeechRecognition.requestPermissions();
       if (permisos.speechRecognition !== 'granted') {
-        throw new Error('Activa el permiso del micrófono para dictar un gasto.');
+        throw new Error('Activa el permiso del micrófono para dictar este movimiento.');
       }
       const { available } = await SpeechRecognition.available();
       if (!available) throw new Error('El reconocimiento de voz no está disponible en este dispositivo.');
@@ -204,11 +206,12 @@ export class NuevoGastoModal implements OnInit {
     const normalizada = this.normalizar(transcripcion);
     const importe = this.extraerMonto(normalizada);
     if (importe !== null) this.monto = importe;
-    const palabrasNumero = 'cero|un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veintiuno|veintidos|veintitres|veinticuatro|veinticinco|veintiseis|veintisiete|veintiocho|veintinueve|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento|doscientos|trescientos|cuatrocientos|quinientos|seiscientos|setecientos|ochocientos|novecientos|mil|y';
+    const palabrasNumero = 'cero|un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veintiuno|veintidos|veintitres|veinticuatro|veinticinco|veintiseis|veintisiete|veintiocho|veintinueve|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento|doscientos|trescientos|cuatrocientos|quinientos|seiscientos|setecientos|ochocientos|novecientos|mil';
+    const fraseMontoEnPalabras = new RegExp('\\b(?:' + palabrasNumero + ')(?:\\s+(?:y\\s+)?(?:' + palabrasNumero + '))*\\b', 'g');
     const descripcionLimpia = normalizada
-      .replace(/^(?:por favor[, ]*)?(?:gaste|compre|pague|registre)\s+/, '')
+      .replace(/^(?:por favor[, ]*)?(?:gaste|compre|pague|registre|recibi|ingrese|cobre|anota|registra)\s+/, '')
       .replace(/(?:\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)/, ' ')
-      .replace(new RegExp('\\b(?:' + palabrasNumero + ')\\b', 'g'), ' ')
+      .replace(fraseMontoEnPalabras, ' ')
       .replace(/\b(?:pesos?|dolares?|euros?|dops?|usd|eur)\b/g, ' ')
       .replace(/^(?:en|de|por)\s+/, '')
       .replace(/\s+/g, ' ')
@@ -227,7 +230,7 @@ export class NuevoGastoModal implements OnInit {
       await this.guardar();
     } else {
       const aviso = importe === null
-        ? 'Oí el gasto, pero no detecté el monto. Revísalo y completa los datos.'
+        ? `Oí el ${this.tipo}, pero no detecté el monto. Revísalo y completa los datos.`
         : 'No pude asignar una categoría con seguridad. Revisa el formulario antes de guardar.';
       await this.error(aviso);
     }
@@ -247,6 +250,10 @@ export class NuevoGastoModal implements OnInit {
       ocio: ['cine', 'juego', 'concierto', 'salida', 'entretenimiento'],
       salud: ['farmacia', 'medicina', 'medico', 'doctor', 'consulta', 'hospital'],
       educacion: ['colegio', 'escuela', 'universidad', 'libro', 'curso', 'matricula'],
+      nomina: ['sueldo', 'salario', 'nomina', 'pago de trabajo'],
+      honorarios: ['honorarios', 'cliente', 'servicio profesional', 'consultoria', 'freelance'],
+      negocio: ['venta', 'negocio', 'pedido', 'producto'],
+      transferencia: ['transferencia', 'transferi', 'deposito'],
     };
     for (const [nombre, palabras] of Object.entries(alias)) {
       if (!palabras.some((palabra) => texto.includes(palabra))) continue;

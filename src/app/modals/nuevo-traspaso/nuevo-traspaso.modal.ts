@@ -13,6 +13,8 @@ import { TraspasoService } from '../../Core/services/traspaso.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
 import { ExchangeRateService } from '../../Core/services/exchange-rate.service';
 import { Cuenta } from '../../Core/models';
+import { VoiceDictationComponent } from '../../shared/voice-dictation/voice-dictation.component';
+import { extractVoiceAmount, normalizeVoiceText } from '../../shared/voice-dictation/voice-finance.parser';
 
 @Component({
   selector: 'app-nuevo-traspaso-modal',
@@ -22,7 +24,7 @@ import { Cuenta } from '../../Core/models';
     FormsModule, DecimalPipe,
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput,
-    IonSelect, IonSelectOption, IonIcon, IonCard, IonCardContent, IonNote,
+    IonSelect, IonSelectOption, IonIcon, IonCard, IonCardContent, IonNote, VoiceDictationComponent,
   ],
 })
 export class NuevoTraspasoModal implements OnInit {
@@ -81,6 +83,40 @@ export class NuevoTraspasoModal implements OnInit {
 
   async onMontoChange(): Promise<void> {
     this.recalcularConvertido();
+  }
+
+  async aplicarDictado(texto: string): Promise<void> {
+    const monto = extractVoiceAmount(texto);
+    if (monto !== null) { this.monto = monto; this.recalcularConvertido(); }
+
+    const frase = normalizeVoiceText(texto);
+    const candidatas = this.cuentaService.cuentas()
+      .map((cuenta) => ({ cuenta, nombre: normalizeVoiceText(cuenta.nombre), posicion: frase.indexOf(normalizeVoiceText(cuenta.nombre)) }))
+      .filter((item) => item.nombre.length > 1 && item.posicion >= 0);
+    const coincidencias = candidatas
+      .filter((item) => !candidatas.some((otra) => otra.cuenta.id !== item.cuenta.id
+        && otra.nombre.length > item.nombre.length && otra.posicion === item.posicion))
+      .sort((a, b) => a.posicion - b.posicion)
+      .map((item) => item.cuenta);
+    const desde = coincidencias.find((cuenta) => {
+      const pos = frase.indexOf(normalizeVoiceText(cuenta.nombre));
+      return /\b(?:de|desde)\s*$/.test(frase.slice(Math.max(0, pos - 16), pos));
+    });
+    const hacia = coincidencias.find((cuenta) => {
+      const pos = frase.indexOf(normalizeVoiceText(cuenta.nombre));
+      return /\b(?:a|hacia|para)\s*$/.test(frase.slice(Math.max(0, pos - 16), pos));
+    });
+    const primera = desde ?? coincidencias[0];
+    const segunda = hacia ?? coincidencias.find((cuenta) => cuenta.id !== primera?.id);
+    if (primera) this.cuentaOrigenId = primera.id;
+    if (segunda) this.cuentaDestinoId = segunda.id;
+    if (!desde && !hacia && coincidencias.length >= 2) {
+      this.cuentaOrigenId = coincidencias[0].id;
+      this.cuentaDestinoId = coincidencias[1].id;
+    }
+    if (primera || segunda) await this.onCuentasChange();
+    if (monto === null) await this.error('No detecté el monto. Completa ese dato antes de guardar.');
+    else if (!primera || !segunda) await this.error('Monto reconocido. Selecciona o confirma las cuentas de origen y destino.');
   }
 
   private async cargarTasa(): Promise<void> {

@@ -1,0 +1,31 @@
+:host { display: block; }
+
+.voice-entry {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ion-border-color);
+  background: rgba(var(--ion-color-primary-rgb), 0.035);
+
+  ion-button { --border-radius: 12px; margin: 0; font-weight: 700; }
+  p {
+    margin: 8px 2px 0;
+    color: var(--ion-color-medium);
+    font-size: var(--type-caption);
+    line-height: 1.45;
+    text-align: center;
+  }
+  .voice-message { color: var(--ion-color-warning-shade); }
+  .voice-error { color: var(--ion-color-danger); }
+}
+
+.voice-result {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), .2);
+  border-radius: 10px;
+  background: var(--ion-card-background);
+  color: var(--ion-text-color);
+  font-size: var(--type-caption);
+  line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

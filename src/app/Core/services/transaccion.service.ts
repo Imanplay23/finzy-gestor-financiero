@@ -76,6 +76,16 @@ export class TransaccionService {
     return mapa;
   });
 
+  /** Categorías comparables con límites: no cuenta aportes a metas ni abonos. */
+  readonly gastosOperativosPorCategoria = computed(() => {
+    const mapa: Record<string, number> = {};
+    for (const t of this.gastosPeriodoActivo()) {
+      if (t.refTipo) continue;
+      mapa[t.categoriaId] = (mapa[t.categoriaId] ?? 0) + t.monto;
+    }
+    return mapa;
+  });
+
   readonly totalTodasCuentas = computed(() =>
     this._transacciones()
       .filter((t) => t.tipo === 'gasto' && !t.eliminado)

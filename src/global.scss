@@ -26,22 +26,30 @@
   --line-height-body: 1.5;
   --line-height-heading: 1.2;
 
-  // Paleta oficial de marca (icono + splash): teal/esmeralda sobre azul marino.
-  --ion-color-primary:        #14B8A6;
-  --ion-color-primary-rgb:    20, 184, 166;
-  --ion-color-primary-shade:  #109c8d;
-  --ion-color-primary-tint:   #3fc7b8;
+  // Nueva identidad Finzy: azul marino, dorado y fondo cálido claro.
+  --ion-color-primary:        #0B2545;
+  --ion-color-primary-rgb:    11, 37, 69;
+  --ion-color-primary-shade:  #071A32;
+  --ion-color-primary-tint:   #244365;
+  --ion-color-primary-contrast: #FFFFFF;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
 
   --color-success: #2dd36f;
   --color-success-rgb: 45, 211, 111;
   --color-danger:  #eb445a;
   --color-danger-rgb: 235, 68, 90;
-  --color-warning: #ffc409;
-  --color-warning-rgb: 255, 196, 9;
+  --color-warning: #C9A227;
+  --color-warning-rgb: 201, 162, 39;
+  --ion-color-warning: #C9A227;
+  --ion-color-warning-rgb: 201, 162, 39;
+  --ion-color-warning-shade: #806414;
+  --ion-color-warning-tint: #D1AF45;
+  --ion-color-warning-contrast: #1A2433;
+  --ion-color-warning-contrast-rgb: 26, 36, 51;
 
   // Acento = extremo más profundo del degradé del propio ícono de la app
-  --color-accent:     #0EA5B0;
-  --color-accent-rgb: 14, 165, 176;
+  --color-accent:     #C9A227;
+  --color-accent-rgb: 201, 162, 39;
   // Azul marino del splash — cierre de los degradés "vibrantes" y fondos oscuros de marca
   --color-navy:       #14213D;
   --color-navy-rgb:   20, 33, 61;
@@ -58,10 +66,10 @@
   --shadow-glow-accent:  0 8px 24px rgba(var(--color-accent-rgb), 0.28);
 
   // Gradientes de marca, derivados del ícono/splash oficiales de Finzy
-  --gradient-primary: linear-gradient(135deg, #14B8A6 0%, #0EA5B0 100%);
-  --gradient-vibrant: linear-gradient(135deg, #14B8A6 0%, #0EA5B0 55%, #14213D 100%);
-  --gradient-success: linear-gradient(135deg, #2dd36f 0%, #0ac2ba 100%);
-  --gradient-warning: linear-gradient(135deg, #ffc409 0%, #ff8a3d 100%);
+  --gradient-primary: linear-gradient(135deg, #0B2545 0%, #163A5F 100%);
+  --gradient-vibrant: linear-gradient(105deg, #0B2545 0%, #163A5F 38%, #C9A227 76%, #DEC76F 100%);
+  --gradient-success: linear-gradient(135deg, #2dd36f 0%, #1f9d62 100%);
+  --gradient-warning: linear-gradient(135deg, #C9A227 0%, #E0BD55 100%);
   --gradient-danger:  linear-gradient(135deg, #eb445a 0%, #ff6b9d 100%);
 
   --picker-icon-filter: invert(0.4);
@@ -69,32 +77,53 @@
 
 // ── MODO CLARO ────────────────────────────────────────────────
 :root:not(.ion-palette-dark) {
-  --ion-background-color:     #F0F2FA;
-  --ion-background-color-rgb: 240, 242, 250;
-  --ion-text-color:           #0F1123;
-  --ion-text-color-rgb:       15, 17, 35;
-  --ion-color-medium:         #7A7F9A;
+  --ion-background-color:     #F7F7F5;
+  --ion-background-color-rgb: 247, 247, 245;
+  --ion-text-color:           #1A2433;
+  --ion-text-color-rgb:       26, 36, 51;
+  --ion-color-medium:         #697586;
   --ion-card-background:      #FFFFFF;
   --ion-item-background:      #FFFFFF;
   --ion-toolbar-background:   #FFFFFF;
-  --ion-border-color:         #E8EAF4;
+  --ion-border-color:         #E6E5DF;
   --picker-icon-filter:       invert(0.4);
   --logo-filter:              none;
 }
 
 // ── MODO OSCURO ───────────────────────────────────────────────
 .ion-palette-dark {
-  --ion-background-color:     #0D0E1A;
-  --ion-background-color-rgb: 13, 14, 26;
-  --ion-text-color:           #E8EAFF;
-  --ion-text-color-rgb:       232, 234, 255;
-  --ion-color-medium:         #6B6F8A;
-  --ion-card-background:      #161828;
-  --ion-item-background:      #161828;
-  --ion-toolbar-background:   #111220;
-  --ion-border-color:         #252740;
-  --picker-icon-filter:       invert(1);
-  --logo-filter:              brightness(0) invert(1);
+  // En oscuro, el primario aclara para conservar contraste; las acciones
+  // mantienen un azul más profundo y el dorado queda como acento puntual.
+  --ion-color-primary: #8FB2D8;
+  --ion-color-primary-rgb: 143, 178, 216;
+  --ion-color-primary-shade: #7394B8;
+  --ion-color-primary-tint: #A6C2E2;
+  --ion-color-primary-contrast: #102033;
+  --ion-color-primary-contrast-rgb: 16, 32, 51;
+  --ion-color-warning: #E0BF56;
+  --ion-color-warning-rgb: 224, 191, 86;
+  --ion-color-warning-shade: #E0BF56;
+  --ion-color-warning-tint: #E9D07D;
+  --ion-color-warning-contrast: #18212B;
+  --ion-color-warning-contrast-rgb: 24, 33, 43;
+  --color-warning: #E0BF56;
+  --color-warning-rgb: 224, 191, 86;
+  --color-accent: #E0BF56;
+  --color-accent-rgb: 224, 191, 86;
+  --gradient-primary: linear-gradient(135deg, #24476D 0%, #365F89 100%);
+  --gradient-vibrant: linear-gradient(105deg, #24476D 0%, #365F89 38%, #D0AF4D 76%, #E7CE77 100%);
+  --gradient-warning: linear-gradient(135deg, #D3B24E 0%, #E5C76A 100%);
+  --ion-background-color:     #111922;
+  --ion-background-color-rgb: 17, 25, 34;
+  --ion-text-color:           #E8EEF5;
+  --ion-text-color-rgb:       232, 238, 245;
+  --ion-color-medium:         #A6B1BF;
+  --ion-card-background:      #1B2633;
+  --ion-item-background:      #1B2633;
+  --ion-toolbar-background:   #151F2A;
+  --ion-border-color:         #2D3947;
+  --picker-icon-filter: invert(1);
+  --logo-filter: brightness(0) invert(1);
 }
 
 // ── TIPOGRAFÍA ────────────────────────────────────────────────
@@ -162,8 +191,8 @@ ion-header ion-toolbar:first-of-type {
     right: 0;
     bottom: 0;
     height: 3px;
-    background: var(--gradient-primary);
-    opacity: 0.85;
+    background: var(--gradient-vibrant);
+    opacity: 1;
   }
 }
 
@@ -178,12 +207,26 @@ ion-header ion-toolbar:first-of-type {
   flex-shrink: 0;
   border-radius: var(--radius-sm);
   background: var(--gradient-primary);
+  border: 1px solid rgba(var(--color-accent-rgb), 0.72);
   margin-right: 10px;
 
   ion-icon {
     font-size: 16px;
-    color: #fff;
+    color: var(--color-accent);
   }
+}
+
+ion-segment-button {
+  --indicator-color: var(--color-accent);
+  --color-checked: var(--ion-color-primary);
+}
+
+ion-fab-button {
+  --background: var(--gradient-primary);
+  --color: var(--color-accent);
+  --box-shadow: 0 7px 20px rgba(var(--color-accent-rgb), 0.26);
+  border: 1px solid rgba(var(--color-accent-rgb), 0.78);
+  border-radius: 50%;
 }
 
 // ── CARDS ─────────────────────────────────────────────────────

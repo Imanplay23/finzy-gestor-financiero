@@ -12,6 +12,8 @@ import { PasivoService } from '../../Core/services/pasivo.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
 import { AuthService } from '../../Core/services/auth.service';
 import { Pasivo, Divisa } from '../../Core/models';
+import { VoiceDictationComponent } from '../../shared/voice-dictation/voice-dictation.component';
+import { cleanVoiceName, extractVoiceAmount, extractVoiceDate } from '../../shared/voice-dictation/voice-finance.parser';
 
 @Component({
   selector: 'app-nuevo-pasivo-modal',
@@ -21,7 +23,7 @@ import { Pasivo, Divisa } from '../../Core/models';
     FormsModule,
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput, IonIcon, IonCard,
-    IonSelect, IonSelectOption,
+    IonSelect, IonSelectOption, VoiceDictationComponent,
   ],
 })
 export class NuevoPasivoModal implements OnInit {
@@ -71,6 +73,21 @@ export class NuevoPasivoModal implements OnInit {
 
   cancelar(): void {
     this.modalCtrl.dismiss();
+  }
+
+  aplicarDictado(texto: string): void {
+    const nombre = cleanVoiceName(texto);
+    const monto = extractVoiceAmount(texto);
+    const fecha = extractVoiceDate(texto);
+    if (nombre) this.descripcion = nombre;
+    if (monto !== null) this.montoTotal = monto;
+    if (fecha && fecha >= this.hoy) this.fechaVencimiento = fecha;
+    const faltantes = [
+      ...(monto === null ? ['No detecté el monto total'] : []),
+      ...(!fecha ? ['selecciona la fecha de vencimiento'] : []),
+    ];
+    if (fecha && fecha < this.hoy) void this.error('La fecha reconocida ya pasó. Elige un vencimiento futuro.');
+    else if (faltantes.length) void this.error(`${faltantes.join(' y ')} antes de guardar.`);
   }
 
   async guardar(): Promise<void> {

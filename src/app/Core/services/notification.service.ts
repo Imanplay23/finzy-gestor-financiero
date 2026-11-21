@@ -39,7 +39,7 @@ export class NotificationService {
       this.periodoService.periodoActivo();
       this.transaccionService.totalGastadoPeriodo();
       this.transaccionService.totalIngresadoPeriodo();
-      this.transaccionService.gastosPorCategoria();
+      this.transaccionService.gastosOperativosPorCategoria();
       const metas = this.metaService.metas();
       const pasivos = this.pasivoService.pasivos();
       if (!this.notificacionesHabilitadas) return;
@@ -86,34 +86,46 @@ export class NotificationService {
     const total = this.transaccionService.totalGastadoPeriodo();
     const porcentaje = (total / baseDisponible) * 100;
     const clave = this.claveAlerta('periodo', periodo.id);
+    if (porcentaje < 80) {
+      this.limpiarNotificado(clave + ':80');
+      this.limpiarNotificado(clave + ':100');
+      return;
+    }
+    if (porcentaje < 100) this.limpiarNotificado(clave + ':100');
 
     if (porcentaje >= 100) {
       this.marcarNotificado(clave + ':80');
       await this.notificarUnaVez(clave + ':100', '🚨 Presupuesto agotado',
-        'Los gastos alcanzaron el presupuesto disponible del período.', 'presupuesto_100');
+        'Las salidas de dinero alcanzaron el disponible del periodo, incluyendo los ingresos registrados.', 'presupuesto_100');
     } else if (porcentaje >= 80) {
       await this.notificarUnaVez(clave + ':80', '⚠️ Casi sin presupuesto',
-        `Has utilizado el ${porcentaje.toFixed(0)}% del dinero disponible del período.`, 'presupuesto_80');
+        `Las salidas utilizaron el ${porcentaje.toFixed(0)}% del disponible, incluyendo tus ingresos.`, 'presupuesto_80');
     }
   }
 
   private async verificarLimitesCategoria(): Promise<void> {
     const periodo = this.periodoService.periodoActivo();
     if (!periodo) return;
-    const gastado = this.transaccionService.gastosPorCategoria();
+    const gastado = this.transaccionService.gastosOperativosPorCategoria();
     for (const [categoriaId, limite] of Object.entries(periodo.presupuestosCategoria ?? {})) {
       if (limite <= 0) continue;
       const porcentaje = ((gastado[categoriaId] ?? 0) / limite) * 100;
       const categoria = this.categoriaService.nombrePorId(categoriaId);
-      const clave = this.claveAlerta('categoria', periodo.id + ':' + categoriaId);
+      const clave = this.claveAlerta('categoria', periodo.id + ':' + categoriaId + ':' + limite);
+      if (porcentaje < 80) {
+        this.limpiarNotificado(clave + ':80');
+        this.limpiarNotificado(clave + ':100');
+        continue;
+      }
+      if (porcentaje < 100) this.limpiarNotificado(clave + ':100');
       if (porcentaje >= 100) {
         this.marcarNotificado(clave + ':80');
         await this.notificarUnaVez(clave + ':100', '🔴 Límite de categoría superado',
-          `Has gastado ${porcentaje.toFixed(0)}% del límite de ${categoria}.`,
+          `Has gastado ${porcentaje.toFixed(0)}% del límite de ${categoria}, contando solo gastos de esa categoría.`,
           'categoria_100', { categoriaId });
       } else if (porcentaje >= 80) {
         await this.notificarUnaVez(clave + ':80', '🟠 Límite de categoría cerca',
-          `Has utilizado el ${porcentaje.toFixed(0)}% del límite de ${categoria}.`,
+          `Has utilizado el ${porcentaje.toFixed(0)}% del límite de ${categoria}, contando solo gastos de esa categoría.`,
           'categoria_80', { categoriaId });
       }
     }
@@ -148,6 +160,10 @@ export class NotificationService {
 
   private marcarNotificado(clave: string): void {
     try { localStorage.setItem(clave, '1'); } catch { /* Continúa sin deduplicación persistente. */ }
+  }
+
+  private limpiarNotificado(clave: string): void {
+    try { localStorage.removeItem(clave); } catch { /* Continúa sin deduplicación persistente. */ }
   }
 
   private idEstable(valor: string): number {

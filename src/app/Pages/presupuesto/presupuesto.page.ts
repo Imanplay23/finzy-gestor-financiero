@@ -135,11 +135,58 @@ export class PresupuestoPage {
     const periodo = this.periodoService.periodoActivo();
     if (!periodo) return null;
     const inicio = new Date(`${periodo.fechaInicio}T00:00:00`).getTime();
-    const fin = new Date(`${periodo.fechaFin}T23:59:59`).getTime();
-    const hoy = Date.now();
-    const diasTotal = Math.max(1, Math.ceil((fin - inicio) / 86_400_000) + 1);
-    const diasUsados = Math.max(1, Math.min(diasTotal, Math.ceil((hoy - inicio) / 86_400_000) + 1));
-    return (this.transaccionService.totalGastadoOperativo() / diasUsados) * diasTotal;
+    const fin = new Date(`${periodo.fechaFin}T00:00:00`).getTime();
+    if (!Number.isFinite(inicio) || !Number.isFinite(fin) || fin < inicio) return null;
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const diasTotal = Math.floor((fin - inicio) / 86_400_000) + 1;
+    if (hoy.getTime() < inicio) return 0;
+    const diasUsados = Math.min(diasTotal, Math.floor((Math.min(hoy.getTime(), fin) - inicio) / 86_400_000) + 1);
+    return Math.round((this.transaccionService.totalGastadoOperativo() / diasUsados) * diasTotal * 100) / 100;
+  });
+
+  ritmoDiarioGasto = computed(() => {
+    const periodo = this.periodoService.periodoActivo();
+    if (!periodo) return 0;
+    const inicio = new Date(`${periodo.fechaInicio}T00:00:00`).getTime();
+    const fin = new Date(`${periodo.fechaFin}T00:00:00`).getTime();
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    if (!Number.isFinite(inicio) || !Number.isFinite(fin) || hoy.getTime() < inicio) return 0;
+    const dias = Math.max(1, Math.floor((Math.min(hoy.getTime(), fin) - inicio) / 86_400_000) + 1);
+    return this.transaccionService.totalGastadoOperativo() / dias;
+  });
+
+  diasRestantesPeriodo = computed(() => {
+    const periodo = this.periodoService.periodoActivo();
+    if (!periodo) return 0;
+    const fin = new Date(`${periodo.fechaFin}T00:00:00`);
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    return Math.max(0, Math.ceil((fin.getTime() - hoy.getTime()) / 86_400_000));
+  });
+
+  contextoCierrePeriodo = computed(() => {
+    const periodo = this.periodoService.periodoActivo();
+    if (!periodo) return '';
+    const fin = new Date(`${periodo.fechaFin}T00:00:00`).getTime();
+    if (!Number.isFinite(fin)) return 'Fecha de cierre no disponible';
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const diferencia = Math.ceil((fin - hoy.getTime()) / 86_400_000);
+    if (diferencia < 0) return `El periodo terminó hace ${Math.abs(diferencia)} ${Math.abs(diferencia) === 1 ? 'día' : 'días'}`;
+    if (diferencia === 0) return 'El periodo cierra hoy';
+    return `Quedan ${diferencia} ${diferencia === 1 ? 'día' : 'días'}`;
+  });
+
+  disponibleProyectado = computed(() => {
+    const periodo = this.periodoService.periodoActivo();
+    const proyeccion = this.proyeccionCierre();
+    if (!periodo || proyeccion === null) return null;
+    return periodo.presupuesto + this.transaccionService.totalIngresadoPeriodo()
+      - proyeccion
+      - this.transaccionService.totalAportadoMetas()
+      - this.transaccionService.totalAbonadoPasivos();
   });
 
   constructor() {

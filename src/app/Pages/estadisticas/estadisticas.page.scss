@@ -19,9 +19,9 @@
 }
 
 .resumen-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px 10px;
 }
 
 .resumen-item {
@@ -43,8 +43,41 @@
     display: block;
   }
 
-  strong { font-size: 14px; font-weight: 700; }
+  strong { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
 }
+
+.donut-chart { display: block; width: 100%; min-height: 350px; }
+
+.general-summary-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ion-border-color);
+  color: var(--ion-color-medium);
+  font-size: 12px;
+
+  .resumen-item { flex-direction: row; text-align: left; align-items: center; }
+}
+
+.currency-balance-list { display: grid; gap: 2px; padding-top: 4px; }
+.currency-balance-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  border-bottom: 1px solid var(--ion-border-color);
+  &:last-child { border-bottom: 0; }
+  > span { display: flex; align-items: center; gap: 8px; color: var(--ion-color-medium); font-size: 13px; font-weight: 700; }
+  ion-icon { color: var(--ion-color-primary); font-size: 17px; }
+  strong { font-size: 15px; }
+}
+
+.negative-balance { color: var(--ion-color-danger) !important; }
+.no-accounts-hint { margin: 10px 0 4px; color: var(--ion-color-medium); font-size: 13px; }
+.history-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; }
 
 ion-card-title {
   display: flex;
@@ -54,7 +87,7 @@ ion-card-title {
 
   ion-icon {
     font-size: 15px;
-    color: #fff;
+    color: var(--color-accent);
     background: var(--gradient-primary);
     width: 28px;
     height: 28px;
@@ -68,7 +101,8 @@ ion-card-title {
 .card-subtitle {
   font-size: 12px;
   color: var(--ion-color-medium);
-  margin-left: 38px;
+  margin: 5px 0 0 38px;
+  line-height: 1.4;
 }
 
 .top-list {
@@ -128,4 +162,15 @@ ion-card-title {
 
   span { font-size: 13px; color: var(--ion-color-medium); }
   strong { font-size: 15px; font-weight: 700; color: var(--ion-color-success); }
+}
+
+@media (max-width: 520px) {
+  .resumen-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .resumen-item { align-items: flex-start; text-align: left; }
+  .resumen-item strong { font-size: 13px; }
+  .general-summary-heading { align-items: flex-start; flex-direction: column; }
+  .general-summary-heading .resumen-item { align-items: center; }
+  .donut-chart { min-height: 340px; }
+  .history-summary-grid { gap: 16px 8px; }
+  .card-subtitle { margin-left: 0; }
 }

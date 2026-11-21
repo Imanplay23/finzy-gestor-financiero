@@ -36,15 +36,22 @@
             <div class="resumen-item">
               <ion-icon name="wallet-outline" color="primary"></ion-icon>
               <div>
-                <small>Presupuesto</small>
+                <small>Presupuesto inicial</small>
                 <strong>{{ periodoService.periodoActivo()!.presupuesto | appCurrency }}</strong>
               </div>
             </div>
             <div class="resumen-item">
-              <ion-icon name="trending-up-outline" color="danger"></ion-icon>
+              <ion-icon name="trending-down-outline" color="danger"></ion-icon>
               <div>
-                <small>Gastado</small>
-                <strong>{{ transaccionService.totalGastadoPeriodo() | appCurrency }}</strong>
+                <small>Gastos cotidianos</small>
+                <strong>{{ gastoOperativoTotal() | appCurrency }}</strong>
+              </div>
+            </div>
+            <div class="resumen-item">
+              <ion-icon name="trending-up-outline" color="success"></ion-icon>
+              <div>
+                <small>Ingresos</small>
+                <strong>{{ transaccionService.totalIngresadoPeriodo() | appCurrency }}</strong>
               </div>
             </div>
             <div class="resumen-item">
@@ -54,6 +61,13 @@
                 <strong [style.color]="(saldoDisponible() ?? 0) < 0 ? 'var(--ion-color-danger)' : 'var(--ion-color-success)'">
                   {{ (saldoDisponible() ?? 0) | appCurrency }}
                 </strong>
+              </div>
+            </div>
+            <div class="resumen-item">
+              <ion-icon name="sparkles-outline" color="primary"></ion-icon>
+              <div>
+                <small>Ahorros y abonos</small>
+                <strong>{{ totalAhorrosAbonos() | appCurrency }}</strong>
               </div>
             </div>
           </div>
@@ -71,7 +85,7 @@
             <span class="card-subtitle">Este periodo · excluye ahorros y abonos</span>
           </ion-card-header>
           <ion-card-content>
-            <apx-chart
+            <apx-chart class="donut-chart"
               [series]="chartOptions().series"
               [chart]="chartOptions().chart"
               [labels]="chartOptions().labels"
@@ -128,7 +142,7 @@
             <span class="card-subtitle">Aportes a metas y pasivos · este periodo</span>
           </ion-card-header>
           <ion-card-content>
-            <apx-chart
+            <apx-chart class="donut-chart"
               [series]="ahorrosAbonosChartOptions().series"
               [chart]="ahorrosAbonosChartOptions().chart"
               [labels]="ahorrosAbonosChartOptions().labels"
@@ -184,10 +198,10 @@
   <!-- ══ GENERAL ══════════════════════════════════════════════════════════ -->
   @if (segmento() === 'general') {
 
-    <!-- Balance total -->
+    <!-- Saldos separados por moneda para evitar sumas engañosas -->
     <ion-card class="resumen-card">
       <ion-card-content>
-        <div class="resumen-row">
+        <div class="general-summary-heading">
           <div class="resumen-item">
             <ion-icon name="globe-outline" color="primary"></ion-icon>
             <div>
@@ -195,15 +209,17 @@
               <strong>{{ cuentaService.cuentas().length }}</strong>
             </div>
           </div>
-          <div class="resumen-item">
-            <ion-icon name="wallet-outline" [color]="saldoTotal() >= 0 ? 'success' : 'danger'"></ion-icon>
-            <div>
-              <small>Saldo total</small>
-              <strong [style.color]="saldoTotal() >= 0 ? 'var(--ion-color-success)' : 'var(--ion-color-danger)'">
-                {{ saldoTotal() | appCurrency }}
-              </strong>
+          <span>Balance por moneda</span>
+        </div>
+        <div class="currency-balance-list">
+          @for (saldo of saldosPorDivisa(); track saldo.divisa) {
+            <div class="currency-balance-row">
+              <span><ion-icon name="wallet-outline"></ion-icon>{{ saldo.divisa }}</span>
+              <strong [class.negative-balance]="saldo.saldo < 0">{{ saldo.saldo | appCurrency:saldo.divisa:false }}</strong>
             </div>
-          </div>
+          } @empty {
+            <p class="no-accounts-hint">Crea una cuenta para empezar a ver tus balances.</p>
+          }
         </div>
       </ion-card-content>
     </ion-card>
@@ -227,7 +243,7 @@
                 <span class="top-nombre">{{ cuenta.nombre }}</span>
               </div>
               <strong class="top-monto" [style.color]="cuenta.saldo >= 0 ? 'var(--ion-color-success)' : 'var(--ion-color-danger)'">
-                {{ cuenta.saldo | appCurrency }}
+                {{ cuenta.saldo | appCurrency:cuenta.divisa:false }}
               </strong>
             </div>
           }
@@ -243,7 +259,7 @@
             <ion-icon name="bar-chart-outline"></ion-icon>
             Tendencia histórica
           </ion-card-title>
-          <span class="card-subtitle">Últimos {{ historialCronologico().length }} periodos cerrados</span>
+          <span class="card-subtitle">Cuenta {{ cuentaService.cuentaActiva()?.nombre ?? 'activa' }} · últimos {{ historialCronologico().length }} periodos</span>
         </ion-card-header>
         <ion-card-content>
           <apx-chart
@@ -255,6 +271,7 @@
             [plotOptions]="barChartOptions().plotOptions"
             [dataLabels]="barChartOptions().dataLabels"
             [legend]="barChartOptions().legend"
+            [tooltip]="barChartOptions().tooltip"
             [grid]="barChartOptions().grid"
             [stroke]="barChartOptions().stroke"
             [theme]="barChartOptions().theme">
@@ -265,9 +282,9 @@
       <!-- Totales históricos -->
       <ion-card class="resumen-card">
         <ion-card-content>
-          <div class="resumen-row">
+          <div class="history-summary-grid">
             <div class="resumen-item">
-              <ion-icon name="trending-up-outline" color="danger"></ion-icon>
+              <ion-icon name="trending-down-outline" color="danger"></ion-icon>
               <div>
                 <small>Total gastado</small>
                 <strong>{{ totalHistorialGastado() | appCurrency }}</strong>
@@ -278,6 +295,20 @@
               <div>
                 <small>Total ingresado</small>
                 <strong>{{ totalHistorialIngresado() | appCurrency }}</strong>
+              </div>
+            </div>
+            <div class="resumen-item">
+              <ion-icon name="wallet-outline" [color]="netoHistorial() >= 0 ? 'success' : 'danger'"></ion-icon>
+              <div>
+                <small>Flujo neto</small>
+                <strong [class.negative-balance]="netoHistorial() < 0">{{ netoHistorial() | appCurrency }}</strong>
+              </div>
+            </div>
+            <div class="resumen-item">
+              <ion-icon name="bar-chart-outline" color="primary"></ion-icon>
+              <div>
+                <small>Gasto promedio por periodo</small>
+                <strong>{{ promedioGastoHistorico() | appCurrency }}</strong>
               </div>
             </div>
           </div>

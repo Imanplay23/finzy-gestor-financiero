@@ -21,30 +21,28 @@
       </ion-input>
     </ion-item>
 
-    @if (tipo === 'gasto') {
-      <div class="voice-entry">
-        <ion-button expand="block" fill="outline" color="primary" (click)="escucharGasto()" [disabled]="guardando">
-          <ion-icon slot="start" [name]="grabandoVoz ? 'stop-circle-outline' : 'mic-outline'"></ion-icon>
-          {{ grabandoVoz ? 'Escuchando…' : 'Dictar gasto' }}
-        </ion-button>
-        <p>Di el monto y en qué lo gastaste. Si detectamos monto y categoría, lo registramos automáticamente.</p>
-        <p class="voice-privacy">El audio se procesa en el dispositivo o con su servicio de voz, según compatibilidad. Finzy asigna la categoría localmente.</p>
-        @if (!vozDisponible) {
-          <p class="voice-unavailable">El reconocimiento no está disponible en este dispositivo; puedes completar el formulario manualmente.</p>
-        }
-        @if (vozProcesaEnServicio) {
-          <p class="voice-unavailable">El audio se procesa con el servicio de voz del dispositivo. La asignación de categoría se realiza localmente en Finzy.</p>
-        }
-        @if (textoReconocido) {
-          <div class="voice-result">
-            <strong>Entendido:</strong> “{{ textoReconocido }}”
-            @if (categoriaDetectadaPorVoz && monto) {
-              <span>· {{ categoriaService.nombrePorId(categoriaId) }} · {{ monto }}</span>
-            }
-          </div>
-        }
-      </div>
-    }
+    <div class="voice-entry">
+      <ion-button expand="block" fill="outline" color="primary" (click)="escucharGasto()" [disabled]="guardando">
+        <ion-icon slot="start" [name]="grabandoVoz ? 'stop-circle-outline' : 'mic-outline'"></ion-icon>
+        {{ grabandoVoz ? 'Escuchando…' : etiquetaDictado }}
+      </ion-button>
+      <p>Di el monto y {{ tipo === 'gasto' ? 'en qué lo gastaste' : 'de dónde vino el ingreso' }}. Si detectamos monto y categoría, lo registramos automáticamente.</p>
+      <p class="voice-privacy">El audio se procesa en el dispositivo o con su servicio de voz, según compatibilidad. Finzy asigna la categoría localmente.</p>
+      @if (!vozDisponible) {
+        <p class="voice-unavailable">El reconocimiento no está disponible en este dispositivo; puedes completar el formulario manualmente.</p>
+      }
+      @if (vozProcesaEnServicio) {
+        <p class="voice-unavailable">El audio se procesa con el servicio de voz del dispositivo. La asignación de categoría se realiza localmente en Finzy.</p>
+      }
+      @if (textoReconocido) {
+        <div class="voice-result">
+          <strong>Entendido:</strong> “{{ textoReconocido }}”
+          @if (categoriaDetectadaPorVoz && monto) {
+            <span>· {{ categoriaService.nombrePorId(categoriaId) }} · {{ monto }}</span>
+          }
+        </div>
+      }
+    </div>
 
     <ion-item lines="full">
       <ion-label position="stacked">Monto</ion-label>

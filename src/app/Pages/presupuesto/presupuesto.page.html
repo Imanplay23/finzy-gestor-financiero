@@ -112,10 +112,15 @@
 
         <div class="proyeccion-cierre">
           <div>
-            <small>Proyección al cierre</small>
-            <p>Si mantienes el ritmo actual de gastos</p>
+            <small>Proyección de gastos al cierre</small>
+            <p>Ritmo actual: {{ ritmoDiarioGasto() | appCurrency:undefined:false }} al día · {{ contextoCierrePeriodo() }}</p>
+            @if (disponibleProyectado() !== null) {
+              <p [class.over-limit-text]="(disponibleProyectado() ?? 0) < 0">
+                {{ (disponibleProyectado() ?? 0) >= 0 ? 'Disponible estimado' : 'Déficit estimado' }} al cierre: {{ (disponibleProyectado() ?? 0) | appCurrency:undefined:false }}
+              </p>
+            }
           </div>
-          <strong [class.over-limit-text]="(proyeccionCierre() ?? 0) > periodoService.periodoActivo()!.presupuesto">
+          <strong>
             {{ proyeccionCierre() | appCurrency:undefined:false }}
           </strong>
         </div>
