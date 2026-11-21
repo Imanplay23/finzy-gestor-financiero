@@ -44,6 +44,10 @@ import {
   trendingUpOutline,
   copyOutline,
   helpCircleOutline,
+  scaleOutline,
+  addOutline,
+  arrowUp,
+  arrowDown
 } from 'ionicons/icons';
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { TraspasoService } from '../../Core/services/traspaso.service';
@@ -122,9 +126,9 @@ export class MovimientosPage {
   });
 
   fabIcon = computed(() => {
-    if (this.segmento() === 'gastos') return 'remove-circle-outline';
-    if (this.segmento() === 'ingresos') return 'add-circle-outline';
-    return 'swap-horizontal-outline';
+    if (this.segmento() === 'gastos') return 'add-outline';
+    if (this.segmento() === 'ingresos') return 'add-outline';
+    return 'add-outline';
   });
 
   // IDs de categorías especiales que no se muestran en la lista de gastos
@@ -197,6 +201,10 @@ export class MovimientosPage {
       trendingUpOutline,
       helpCircleOutline,
       copyOutline,
+      scaleOutline,
+      addOutline,
+      arrowUp,
+      arrowDown
     });
   }
 

@@ -14,16 +14,16 @@
   </ion-toolbar>
 
   <ion-toolbar>
-    <ion-segment [value]="segmento()" (ionChange)="cambiarSegmento($event)">
-      <ion-segment-button value="gastos">
-        <ion-icon name="remove-circle-outline"></ion-icon>
+    <ion-segment class="segmentos-movimientos" [value]="segmento()" (ionChange)="cambiarSegmento($event)">
+      <ion-segment-button class="segment-gastos" value="gastos">
+        <ion-icon name="arrow-down"></ion-icon>
         <ion-label>Gastos</ion-label>
       </ion-segment-button>
-      <ion-segment-button value="ingresos">
-        <ion-icon name="add-circle-outline"></ion-icon>
+      <ion-segment-button class="segment-ingresos" value="ingresos">
+        <ion-icon name="arrow-up"></ion-icon>
         <ion-label>Ingresos</ion-label>
       </ion-segment-button>
-      <ion-segment-button value="traspasos">
+      <ion-segment-button class="segment-traspasos" value="traspasos">
         <ion-icon name="swap-horizontal-outline"></ion-icon>
         <ion-label>Traspasos</ion-label>
       </ion-segment-button>
@@ -231,7 +231,7 @@
 @if (segmento() === 'gastos') {
   <ion-fab slot="fixed" vertical="bottom" horizontal="start">
     <ion-fab-button size="small" color="medium" (click)="abrirDiferenciabalance()">
-      <ion-icon name="help-circle-outline"></ion-icon>
+      <ion-icon name="scale-outline"></ion-icon>
     </ion-fab-button>
   </ion-fab>
 }

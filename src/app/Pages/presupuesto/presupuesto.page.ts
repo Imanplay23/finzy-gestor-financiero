@@ -15,6 +15,8 @@ import {
   trendingDownOutline, trendingUpOutline, walletOutline,
   trashOutline, flagOutline, alertCircleOutline,
   chevronDownOutline, chevronUpOutline,
+  fastFoodOutline, carOutline, gameControllerOutline, medkitOutline,
+  schoolOutline, ellipsisHorizontalOutline, scaleOutline, pricetagOutline,
 } from 'ionicons/icons';
 import { PeriodoService } from '../../Core/services/periodo.service';
 import { TransaccionService } from '../../Core/services/transaccion.service';
@@ -147,6 +149,8 @@ export class PresupuestoPage {
       trendingDownOutline, trendingUpOutline, walletOutline,
       trashOutline, flagOutline, alertCircleOutline,
       chevronDownOutline, chevronUpOutline,
+      fastFoodOutline, carOutline, gameControllerOutline, medkitOutline,
+      schoolOutline, ellipsisHorizontalOutline, scaleOutline, pricetagOutline,
     });
   }
 

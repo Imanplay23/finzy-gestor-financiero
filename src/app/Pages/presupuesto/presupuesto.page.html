@@ -132,7 +132,7 @@
         @for (item of presupuestosCategoria(); track item.id) {
           <button class="category-budget-row" (click)="editarPresupuestoCategoria(item)" [attr.aria-label]="'Editar límite de ' + item.nombre">
             <span class="category-budget-icon" [style.background]="item.color + '20'" [style.color]="item.color">
-              <ion-icon [name]="item.icono"></ion-icon>
+              <ion-icon [name]="categoriaService.iconoPresentacion(item)"></ion-icon>
             </span>
             <span class="category-budget-main">
               <span class="category-budget-title">{{ item.nombre }}</span>

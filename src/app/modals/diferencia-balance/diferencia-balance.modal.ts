@@ -6,7 +6,7 @@ import {
   IonButtons, IonButton, IonItem, IonLabel, IonInput, IonIcon, IonCard, IonNote,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { saveOutline, closeOutline, helpCircleOutline } from 'ionicons/icons';
+import { saveOutline, closeOutline, scaleOutline } from 'ionicons/icons';
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { CategoriaService } from '../../Core/services/categoria.service';
 
@@ -35,7 +35,7 @@ export class DiferenciabalanceModal {
   horaInput = new Date().toTimeString().slice(0, 5);
 
   constructor() {
-    addIcons({ saveOutline, closeOutline, helpCircleOutline });
+    addIcons({ saveOutline, closeOutline, scaleOutline });
   }
 
   cancelar(): void {

@@ -14,6 +14,43 @@
   }
 }
 
+.segmentos-movimientos {
+  --background: transparent;
+  padding: 4px 10px;
+
+  ion-segment-button {
+    --color: var(--ion-color-medium);
+    --indicator-color: transparent;
+    --border-radius: 12px;
+    min-height: 42px;
+    margin: 0 3px;
+    font-size: 13px;
+    font-weight: 650;
+    text-transform: none;
+    transition: background-color 160ms ease, color 160ms ease;
+
+    ion-icon { font-size: 17px; }
+  }
+
+  .segment-gastos {
+    --color-checked: #dc3545;
+    --background-checked: rgba(220, 53, 69, 0.12);
+    ion-icon { color: #dc3545; }
+  }
+
+  .segment-ingresos {
+    --color-checked: #198754;
+    --background-checked: rgba(25, 135, 84, 0.12);
+    ion-icon { color: #198754; }
+  }
+
+  .segment-traspasos {
+    --color-checked: #7952b3;
+    --background-checked: rgba(121, 82, 179, 0.12);
+    ion-icon { color: #7952b3; }
+  }
+}
+
 .cat-dot {
   width: 12px;
   height: 12px;

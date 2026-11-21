@@ -162,6 +162,14 @@ export class CategoriaService {
     return this._categorias().find((c) => c.id === id)?.color ?? COLORES[id] ?? '#9966FF';
   }
 
+  /** Devuelve un icono válido y corrige iconos antiguos de categorías predeterminadas. */
+  iconoPresentacion(categoria: CategoriaDoc): string {
+    if (categoria.especial === 'diferencia_balance') return 'scale-outline';
+    if (categoria.nombre.trim().toLocaleLowerCase() === 'transporte'
+      && categoria.icono === 'airplane-outline') return 'car-outline';
+    return categoria.icono || 'pricetag-outline';
+  }
+
   private iniciarLocal(): void {
     const cats = this.guestStorage.getAll<CategoriaDoc>('categorias');
     if (cats.length === 0) {

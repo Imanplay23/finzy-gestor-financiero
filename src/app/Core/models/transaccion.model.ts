@@ -30,7 +30,7 @@ export interface CategoriaIngreso {
 
 export const CATEGORIAS_GASTO: CategoriaGasto[] = [
   { id: 'alimentacion', nombre: 'Alimentación', icono: 'fast-food-outline', color: '#FF6384' },
-  { id: 'transporte', nombre: 'Transporte', icono: 'airplane-outline', color: '#36A2EB' },
+  { id: 'transporte', nombre: 'Transporte', icono: 'car-outline', color: '#36A2EB' },
   { id: 'vivienda', nombre: 'Vivienda', icono: 'home-outline', color: '#CC65FE' },
   { id: 'ocio', nombre: 'Ocio', icono: 'game-controller-outline', color: '#FF9F40' },
   { id: 'salud', nombre: 'Salud', icono: 'medkit-outline', color: '#4BC0C0' },
@@ -50,6 +50,6 @@ export const DIFERENCIA_balance_ID = 'diferencia_balance';
 export const CATEGORIA_DIFERENCIA_balance: CategoriaGasto = {
   id: DIFERENCIA_balance_ID,
   nombre: 'Diferencia de balance',
-  icono: 'help-circle-outline',
+  icono: 'scale-outline',
   color: '#8c8c8c',
 };
