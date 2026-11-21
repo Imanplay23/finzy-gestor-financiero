@@ -15,7 +15,7 @@
   }
 
   ion-label {
-    font-size: 11px !important;
+    font-size: var(--type-caption) !important;
     font-weight: 700 !important;
     text-transform: uppercase;
     letter-spacing: 0.6px;
@@ -62,12 +62,12 @@
   p {
     margin: 8px 2px 0;
     color: var(--ion-color-medium);
-    font-size: 11px;
+    font-size: var(--type-caption);
     line-height: 1.45;
     text-align: center;
   }
   .voice-unavailable { color: var(--ion-color-warning-shade); }
-  .voice-privacy { font-size: 10px; }
+  .voice-privacy { font-size: var(--type-caption); }
 }
 
 .voice-result {
@@ -76,7 +76,7 @@
   border: 1px solid rgba(var(--ion-color-primary-rgb), .2);
   border-radius: 10px;
   background: var(--ion-card-background);
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 1.45;
   text-align: center;
 }

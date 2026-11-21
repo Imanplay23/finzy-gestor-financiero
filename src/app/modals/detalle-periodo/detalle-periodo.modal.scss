@@ -19,7 +19,7 @@
     color: #fff;
     padding: 2px 8px;
     border-radius: 20px;
-    font-size: 11px;
+    font-size: var(--type-caption);
     font-weight: 700;
     text-transform: capitalize;
   }
@@ -58,7 +58,7 @@
   ion-icon { font-size: 22px; }
 
   small {
-    font-size: 10px;
+    font-size: var(--type-caption);
     font-weight: 700;
     color: var(--ion-color-medium);
     text-transform: uppercase;
@@ -117,7 +117,7 @@ ion-card-title {
   }
 
   .top-nombre { font-size: 14px; font-weight: 600; }
-  .top-pct { font-size: 11px; color: var(--ion-color-medium); margin-top: 2px; }
+  .top-pct { font-size: var(--type-caption); color: var(--ion-color-medium); margin-top: 2px; }
   .top-monto { font-size: 14px; font-weight: 700; color: var(--ion-color-primary); }
 }
 
@@ -166,7 +166,7 @@ ion-card-title {
   }
   ion-label p {
     margin-top: 4px;
-    font-size: 10px;
+    font-size: var(--type-caption);
     white-space: normal;
   }
   ion-note {

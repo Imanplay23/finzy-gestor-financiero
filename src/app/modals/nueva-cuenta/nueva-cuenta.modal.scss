@@ -15,7 +15,7 @@
 }
 
 .section-label {
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.8px;
@@ -104,7 +104,7 @@
   }
 
   span {
-    font-size: 10px;
+    font-size: var(--type-caption);
     font-weight: 600;
     color: var(--ion-color-medium);
     transition: color 0.15s;

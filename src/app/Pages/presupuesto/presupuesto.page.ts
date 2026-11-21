@@ -181,8 +181,48 @@ export class PresupuestoPage {
     return Math.min((p.montoPagado / p.montoTotal) * 100, 100);
   }
 
+  restanteMeta(m: MetaAhorro): number {
+    return Math.max(0, m.montoObjetivo - m.montoActual);
+  }
+
+  restantePasivo(p: Pasivo): number {
+    return Math.max(0, p.montoTotal - p.montoPagado);
+  }
+
+  private diasHasta(fecha: string): number | null {
+    const fechaLocal = new Date(`${fecha.slice(0, 10)}T00:00:00`);
+    if (Number.isNaN(fechaLocal.getTime())) return null;
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    return Math.round((fechaLocal.getTime() - hoy.getTime()) / 86_400_000);
+  }
+
+  contextoFechaMeta(m: MetaAhorro): string {
+    const dias = this.diasHasta(m.fechaLimite);
+    if (dias === null) return 'Sin fecha límite válida';
+    if (dias < 0) return `Plazo vencido hace ${Math.abs(dias)} ${Math.abs(dias) === 1 ? 'día' : 'días'}`;
+    if (dias === 0) return 'La meta vence hoy';
+    return `Meta para el ${new Date(`${m.fechaLimite.slice(0, 10)}T00:00:00`).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })} · ${dias} días`;
+  }
+
+  aporteDiarioMeta(m: MetaAhorro): number | null {
+    const dias = this.diasHasta(m.fechaLimite);
+    if (dias === null || dias <= 0 || this.restanteMeta(m) <= 0) return null;
+    return this.restanteMeta(m) / dias;
+  }
+
+  contextoFechaPasivo(p: Pasivo): string {
+    const dias = this.diasHasta(p.fechaVencimiento);
+    if (dias === null) return 'Fecha de vencimiento no disponible';
+    if (dias < 0) return `Vencido hace ${Math.abs(dias)} ${Math.abs(dias) === 1 ? 'día' : 'días'}`;
+    if (dias === 0) return 'Vence hoy';
+    if (dias === 1) return 'Vence mañana';
+    return `Vence en ${dias} días · ${new Date(`${p.fechaVencimiento.slice(0, 10)}T00:00:00`).toLocaleDateString('es', { day: 'numeric', month: 'short' })}`;
+  }
+
   pasivoVencido(p: Pasivo): boolean {
-    return new Date(p.fechaVencimiento) < new Date(new Date().toDateString());
+    const dias = this.diasHasta(p.fechaVencimiento);
+    return dias !== null && dias < 0;
   }
 
   async abrirNuevaMeta(): Promise<void> {
@@ -209,13 +249,22 @@ export class PresupuestoPage {
   }
 
   async aportarMeta(m: MetaAhorro): Promise<void> {
+    const divisaCuenta = this.cuentaService.cuentaActiva()?.divisa ?? 'DOP';
+    const saldoDisponible = this.saldoDisponible();
+    const formatoMonto = (monto: number, divisa: string) => new Intl.NumberFormat('es-DO', {
+      style: 'currency', currency: divisa, maximumFractionDigits: 2,
+    }).format(monto);
     const alert = await this.alertCtrl.create({
       header: `Aportar a "${m.nombre}"`,
-      inputs: [{ name: 'monto', type: 'number', placeholder: '0.00', min: 0 }],
+      subHeader: `Ahorrado: ${formatoMonto(m.montoActual, divisaCuenta)} de ${formatoMonto(m.montoObjetivo, divisaCuenta)}`,
+      message: `Te faltan ${formatoMonto(this.restanteMeta(m), divisaCuenta)} para completar esta meta. Disponible en tu cuenta: ${formatoMonto(saldoDisponible, divisaCuenta)}.`,
+      cssClass: 'aporte-meta-alert',
+      inputs: [{ name: 'monto', type: 'number', placeholder: `Monto en ${divisaCuenta}`, min: 0, max: saldoDisponible, attributes: { inputmode: 'decimal', step: '0.01' } }],
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Ahora no', role: 'cancel', cssClass: 'alert-cancel' },
         {
-          text: 'Aportar',
+          text: 'Registrar aporte',
+          cssClass: 'aporte-confirm-button',
           handler: async (data) => {
             const monto = parseFloat(data.monto);
             if (!monto || monto <= 0) return false;
@@ -323,14 +372,22 @@ export class PresupuestoPage {
   }
 
   async abonarPasivo(p: Pasivo): Promise<void> {
+    const divisaCuenta = this.cuentaService.cuentaActiva()?.divisa ?? 'DOP';
+    const saldoDisponible = this.saldoDisponible();
+    const formatoMonto = (monto: number, divisa: string) => new Intl.NumberFormat('es-DO', {
+      style: 'currency', currency: divisa, maximumFractionDigits: 2,
+    }).format(monto);
     const alert = await this.alertCtrl.create({
       header: `Abonar a "${p.descripcion}"`,
-      message: `El abono se registrará en tu cuenta actual (${this.cuentaService.cuentaActiva()?.divisa ?? 'DOP'}) y se convertirá a ${p.divisa} para el pasivo.`,
-      inputs: [{ name: 'monto', type: 'number', placeholder: '0.00', min: 0 }],
+      subHeader: `Saldo pendiente: ${formatoMonto(this.restantePasivo(p), p.divisa)}`,
+      message: `Disponible en tu cuenta (${divisaCuenta}): ${formatoMonto(saldoDisponible, divisaCuenta)}. El abono se convertirá a ${p.divisa} al registrarse.`,
+      cssClass: 'abono-pasivo-alert',
+      inputs: [{ name: 'monto', type: 'number', placeholder: `Monto en ${divisaCuenta}`, min: 0, max: saldoDisponible, attributes: { inputmode: 'decimal', step: '0.01' } }],
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Ahora no', role: 'cancel', cssClass: 'alert-cancel' },
         {
-          text: 'Abonar',
+          text: 'Registrar abono',
+          cssClass: 'abono-confirm-button',
           handler: async (data) => {
             const monto = parseFloat(data.monto);
             if (!monto || monto <= 0) return false;
@@ -338,7 +395,6 @@ export class PresupuestoPage {
               this.toast('Saldo insuficiente para este abono', 'danger');
               return false;
             }
-            const divisaCuenta = this.cuentaService.cuentaActiva()?.divisa ?? 'DOP';
             try {
               await this.pasivoService.abonar(p.id, monto, divisaCuenta as Divisa);
             } catch {

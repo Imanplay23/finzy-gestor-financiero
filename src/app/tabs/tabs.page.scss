@@ -32,13 +32,13 @@
   img { width: 42px; height: 42px; border-radius: 12px; }
   span { display: grid; gap: 2px; }
   strong { font-size: 19px; letter-spacing: -.5px; }
-  small { color: var(--ion-color-medium); font-size: 11px; }
+  small { color: var(--ion-color-medium); font-size: var(--type-caption); }
 }
 
 .nav-caption {
   margin: 10px 10px 8px;
   color: var(--ion-color-medium);
-  font-size: 10px;
+  font-size: var(--type-caption);
   font-weight: 700;
   letter-spacing: .9px;
 }
@@ -106,7 +106,7 @@
     justify-content: center;
     gap: 3px;
     color: var(--ion-color-medium);
-    font-size: 10px;
+    font-size: var(--type-caption);
     font-weight: 600;
     text-decoration: none;
 

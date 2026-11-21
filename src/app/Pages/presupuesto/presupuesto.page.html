@@ -202,15 +202,25 @@
             <ion-item class="meta-card" lines="none" button (click)="aportarMeta(m)">
               <ion-label>
                 <div class="meta-top">
-                  <h2>{{ m.nombre }}</h2>
-                  <span class="meta-fecha">Hasta {{ m.fechaLimite | date:'dd/MM/yyyy' }}</span>
+                  <span class="meta-icon"><ion-icon name="flag-outline"></ion-icon></span>
+                  <span class="meta-heading">
+                    <h2>{{ m.nombre }}</h2>
+                    <span class="meta-fecha">{{ contextoFechaMeta(m) }}</span>
+                  </span>
+                  <span class="meta-pct">{{ porcentajeMeta(m) | number:'1.0-0' }}%</span>
+                </div>
+                <div class="meta-target-row">
+                  <span>Ahorrado</span><strong>{{ m.montoActual | appCurrency }}</strong>
+                  <span class="meta-target-divider">de</span><strong>{{ m.montoObjetivo | appCurrency }}</strong>
                 </div>
                 <div class="meta-progress-bg">
                   <div class="meta-progress-fill" [style.width.%]="porcentajeMeta(m)"></div>
                 </div>
                 <div class="meta-bottom">
-                  <span>{{ m.montoActual | appCurrency }} de {{ m.montoObjetivo | appCurrency }}</span>
-                  <span class="meta-pct">{{ porcentajeMeta(m) | number:'1.0-0' }}%</span>
+                  <span>Faltan <strong>{{ restanteMeta(m) | appCurrency }}</strong></span>
+                  @if (aporteDiarioMeta(m) !== null) {
+                    <span>≈ {{ aporteDiarioMeta(m) | appCurrency }}/día</span>
+                  }
                 </div>
 
                 @if (obtenerHistorialAportes(m.id).length > 0) {
@@ -289,20 +299,23 @@
             <ion-item class="pasivo-card" lines="none" button (click)="abonarPasivo(p)">
               <ion-label>
                 <div class="pasivo-top">
-                  <h2>{{ p.descripcion }}</h2>
-                  @if (pasivoVencido(p)) {
-                    <ion-icon name="alert-circle-outline" color="danger" class="vencido-icon"></ion-icon>
-                  }
-                  <span class="pasivo-fecha" [class.vencido]="pasivoVencido(p)">
-                    Vence {{ p.fechaVencimiento | date:'dd/MM/yyyy' }}
+                  <span class="pasivo-icon" [class.pasivo-overdue]="pasivoVencido(p)"><ion-icon [name]="pasivoVencido(p) ? 'alert-circle-outline' : 'card-outline'"></ion-icon></span>
+                  <span class="pasivo-heading">
+                    <h2>{{ p.descripcion }}</h2>
+                    <span class="pasivo-fecha" [class.vencido]="pasivoVencido(p)">{{ contextoFechaPasivo(p) }}</span>
                   </span>
+                  <span class="pasivo-pct">{{ porcentajePasivo(p) | number:'1.0-0' }}% pagado</span>
+                </div>
+                <div class="pasivo-balance-row">
+                  <span>Saldo pendiente</span>
+                  <strong>{{ restantePasivo(p) | appCurrency:p.divisa }}</strong>
                 </div>
                 <div class="pasivo-progress-bg">
                   <div class="pasivo-progress-fill" [style.width.%]="porcentajePasivo(p)"></div>
                 </div>
                 <div class="pasivo-bottom">
-                  <span>{{ p.montoPagado | appCurrency:p.divisa }} de {{ p.montoTotal | appCurrency:p.divisa }}</span>
-                  <span class="pasivo-pct">{{ porcentajePasivo(p) | number:'1.0-0' }}%</span>
+                  <span>{{ p.montoPagado | appCurrency:p.divisa }} abonado de {{ p.montoTotal | appCurrency:p.divisa }}</span>
+                  <span class="pasivo-action-hint">Toca para abonar</span>
                 </div>
 
                 @if (obtenerHistorialAbonos(p.id).length > 0) {
