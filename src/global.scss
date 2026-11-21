@@ -50,6 +50,7 @@
   // Acento = extremo más profundo del degradé del propio ícono de la app
   --color-accent:     #C9A227;
   --color-accent-rgb: 201, 162, 39;
+  --brand-icon-color: #C9A227;
   // Azul marino del splash — cierre de los degradés "vibrantes" y fondos oscuros de marca
   --color-navy:       #14213D;
   --color-navy-rgb:   20, 33, 61;
@@ -67,7 +68,7 @@
 
   // Gradientes de marca, derivados del ícono/splash oficiales de Finzy
   --gradient-primary: linear-gradient(135deg, #0B2545 0%, #163A5F 100%);
-  --gradient-vibrant: linear-gradient(105deg, #0B2545 0%, #163A5F 38%, #C9A227 76%, #DEC76F 100%);
+  --gradient-vibrant: linear-gradient(105deg, #0B2545 0%, #163A5F 58%, #C9A227 94%, #DEC76F 100%);
   --gradient-success: linear-gradient(135deg, #2dd36f 0%, #1f9d62 100%);
   --gradient-warning: linear-gradient(135deg, #C9A227 0%, #E0BD55 100%);
   --gradient-danger:  linear-gradient(135deg, #eb445a 0%, #ff6b9d 100%);
@@ -92,8 +93,7 @@
 
 // ── MODO OSCURO ───────────────────────────────────────────────
 .ion-palette-dark {
-  // En oscuro, el primario aclara para conservar contraste; las acciones
-  // mantienen un azul más profundo y el dorado queda como acento puntual.
+  // Azul y dorado se mantienen juntos; el fondo se acerca al negro puro.
   --ion-color-primary: #8FB2D8;
   --ion-color-primary-rgb: 143, 178, 216;
   --ion-color-primary-shade: #7394B8;
@@ -110,18 +110,19 @@
   --color-warning-rgb: 224, 191, 86;
   --color-accent: #E0BF56;
   --color-accent-rgb: 224, 191, 86;
+  --brand-icon-color: #E0BF56;
   --gradient-primary: linear-gradient(135deg, #24476D 0%, #365F89 100%);
   --gradient-vibrant: linear-gradient(105deg, #24476D 0%, #365F89 38%, #D0AF4D 76%, #E7CE77 100%);
   --gradient-warning: linear-gradient(135deg, #D3B24E 0%, #E5C76A 100%);
-  --ion-background-color:     #111922;
-  --ion-background-color-rgb: 17, 25, 34;
-  --ion-text-color:           #E8EEF5;
-  --ion-text-color-rgb:       232, 238, 245;
-  --ion-color-medium:         #A6B1BF;
-  --ion-card-background:      #1B2633;
-  --ion-item-background:      #1B2633;
-  --ion-toolbar-background:   #151F2A;
-  --ion-border-color:         #2D3947;
+  --ion-background-color:     #070809;
+  --ion-background-color-rgb: 7, 8, 9;
+  --ion-text-color:           #F0F1F2;
+  --ion-text-color-rgb:       240, 241, 242;
+  --ion-color-medium:         #A1A3A8;
+  --ion-card-background:      #111315;
+  --ion-item-background:      #111315;
+  --ion-toolbar-background:   #0B0C0E;
+  --ion-border-color:         #282A2D;
   --picker-icon-filter: invert(1);
   --logo-filter: brightness(0) invert(1);
 }
@@ -212,7 +213,7 @@ ion-header ion-toolbar:first-of-type {
 
   ion-icon {
     font-size: 16px;
-    color: var(--color-accent);
+    color: var(--brand-icon-color);
   }
 }
 
