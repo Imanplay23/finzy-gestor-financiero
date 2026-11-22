@@ -1,0 +1,45 @@
+<section class="tutorial-shell" aria-live="polite">
+  <header class="tutorial-topbar">
+    <div class="brand-mark" aria-hidden="true">F</div>
+    <span class="tutorial-brand">FINZY <span>· GUÍA DE INICIO</span></span>
+    <ion-button class="skip-button" fill="clear" size="small" (click)="finish()">Omitir</ion-button>
+  </header>
+
+  <ion-progress-bar [value]="progress"></ion-progress-bar>
+
+  <main class="tutorial-content">
+    <div class="step-count">{{ step.eyebrow }}</div>
+    <div class="illustration">
+      <span class="illustration-orbit orbit-one"></span>
+      <span class="illustration-orbit orbit-two"></span>
+      <ion-icon [name]="step.icon" aria-hidden="true"></ion-icon>
+      <span class="illustration-spark spark-one"></span>
+      <span class="illustration-spark spark-two"></span>
+    </div>
+    <h1>{{ step.title }}</h1>
+    <p class="step-description">{{ step.description }}</p>
+    <div class="tip-card">
+      <span class="tip-label">DATO ÚTIL</span>
+      <p>{{ step.tip }}</p>
+    </div>
+  </main>
+
+  <footer class="tutorial-footer">
+    <div class="step-dots" aria-label="Progreso del tutorial">
+      @for (item of steps; track $index) {
+        <span [class.active]="$index === index" [class.visited]="$index < index"></span>
+      }
+    </div>
+    <div class="tutorial-actions">
+      @if (index > 0) {
+        <ion-button class="back-button" fill="clear" (click)="previous()">Atrás</ion-button>
+      } @else {
+        <span></span>
+      }
+      <ion-button class="next-button" (click)="next()">
+        {{ isLastStep ? 'Empezar a usar Finzy' : index === 0 ? 'Empezar' : 'Continuar' }}
+        @if (!isLastStep) { <span aria-hidden="true">→</span> }
+      </ion-button>
+    </div>
+  </footer>
+</section>

@@ -31,6 +31,7 @@ import { Divisa } from '../../Core/models';
 import { NuevaCuentaModal } from '../../modals/nueva-cuenta/nueva-cuenta.modal';
 import { CategoriasModal } from '../../modals/categorias/categorias.modal';
 import { Cuenta } from '../../Core/models';
+import { TutorialService } from '../../shared/onboarding-tutorial/tutorial.service';
 
 @Component({
   selector: 'app-configuracion',
@@ -57,6 +58,7 @@ export class ConfiguracionPage {
   private alertCtrl = inject(AlertController);
   private toastCtrl = inject(ToastController);
   private modalCtrl = inject(ModalController);
+  private tutorialService = inject(TutorialService);
 
   readonly divisas: { valor: Divisa; label: string }[] = [
     { valor: 'DOP', label: 'Peso dominicano (DOP)' },
@@ -85,6 +87,10 @@ export class ConfiguracionPage {
   }
 
   actualizandoTasas = false;
+
+  verTutorial(): void {
+    void this.tutorialService.openAgain();
+  }
 
   get ultimaActualizacionTasas(): string | null {
     const ts = this.exchangeRateService.obtenerUltimaActualizacion();

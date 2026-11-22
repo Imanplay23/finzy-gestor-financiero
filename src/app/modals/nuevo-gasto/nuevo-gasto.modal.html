@@ -22,10 +22,18 @@
     </ion-item>
 
     <div class="voice-entry">
-      <ion-button expand="block" fill="outline" color="primary" (click)="escucharGasto()" [disabled]="guardando">
-        <ion-icon slot="start" [name]="grabandoVoz ? 'stop-circle-outline' : 'mic-outline'"></ion-icon>
-        {{ grabandoVoz ? 'Escuchando…' : etiquetaDictado }}
-      </ion-button>
+      <div class="voice-controls">
+        <ion-button class="voice-listen-button" fill="outline" color="primary" (click)="escucharGasto()" [disabled]="guardando || grabandoVoz">
+          <ion-icon slot="start" [name]="grabandoVoz ? 'stop-circle-outline' : 'mic-outline'"></ion-icon>
+          {{ grabandoVoz ? 'Escuchando…' : etiquetaDictado }}
+        </ion-button>
+        @if (grabandoVoz) {
+          <ion-button class="voice-stop-button" color="danger" fill="solid" (click)="detenerDictado()">
+            <ion-icon slot="start" name="stop-circle-outline"></ion-icon>
+            Detener
+          </ion-button>
+        }
+      </div>
       <p>Di el monto y {{ tipo === 'gasto' ? 'en qué lo gastaste' : 'de dónde vino el ingreso' }}. Si detectamos monto y categoría, lo registramos automáticamente.</p>
       <p class="voice-privacy">El audio se procesa en el dispositivo o con su servicio de voz, según compatibilidad. Finzy asigna la categoría localmente.</p>
       @if (!vozDisponible) {

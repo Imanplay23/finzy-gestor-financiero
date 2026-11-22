@@ -68,6 +68,9 @@
   }
   .voice-unavailable { color: var(--ion-color-warning-shade); }
   .voice-privacy { font-size: var(--type-caption); }
+  .voice-controls { display: flex; gap: 8px; align-items: stretch; }
+  .voice-listen-button { flex: 1; min-width: 0; }
+  .voice-stop-button { flex: 0 0 auto; margin: 0; font-weight: 700; }
 }
 
 .voice-result {

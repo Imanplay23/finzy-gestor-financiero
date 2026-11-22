@@ -1,0 +1,176 @@
+:host { display: block; }
+
+.tutorial-shell {
+  --gold: #c9a227;
+  --navy: #0b2545;
+  color: var(--ion-text-color);
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(201, 162, 39, .10), transparent 42%),
+    var(--ion-background-color);
+  max-height: min(740px, 92dvh);
+  overflow: auto;
+  padding: 18px 24px max(20px, env(safe-area-inset-bottom));
+}
+
+.tutorial-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.brand-mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(145deg, var(--navy), #174775);
+  font-weight: 850;
+  box-shadow: 0 4px 12px rgba(11, 37, 69, .2);
+}
+
+.tutorial-brand {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 1.1px;
+  color: var(--ion-text-color);
+
+  span { color: var(--ion-color-medium); font-weight: 700; letter-spacing: .55px; }
+}
+
+.skip-button {
+  --color: var(--ion-color-medium);
+  margin: 0 -10px 0 0;
+  font-size: 13px;
+  text-transform: none;
+}
+
+ion-progress-bar {
+  height: 4px;
+  margin-top: 18px;
+  border-radius: 4px;
+  --progress-background: var(--gold);
+  --background: rgba(var(--ion-color-primary-rgb), .12);
+}
+
+.tutorial-content {
+  padding: 24px 6px 14px;
+  text-align: center;
+}
+
+.step-count {
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+.illustration {
+  position: relative;
+  display: grid;
+  width: 126px;
+  height: 126px;
+  place-items: center;
+  margin: 20px auto 18px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(var(--ion-color-primary-rgb), .12), rgba(201, 162, 39, .12));
+
+  ion-icon {
+    z-index: 1;
+    display: grid;
+    width: 76px;
+    height: 76px;
+    padding: 20px;
+    border: 1px solid rgba(201, 162, 39, .35);
+    border-radius: 25px;
+    color: var(--ion-color-primary);
+    background: var(--ion-card-background);
+    font-size: 36px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .14);
+  }
+}
+
+.illustration-orbit {
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), .17);
+  border-radius: 50%;
+}
+
+.orbit-two { inset: -5px; border-color: rgba(201, 162, 39, .25); }
+
+.illustration-spark {
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ion-background-color);
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.spark-one { top: 17px; right: 12px; }
+.spark-two { bottom: 21px; left: 9px; width: 7px; height: 7px; background: var(--ion-color-primary); }
+
+h1 {
+  margin: 0;
+  font-size: clamp(24px, 6vw, 30px);
+  line-height: 1.15;
+  font-weight: 850;
+  letter-spacing: -.7px;
+}
+
+.step-description {
+  max-width: 390px;
+  margin: 12px auto 0;
+  color: var(--ion-color-medium-shade);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.tip-card {
+  max-width: 390px;
+  margin: 20px auto 0;
+  padding: 13px 15px;
+  border: 1px solid rgba(201, 162, 39, .28);
+  border-radius: 15px;
+  background: rgba(201, 162, 39, .07);
+  text-align: left;
+
+  .tip-label { color: var(--gold); font-size: 10px; font-weight: 850; letter-spacing: 1px; }
+  p { margin: 5px 0 0; color: var(--ion-text-color); font-size: 13px; line-height: 1.45; }
+}
+
+.tutorial-footer { padding: 6px 4px 0; }
+
+.step-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 18px; }
+.step-dots span { width: 6px; height: 6px; border-radius: 8px; background: var(--ion-color-step-200); transition: width .2s ease, background .2s ease; }
+.step-dots span.visited { background: rgba(201, 162, 39, .5); }
+.step-dots span.active { width: 21px; background: var(--gold); }
+
+.tutorial-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.back-button { --color: var(--ion-color-medium); margin: 0; text-transform: none; }
+.next-button {
+  --background: var(--gradient-primary, var(--ion-color-primary));
+  --background-activated: var(--ion-color-primary-shade);
+  --border-radius: 13px;
+  min-height: 48px;
+  margin: 0;
+  padding-inline: 7px;
+  font-size: 14px;
+  font-weight: 750;
+  text-transform: none;
+
+  span { margin-left: 9px; font-size: 18px; }
+}
+
+@media (max-width: 380px) {
+  .tutorial-shell { padding-inline: 17px; }
+  .tutorial-content { padding-top: 20px; }
+  .illustration { width: 112px; height: 112px; margin: 16px auto; }
+  .illustration ion-icon { width: 68px; height: 68px; padding: 18px; }
+}

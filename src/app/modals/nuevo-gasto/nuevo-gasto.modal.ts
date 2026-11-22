@@ -167,6 +167,15 @@ export class NuevoGastoModal implements OnInit {
     }
   }
 
+  async detenerDictado(): Promise<void> {
+    if (Capacitor.isNativePlatform()) {
+      await SpeechRecognition.stop().catch(() => undefined);
+    } else {
+      this.reconocimientoVoz?.stop();
+    }
+    this.grabandoVoz = false;
+  }
+
   private async escucharGastoNativo(): Promise<void> {
     this.grabandoVoz = true;
     try {
