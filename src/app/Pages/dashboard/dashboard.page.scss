@@ -2,6 +2,8 @@
   width: 26px;
   height: 26px;
   border-radius: 7px;
+  object-fit: contain;
+  filter: var(--logo-filter);
   margin-right: 8px;
   vertical-align: middle;
 }

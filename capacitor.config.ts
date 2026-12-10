@@ -14,7 +14,7 @@ const config: CapacitorConfig = {
     },
     LocalNotifications: {
       smallIcon: 'ic_stat_finzy',
-      iconColor: '#4F6EF7',
+      iconColor: '#C9A227',
     },
   },
 };
