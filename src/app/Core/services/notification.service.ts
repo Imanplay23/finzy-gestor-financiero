@@ -1,4 +1,5 @@
 import { Injectable, inject, effect } from '@angular/core';
+import { App } from '@capacitor/app';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { TransaccionService } from './transaccion.service';
 import { PeriodoService } from './periodo.service';
@@ -6,6 +7,7 @@ import { AuthService } from './auth.service';
 import { CategoriaService } from './categoria.service';
 import { MetaService } from './meta.service';
 import { PasivoService } from './pasivo.service';
+import { CuentaService } from './cuenta.service';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
@@ -15,19 +17,36 @@ export class NotificationService {
   private categoriaService = inject(CategoriaService);
   private metaService = inject(MetaService);
   private pasivoService = inject(PasivoService);
+  private cuentaService = inject(CuentaService);
 
   private uidConfigurado: string | null = null;
   private notificacionesHabilitadas = false;
   private firmaRecordatorios = '';
+  private firmaReporteSemanal = '';
+  private reporteSemanalProgramando = false;
+  private reporteSemanalPendiente = false;
   private alertasEnCurso = new Set<string>();
 
   constructor() {
+    void App.addListener('appStateChange', ({ isActive }) => {
+      if (isActive && this.notificacionesHabilitadas) {
+        void this.programarResumenSemanal();
+      }
+    });
+    void LocalNotifications.addListener('localNotificationReceived', ({ extra }) => {
+      if (extra?.['tipo'] === 'resumen_semanal' && this.notificacionesHabilitadas) {
+        this.firmaReporteSemanal = '';
+        void this.programarResumenSemanal();
+      }
+    });
+
     effect(() => {
       const uid = this.authService.usuario()?.uid ?? null;
       if (uid === this.uidConfigurado) return;
       this.uidConfigurado = uid;
       this.notificacionesHabilitadas = false;
       this.firmaRecordatorios = '';
+      this.firmaReporteSemanal = '';
       if (!uid) {
         void this.cancelarTodas();
       } else {
@@ -40,6 +59,8 @@ export class NotificationService {
       this.transaccionService.totalGastadoPeriodo();
       this.transaccionService.totalIngresadoPeriodo();
       this.transaccionService.gastosOperativosPorCategoria();
+      this.transaccionService.transacciones();
+      this.cuentaService.cuentaActiva();
       const metas = this.metaService.metas();
       const pasivos = this.pasivoService.pasivos();
       if (!this.notificacionesHabilitadas) return;
@@ -254,25 +275,105 @@ export class NotificationService {
   }
 
   private async programarResumenSemanal(): Promise<void> {
-    const ahora = new Date();
-    const trigger = new Date();
-    const diasParaDomingo = (7 - ahora.getDay()) % 7 || 7;
-    trigger.setDate(ahora.getDate() + diasParaDomingo);
-    trigger.setHours(10, 0, 0, 0);
+    if (this.reporteSemanalProgramando) {
+      this.reporteSemanalPendiente = true;
+      return;
+    }
 
-    // El cuerpo NO lleva montos: al ser una notificación repetitiva ('repeats: true'),
-    // el texto se fija una sola vez aquí y se reutiliza en cada disparo semanal, por lo
-    // que cualquier cifra horneada en este momento quedaría desactualizada en la próxima.
+    this.reporteSemanalProgramando = true;
+    try {
+      do {
+        this.reporteSemanalPendiente = false;
+        await this.actualizarReporteSemanalProgramado();
+      } while (this.reporteSemanalPendiente);
+    } finally {
+      this.reporteSemanalProgramando = false;
+    }
+  }
+
+  private async actualizarReporteSemanalProgramado(): Promise<void> {
+    const cuenta = this.cuentaService.cuentaActiva();
+    if (!cuenta) {
+      await this.cancelarPorTipo(['resumen_semanal']);
+      this.firmaReporteSemanal = '';
+      return;
+    }
+
+    const hoy = new Date();
+    const fin = this.fechaLocal(hoy);
+    const inicioDate = new Date(hoy);
+    inicioDate.setDate(inicioDate.getDate() - 6);
+    const inicio = this.fechaLocal(inicioDate);
+    const movimientos = (await this.transaccionService.obtenerTransaccionesEntreFechas(inicio, fin))
+      .filter((t) => t.cuentaId === cuenta.id);
+
+    const gastos = movimientos.filter((t) => t.tipo === 'gasto')
+      .reduce((total, t) => total + t.monto, 0);
+    const ingresos = movimientos.filter((t) => t.tipo === 'ingreso')
+      .reduce((total, t) => total + t.monto, 0);
+    const gastoPorCategoria = new Map<string, number>();
+    for (const movimiento of movimientos) {
+      if (movimiento.tipo !== 'gasto' || movimiento.refTipo || movimiento.categoriaId === 'diferencia_balance') continue;
+      gastoPorCategoria.set(
+        movimiento.categoriaId,
+        (gastoPorCategoria.get(movimiento.categoriaId) ?? 0) + movimiento.monto,
+      );
+    }
+    const categoriaPrincipal = [...gastoPorCategoria.entries()].sort((a, b) => b[1] - a[1])[0];
+    const proximoReporte = this.proximoDomingo(10, 0);
+    const firma = JSON.stringify([
+      cuenta.id, inicio, fin, proximoReporte.getTime(), gastos, ingresos,
+      [...gastoPorCategoria.entries()].sort(([a], [b]) => a.localeCompare(b)),
+    ]);
+    if (firma === this.firmaReporteSemanal) return;
+
+    const ventana = `${this.formatearDia(inicioDate)}–${this.formatearDia(hoy)}`;
+    let cuerpo: string;
+    if (movimientos.length === 0) {
+      cuerpo = `Del ${ventana}: no registraste ingresos ni gastos en ${cuenta.nombre}.`;
+    } else {
+      const neto = ingresos - gastos;
+      const netoTexto = `${neto >= 0 ? '+' : '−'}${this.formatearMonto(Math.abs(neto), cuenta.divisa)}`;
+      cuerpo = `Del ${ventana}: gastaste ${this.formatearMonto(gastos, cuenta.divisa)} e ingresaste ${this.formatearMonto(ingresos, cuenta.divisa)}. Neto ${netoTexto}.`;
+      if (categoriaPrincipal) {
+        const nombre = this.categoriaService.nombrePorId(categoriaPrincipal[0]);
+        cuerpo += ` Mayor gasto: ${nombre}.`;
+      }
+    }
+
+    await this.cancelarPorTipo(['resumen_semanal']);
     await LocalNotifications.schedule({
       notifications: [{
         id: 20,
-        title: '📊 Resumen semanal — Finzy',
-        body: 'Ya cerró tu semana. Entra a Finzy para ver cuánto gastaste y cuánto te queda disponible.',
-        schedule: { at: trigger, repeats: true, every: 'week' },
+        title: `📊 Reporte semanal · ${cuenta.nombre}`,
+        body: cuerpo,
+        schedule: { at: proximoReporte },
         sound: 'default',
-        extra: { tipo: 'resumen_semanal' },
+        extra: { tipo: 'resumen_semanal', cuentaId: cuenta.id, inicio, fin },
       }],
     });
+    this.firmaReporteSemanal = firma;
+  }
+
+  private fechaLocal(fecha: Date): string {
+    const anio = fecha.getFullYear();
+    const mes = (fecha.getMonth() + 1).toString().padStart(2, '0');
+    const dia = fecha.getDate().toString().padStart(2, '0');
+    return `${anio}-${mes}-${dia}`;
+  }
+
+  private formatearDia(fecha: Date): string {
+    return new Intl.DateTimeFormat('es-DO', { day: 'numeric', month: 'short' }).format(fecha);
+  }
+
+  private formatearMonto(monto: number, divisa: string): string {
+    try {
+      return new Intl.NumberFormat('es-DO', {
+        style: 'currency', currency: divisa, maximumFractionDigits: 2,
+      }).format(monto);
+    } catch {
+      return `${monto.toFixed(2)} ${divisa}`;
+    }
   }
 
   private async cancelarTodas(): Promise<void> {

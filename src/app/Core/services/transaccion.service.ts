@@ -274,6 +274,30 @@ export class TransaccionService {
     return `${h12}:${m} ${ampm}`;
   }
 
+  async obtenerTransaccionesEntreFechas(inicio: string, fin: string): Promise<Transaccion[]> {
+    if (this.authService.esInvitado()) {
+      return this.guestStorage.getAll<Transaccion>('transacciones')
+        .filter((t) => t.fecha >= inicio && t.fecha <= fin && !t.eliminado);
+    }
+
+    const uid = this.authService.uid;
+    if (!uid) return [];
+
+    const ref = collection(this.firestore, `usuarios/${uid}/transacciones`);
+    const consulta = query(ref, where('fecha', '>=', inicio), where('fecha', '<=', fin));
+    try {
+      const snap = await getDocs(consulta);
+      return snap.docs
+        .map((d) => ({ ...d.data(), id: d.id }) as Transaccion)
+        .filter((t) => !t.eliminado);
+    } catch {
+      // Si no hay conexión, usa los movimientos ya cargados del período activo.
+      return this._transacciones().filter(
+        (t) => t.fecha >= inicio && t.fecha <= fin && !t.eliminado,
+      );
+    }
+  }
+
   horaInputA12h(horaInput: string): string {
     const [hh, mm] = horaInput.split(':');
     const h = parseInt(hh);
