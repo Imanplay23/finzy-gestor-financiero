@@ -1,6 +1,8 @@
 <section class="tutorial-shell" aria-live="polite">
   <header class="tutorial-topbar">
-    <div class="brand-mark" aria-hidden="true">F</div>
+    <div class="brand-mark" aria-hidden="true">
+      <img src="assets/brand/logo-mark-dark.png" alt="" />
+    </div>
     <span class="tutorial-brand">FINZY <span>· GUÍA DE INICIO</span></span>
     <ion-button class="skip-button" fill="clear" size="small" (click)="finish()">Omitir</ion-button>
   </header>
@@ -9,18 +11,17 @@
 
   <main class="tutorial-content">
     <div class="step-count">{{ step.eyebrow }}</div>
-    <div class="illustration">
-      <span class="illustration-orbit orbit-one"></span>
-      <span class="illustration-orbit orbit-two"></span>
-      <ion-icon [name]="step.icon" aria-hidden="true"></ion-icon>
-      <span class="illustration-spark spark-one"></span>
-      <span class="illustration-spark spark-two"></span>
-    </div>
-    <h1>{{ step.title }}</h1>
-    <p class="step-description">{{ step.description }}</p>
-    <div class="tip-card">
-      <span class="tip-label">DATO ÚTIL</span>
-      <p>{{ step.tip }}</p>
+    <figure class="screen-preview">
+      <img [src]="step.image" [alt]="step.imageAlt" />
+      <figcaption>Vista de {{ step.eyebrow }}</figcaption>
+    </figure>
+    <div class="tutorial-copy">
+      <h1>{{ step.title }}</h1>
+      <p class="step-description">{{ step.description }}</p>
+      <div class="tip-card">
+        <span class="tip-label">DATO ÚTIL</span>
+        <p>{{ step.tip }}</p>
+      </div>
     </div>
   </main>
 

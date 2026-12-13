@@ -24,7 +24,7 @@ import { IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent,
         <p>Los datos asociados a la cuenta se conservan hasta que solicites eliminarla. Al eliminar la cuenta, Finzy elimina el perfil y los documentos asociados de Firestore y solicita a Firebase Authentication borrar la identidad. Los datos de invitado sin vincular permanecen en el dispositivo original hasta que se borren allí.</p>
       </ion-card-content></ion-card>
       <ion-card><ion-card-header><ion-card-title>Tus opciones y contacto</ion-card-title></ion-card-header><ion-card-content>
-        <p>Puedes cambiar los datos desde Finzy, exportar movimientos en CSV o eliminar la cuenta en Configuración. También puedes iniciar sesión y solicitar la eliminación desde la página externa:</p>
+        <p>Puedes cambiar tus datos desde Finzy o eliminar la cuenta en Configuración. También puedes iniciar sesión y solicitar la eliminación desde la página externa:</p>
         <ion-item button routerLink="/eliminar-cuenta"><ion-label>Ir a eliminación de cuenta</ion-label></ion-item>
         <p>Para consultas de privacidad, contacta al desarrollador en <a href="mailto:soportefinzy@gmail.com">soportefinzy@gmail.com</a>.</p>
       </ion-card-content></ion-card>

@@ -1,25 +1,13 @@
 import { Component, inject } from '@angular/core';
-import {
-  IonButton,
-  IonIcon,
-  IonProgressBar,
-  ModalController,
-} from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import {
-  barChartOutline,
-  flagOutline,
-  homeOutline,
-  swapHorizontalOutline,
-  walletOutline,
-} from 'ionicons/icons';
+import { IonButton, IonProgressBar, ModalController } from '@ionic/angular/standalone';
 
 interface TutorialStep {
   eyebrow: string;
   title: string;
   description: string;
   tip: string;
-  icon: string;
+  image: string;
+  imageAlt: string;
 }
 
 @Component({
@@ -27,65 +15,63 @@ interface TutorialStep {
   selector: 'app-tutorial-modal',
   templateUrl: './tutorial.modal.html',
   styleUrl: './tutorial.modal.scss',
-  imports: [IonButton, IonIcon, IonProgressBar],
+  imports: [IonButton, IonProgressBar],
 })
 export class TutorialModal {
   private modalController = inject(ModalController);
 
   readonly steps: TutorialStep[] = [
     {
-      eyebrow: 'Tu punto de partida',
-      title: 'Bienvenido a Finzy',
-      description:
-        'Lleva tus cuentas, organiza tu presupuesto y entiende cómo se mueve tu dinero desde un solo lugar.',
-      tip: 'Puedes comenzar como invitado y vincular tu cuenta con Google más adelante.',
-      icon: homeOutline,
+      eyebrow: 'Inicio',
+      title: 'Tu dinero, de un vistazo',
+      description: 'Desde Inicio ves tus cuentas y el resumen del período. Si todavía no tienes uno, Finzy te guía para configurarlo.',
+      tip: 'Puedes comenzar como invitado y vincular Google más adelante para respaldar tus datos.',
+      image: 'assets/onboarding/inicio.png',
+      imageAlt: 'Inicio de Finzy vacío, con la opción para configurar el balance inicial.',
     },
     {
-      eyebrow: 'Paso 1 de 4',
-      title: 'Configura tu balance',
-      description:
-        'En Inicio puedes establecer el balance inicial de tu período. En Presupuesto verás cuánto tienes disponible y podrás definir límites por categoría.',
-      tip: 'Los ingresos y gastos registrados actualizan el disponible del período.',
-      icon: walletOutline,
+      eyebrow: 'Movimientos',
+      title: 'Registra lo que entra y sale',
+      description: 'Cambia entre Gastos, Ingresos y Traspasos. Pulsa el botón + para abrir el formulario del tipo que seleccionaste.',
+      tip: 'Antes de guardar, revisa la cuenta, la categoría y el monto.',
+      image: 'assets/onboarding/movimientos.png',
+      imageAlt: 'Pantalla de Movimientos vacía con los segmentos Gastos, Ingresos y Traspasos.',
     },
     {
-      eyebrow: 'Paso 2 de 4',
-      title: 'Registra tus movimientos',
-      description:
-        'En Movimientos agrega gastos, ingresos y traspasos entre tus propias cuentas. También puedes dictar con voz cuando te resulte más cómodo.',
-      tip: 'Si Finzy reconoce el monto y la categoría del dictado, puede agregar el movimiento automáticamente.',
-      icon: swapHorizontalOutline,
+      eyebrow: 'Presupuesto · Período',
+      title: 'Crea un período y define tu balance',
+      description: 'El período organiza tus ingresos, gastos y límites por categoría durante una semana, quincena o mes.',
+      tip: 'El balance disponible se actualiza al registrar movimientos.',
+      image: 'assets/onboarding/periodo.png',
+      imageAlt: 'Pestaña Período vacía, con la opción para crear un período.',
     },
     {
-      eyebrow: 'Paso 3 de 4',
-      title: 'Avanza con tus metas',
-      description:
-        'En Presupuesto cambia a Metas para crear objetivos de ahorro y registrar aportes. En Pasivos puedes llevar deudas y abonar a sus balances.',
-      tip: 'Las fechas y el progreso te ayudan a saber qué requiere atención.',
-      icon: flagOutline,
+      eyebrow: 'Presupuesto · Metas',
+      title: 'Ahorra para lo que te importa',
+      description: 'Crea una meta con el monto que quieres alcanzar y registra tus aportes para seguir el progreso.',
+      tip: 'Ponle una fecha objetivo para tener una referencia de avance.',
+      image: 'assets/onboarding/metas.png',
+      imageAlt: 'Pestaña Metas vacía, con la opción para crear una meta de ahorro.',
     },
     {
-      eyebrow: 'Paso 4 de 4',
-      title: 'Revisa y personaliza',
-      description:
-        'Inicio muestra el resumen de tus cuentas; Estadísticas te ayuda a entender tus gastos. En Configuración puedes ajustar cuentas, divisa, categorias, alertas y apariencia.',
+      eyebrow: 'Presupuesto · Pasivos',
+      title: 'Dale seguimiento a tus deudas',
+      description: 'Registra tus pasivos para consultar el balance pendiente, las cuotas y sus fechas importantes.',
+      tip: 'Anota cada abono para mantener actualizado el saldo.',
+      image: 'assets/onboarding/pasivos.png',
+      imageAlt: 'Pestaña Pasivos vacía, con la opción para registrar un pasivo.',
+    },
+    {
+      eyebrow: 'Estadísticas',
+      title: 'Entiende cómo se mueve tu dinero',
+      description: 'Consulta el resumen de tu cuenta y los gastos por categoría cuando tengas movimientos registrados.',
       tip: 'Puedes volver a abrir esta guía desde Configuración cuando quieras.',
-      icon: barChartOutline,
+      image: 'assets/onboarding/estadisticas.png',
+      imageAlt: 'Pantalla de Estadísticas vacía, con la indicación de configurar un presupuesto.',
     },
   ];
 
   index = 0;
-
-  constructor() {
-    addIcons({
-      barChartOutline,
-      flagOutline,
-      homeOutline,
-      swapHorizontalOutline,
-      walletOutline,
-    });
-  }
 
   get step(): TutorialStep {
     return this.steps[this.index];

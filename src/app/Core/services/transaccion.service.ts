@@ -274,44 +274,6 @@ export class TransaccionService {
     return `${h12}:${m} ${ampm}`;
   }
 
-  async exportarCSV(): Promise<'compartido' | 'descargado'> {
-    let datos: Transaccion[];
-    if (this.authService.esInvitado()) {
-      datos = this.guestStorage.getAll<Transaccion>('transacciones');
-    } else {
-      const uid = this.authService.uid;
-      if (!uid) throw new Error('Inicia sesión para exportar tus movimientos.');
-      const ref = collection(this.firestore, `usuarios/${uid}/transacciones`);
-      const snap = await getDocs(ref);
-      datos = snap.docs.map((d) => ({ ...d.data(), id: d.id }) as Transaccion);
-    }
-
-    const cuentas = new Map(this.cuentaService.cuentas().map((c) => [c.id, c.nombre]));
-    const encabezados = ['Fecha', 'Hora', 'Tipo', 'Descripción', 'Categoría', 'Monto', 'Moneda', 'Cuenta', 'Periodo'];
-    const escapar = (valor: unknown) => `"${String(valor ?? '').replace(/"/g, '""')}"`;
-    const filas = datos.filter((t) => !t.eliminado).map((t) => [
-      t.fecha, t.hora, t.tipo, t.descripcion, this.categoriaService.nombrePorId(t.categoriaId), t.monto,
-      t.divisaOrigen ?? this.cuentaService.cuentas().find((c) => c.id === t.cuentaId)?.divisa ?? '',
-      cuentas.get(t.cuentaId) ?? t.cuentaId, t.periodoId,
-    ]);
-    const csv = '\uFEFF' + [encabezados, ...filas].map((fila) => fila.map(escapar).join(',')).join('\r\n');
-    const nombre = `finzy-movimientos-${new Date().toISOString().slice(0, 10)}.csv`;
-    const archivo = new File([csv], nombre, { type: 'text/csv;charset=utf-8' });
-
-    if (navigator.canShare?.({ files: [archivo] })) {
-      await navigator.share({ files: [archivo], title: 'Exportación de Finzy' });
-      return 'compartido';
-    }
-
-    const url = URL.createObjectURL(archivo);
-    const enlace = document.createElement('a');
-    enlace.href = url;
-    enlace.download = nombre;
-    enlace.click();
-    URL.revokeObjectURL(url);
-    return 'descargado';
-  }
-
   horaInputA12h(horaInput: string): string {
     const [hh, mm] = horaInput.split(':');
     const h = parseInt(hh);

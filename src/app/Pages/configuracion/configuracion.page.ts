@@ -15,7 +15,7 @@ import {
   walletOutline, cardOutline, businessOutline, phonePortraitOutline,
   briefcaseOutline, homeOutline, carOutline,
   notificationsOutline, pricetagsOutline, chevronForwardOutline, logoGoogle,
-  settingsOutline, refreshOutline, downloadOutline,
+  settingsOutline, refreshOutline,
   helpCircleOutline, shieldCheckmarkOutline,
 } from 'ionicons/icons';
 import { ThemeService } from '../../Core/services/theme.service';
@@ -24,7 +24,6 @@ import { AuthService } from '../../Core/services/auth.service';
 import { NotificationService } from '../../Core/services/notification.service';
 import { ExchangeRateService } from '../../Core/services/exchange-rate.service';
 import { PeriodoService } from '../../Core/services/periodo.service';
-import { TransaccionService } from '../../Core/services/transaccion.service';
 import { TraspasoService } from '../../Core/services/traspaso.service';
 import { MetaService } from '../../Core/services/meta.service';
 import { Divisa } from '../../Core/models';
@@ -52,7 +51,6 @@ export class ConfiguracionPage {
   private notificationService = inject(NotificationService);
   private exchangeRateService = inject(ExchangeRateService);
   private periodoService = inject(PeriodoService);
-  private transaccionService = inject(TransaccionService);
   private traspasoService = inject(TraspasoService);
   private metaService = inject(MetaService);
   private alertCtrl = inject(AlertController);
@@ -81,7 +79,7 @@ export class ConfiguracionPage {
       walletOutline, cardOutline, businessOutline, phonePortraitOutline,
       briefcaseOutline, homeOutline, carOutline,
       notificationsOutline, pricetagsOutline, chevronForwardOutline, logoGoogle,
-      settingsOutline, refreshOutline, downloadOutline,
+      settingsOutline, refreshOutline,
       helpCircleOutline, shieldCheckmarkOutline,
     });
   }
@@ -110,22 +108,6 @@ export class ConfiguracionPage {
       await this.mostrarToast('No se pudieron actualizar las tasas. Revisa tu conexión.', 'danger');
     } finally {
       this.actualizandoTasas = false;
-    }
-  }
-
-  async exportarMovimientos(): Promise<void> {
-    try {
-      const resultado = await this.transaccionService.exportarCSV();
-      await this.mostrarToast(
-        resultado === 'compartido'
-          ? 'Elige una app o ubicación para guardar el archivo CSV.'
-          : 'CSV descargado. Búscalo en la carpeta Descargas.',
-        'success',
-      );
-    } catch (error: any) {
-      if (error?.name !== 'AbortError') {
-        await this.mostrarToast(error?.message ?? 'No se pudieron exportar los movimientos.', 'danger');
-      }
     }
   }
 
