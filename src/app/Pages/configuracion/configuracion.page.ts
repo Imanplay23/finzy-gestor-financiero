@@ -31,6 +31,7 @@ import { NuevaCuentaModal } from '../../modals/nueva-cuenta/nueva-cuenta.modal';
 import { CategoriasModal } from '../../modals/categorias/categorias.modal';
 import { Cuenta } from '../../Core/models';
 import { TutorialService } from '../../shared/onboarding-tutorial/tutorial.service';
+import { TransaccionService } from 'src/app/Core/services/transaccion.service';
 
 @Component({
   selector: 'app-configuracion',
@@ -49,6 +50,7 @@ export class ConfiguracionPage {
   cuentaService = inject(CuentaService);
   authService = inject(AuthService);
   private notificationService = inject(NotificationService);
+   private transaccionService = inject(TransaccionService);
   private exchangeRateService = inject(ExchangeRateService);
   private periodoService = inject(PeriodoService);
   private traspasoService = inject(TraspasoService);
