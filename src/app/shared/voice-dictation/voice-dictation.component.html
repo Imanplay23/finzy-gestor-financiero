@@ -1,5 +1,5 @@
 <section class="voice-entry" aria-live="polite">
-  <ion-button expand="block" fill="outline" color="primary" (click)="toggle()" [disabled]="processing && !listening || !available">
+  <ion-button expand="block" fill="outline" color="primary" (click)="toggle()" [class.is-listening]="listening" [attr.aria-pressed]="listening" [disabled]="processing && !listening || !available">
     <ion-icon slot="start" [name]="listening ? 'stop-circle-outline' : 'mic-outline'"></ion-icon>
     {{ listening ? 'Detener dictado' : processing ? 'Preparando micrófono…' : label }}
   </ion-button>

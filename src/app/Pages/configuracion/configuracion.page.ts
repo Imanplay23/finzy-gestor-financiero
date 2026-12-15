@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import {
-  AlertController, ToastController, ModalController,
+  AlertController, ToastController, ModalController, LoadingController,
   IonHeader, IonToolbar, IonTitle, IonContent,
   IonCard, IonCardHeader, IonCardTitle,
   IonItem, IonLabel, IonIcon, IonToggle,
@@ -32,6 +32,8 @@ import { CategoriasModal } from '../../modals/categorias/categorias.modal';
 import { Cuenta } from '../../Core/models';
 import { TutorialService } from '../../shared/onboarding-tutorial/tutorial.service';
 import { TransaccionService } from 'src/app/Core/services/transaccion.service';
+import { Firestore, collection, getDocs } from '@angular/fire/firestore';
+import { GuestStorageService } from '../../Core/services/guest-storage.service';
 
 @Component({
   selector: 'app-configuracion',
@@ -59,6 +61,9 @@ export class ConfiguracionPage {
   private toastCtrl = inject(ToastController);
   private modalCtrl = inject(ModalController);
   private tutorialService = inject(TutorialService);
+  private firestore = inject(Firestore);
+  private guestStorage = inject(GuestStorageService);
+  private loadingCtrl = inject(LoadingController);
 
   readonly divisas: { valor: Divisa; label: string }[] = [
     { valor: 'DOP', label: 'Peso dominicano (DOP)' },
@@ -103,14 +108,17 @@ export class ConfiguracionPage {
   async actualizarTasas(): Promise<void> {
     if (this.actualizandoTasas) return;
     this.actualizandoTasas = true;
+    let mensaje = 'Tasas de cambio actualizadas';
+    let color = 'success';
     try {
       await this.exchangeRateService.actualizarTodas();
-      await this.mostrarToast('Tasas de cambio actualizadas', 'success');
     } catch {
-      await this.mostrarToast('No se pudieron actualizar las tasas. Revisa tu conexión.', 'danger');
+      mensaje = 'No se pudieron actualizar las tasas. Revisa tu conexión.';
+      color = 'danger';
     } finally {
       this.actualizandoTasas = false;
     }
+    await this.mostrarToast(mensaje, color);
   }
 
   async abrirCategorias(tipo: 'gasto' | 'ingreso'): Promise<void> {
@@ -179,33 +187,36 @@ export class ConfiguracionPage {
     }
   }
 
-  async cambiarDivisa(nueva: Divisa): Promise<void> {
+  async cambiarDivisa(nueva: Divisa, selector: IonSelect): Promise<void> {
     const actual = this.authService.usuario()?.divisa ?? 'DOP';
     if (actual === nueva) return;
+    selector.value = actual;
+
+    let loading: HTMLIonLoadingElement | undefined;
+    let conversion: { factoresPorDivisa: Record<string, number>; mensaje: string };
+    try {
+      loading = await this.loadingCtrl.create({ message: 'Calculando los montos…' });
+      await loading.present();
+      conversion = await this.prepararResumenConversion(actual, nueva);
+    } catch {
+      selector.value = actual;
+      await this.mostrarToast('No se pudieron calcular los montos. Revisa tu conexión e inténtalo de nuevo.', 'danger');
+      return;
+    } finally {
+      await loading?.dismiss();
+    }
 
     const alert = await this.alertCtrl.create({
       header: 'Cambiar divisa',
-      message: `Se convertirá el saldo de cada cuenta desde SU divisa actual a ${nueva}, usando la tasa de cambio correspondiente. Las cuentas que ya estén en ${nueva} no cambiarán de valor. ¿Continuar?`,
+      message: conversion.mensaje,
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Cancelar', role: 'cancel', handler: () => { selector.value = actual; } },
         {
-          text: 'Convertir',
+          text: 'Convertir montos',
           handler: async () => {
             try {
               const cuentas = this.cuentaService.cuentas();
-
-              // Divisas realmente presentes entre las cuentas del usuario.
-              const divisasOrigen = Array.from(
-                new Set(cuentas.map((c) => c.divisa ?? 'DOP')),
-              );
-
-              // Un factor por CADA divisa de origen distinta hacia la nueva divisa
-              // (1 si esa divisa ya es la nueva, para no tocar esas cuentas).
-              const factoresPorDivisa: Record<string, number> = {};
-              for (const d of divisasOrigen) {
-                factoresPorDivisa[d] =
-                  d === nueva ? 1 : await this.exchangeRateService.getRate(d as Divisa, nueva);
-              }
+              const factoresPorDivisa = conversion.factoresPorDivisa;
 
               // Factor por cuenta (según SU PROPIA divisa), para que periodos,
               // transacciones, traspasos y metas se conviertan con la tasa correcta
@@ -225,8 +236,10 @@ export class ConfiguracionPage {
                 // y no dependen de la divisa global del usuario.
               ]);
               await this.authService.actualizarDivisa(nueva);
+              selector.value = nueva;
               await this.mostrarToast(`Divisa cambiada a ${nueva}`, 'success');
             } catch {
+              selector.value = actual;
               await this.mostrarToast('Error al obtener la tasa de cambio. Intenta de nuevo.', 'danger');
             }
           },
@@ -234,6 +247,131 @@ export class ConfiguracionPage {
       ],
     });
     await alert.present();
+  }
+
+  private async prepararResumenConversion(
+    divisaActual: Divisa,
+    nueva: Divisa,
+  ): Promise<{ factoresPorDivisa: Record<string, number>; mensaje: string }> {
+    const datos = await this.obtenerDatosConversion();
+    const monedaPorCuenta = new Map<string, Divisa>(
+      datos.cuentas.map((cuenta) => [cuenta.id, (cuenta.divisa ?? divisaActual) as Divisa]),
+    );
+    const divisasOrigen = Array.from(new Set(datos.cuentas.map((cuenta) =>
+      (cuenta.divisa ?? divisaActual) as Divisa,
+    )));
+    const factoresPorDivisa: Record<string, number> = { [nueva]: 1 };
+    for (const divisa of divisasOrigen) {
+      if (divisa !== nueva) factoresPorDivisa[divisa] = await this.exchangeRateService.getRate(divisa, nueva);
+    }
+
+    type Totales = Record<string, number>;
+    const filas: { nombre: string; totales: Totales }[] = [];
+    const fila = (nombre: string): Totales => {
+      const totales: Totales = {};
+      filas.push({ nombre, totales });
+      return totales;
+    };
+    const sumar = (totales: Totales, divisa: Divisa, monto: unknown): void => {
+      if (typeof monto !== 'number' || !Number.isFinite(monto)) return;
+      totales[divisa] = (totales[divisa] ?? 0) + monto;
+    };
+    const divisaDe = (cuentaId: string | undefined): Divisa =>
+      monedaPorCuenta.get(cuentaId ?? '') ?? divisaActual;
+
+    const saldos = fila('Saldos de cuentas');
+    for (const cuenta of datos.cuentas) sumar(saldos, divisaDe(cuenta.id), cuenta.saldo);
+
+    const movimientos = fila('Movimientos guardados');
+    for (const movimiento of datos.transacciones) {
+      sumar(movimientos, divisaDe(movimiento.cuentaId), movimiento.monto);
+    }
+
+    const presupuestos = fila('Presupuestos de períodos');
+    const historicos = fila('Totales guardados de períodos');
+    const limites = fila('Límites por categoría');
+    for (const periodo of datos.periodos) {
+      const divisa = divisaDe(periodo.cuentaId);
+      sumar(presupuestos, divisa, periodo.presupuesto);
+      sumar(historicos, divisa, periodo.totalGastado);
+      sumar(historicos, divisa, periodo.totalIngresado);
+      for (const monto of Object.values(periodo.presupuestosCategoria ?? {})) sumar(limites, divisa, monto);
+    }
+
+    const traspasosOrigen = fila('Montos de traspasos (origen)');
+    const traspasosDestino = fila('Montos de traspasos (destino)');
+    for (const traspaso of datos.traspasos) {
+      sumar(traspasosOrigen, divisaDe(traspaso.cuentaOrigenId), traspaso.monto);
+      sumar(traspasosDestino, divisaDe(traspaso.cuentaDestinoId), traspaso.montoDestino ?? traspaso.monto);
+    }
+
+    const objetivos = fila('Montos objetivo de metas');
+    const ahorros = fila('Ahorro acumulado en metas');
+    for (const meta of datos.metas) {
+      const divisa = divisaDe(meta.cuentaId);
+      sumar(objetivos, divisa, meta.montoObjetivo);
+      sumar(ahorros, divisa, meta.montoActual);
+    }
+
+    const contenido = filas
+      .filter(({ totales }) => Object.keys(totales).length > 0)
+      .map(({ nombre, totales }) => {
+        const antes = Object.entries(totales)
+          .map(([divisa, monto]) => this.formatearMonto(monto, divisa))
+          .join(' + ');
+        const convertido = Object.entries(totales).reduce(
+          (total, [divisa, monto]) => total + monto * (factoresPorDivisa[divisa] ?? 1), 0,
+        );
+        return `<p><strong>${nombre}:</strong><br>${antes}<br>≈ ${this.formatearMonto(convertido, nueva)}</p>`;
+      }).join('');
+
+    const mensaje = `<p>Estos son los montos guardados que se convertirán a ${nueva}. Los importes finales son estimados y usan las tasas consultadas ahora:</p>${contenido}<p><strong>Los pasivos conservarán su divisa original.</strong> ¿Deseas continuar?</p>`;
+    return { factoresPorDivisa, mensaje };
+  }
+
+  private async obtenerDatosConversion(): Promise<{
+    cuentas: any[]; periodos: any[]; transacciones: any[]; traspasos: any[]; metas: any[];
+  }> {
+    if (this.authService.esInvitado()) {
+      const datos = this.guestStorage.exportAll() as Record<string, any[]>;
+      return {
+        cuentas: datos['cuentas'] ?? [],
+        periodos: datos['periodos'] ?? [],
+        transacciones: datos['transacciones'] ?? [],
+        traspasos: datos['traspasos'] ?? [],
+        metas: datos['metas'] ?? [],
+      };
+    }
+
+    const uid = this.authService.uid;
+    if (!uid) throw new Error('No hay una sesión activa.');
+    const base = `usuarios/${uid}`;
+    const [cuentas, periodos, transacciones, traspasos, metas] = await Promise.all(
+      ['cuentas', 'periodos', 'transacciones', 'traspasos', 'metas'].map((nombre) =>
+        getDocs(collection(this.firestore, `${base}/${nombre}`)),
+      ),
+    );
+    const convertir = (snapshot: any): any[] =>
+      snapshot.docs.map((documento: any) => ({
+        ...(documento.data() as Record<string, unknown>), id: documento.id,
+      }));
+    return {
+      cuentas: convertir(cuentas),
+      periodos: convertir(periodos),
+      transacciones: convertir(transacciones),
+      traspasos: convertir(traspasos),
+      metas: convertir(metas),
+    };
+  }
+
+  private formatearMonto(monto: number, divisa: string): string {
+    try {
+      return new Intl.NumberFormat('es-DO', {
+        style: 'currency', currency: divisa, maximumFractionDigits: 2,
+      }).format(monto);
+    } catch {
+      return `${monto.toFixed(2)} ${divisa}`;
+    }
   }
 
   async cerrarSesion(): Promise<void> {
@@ -253,14 +391,17 @@ export class ConfiguracionPage {
   }
 
   async confirmarEliminarCuenta(): Promise<void> {
+    const esInvitado = this.authService.esInvitado();
     const alert = await this.alertCtrl.create({
-      header: 'Eliminar cuenta y datos',
-      message: 'Se eliminarán permanentemente tu perfil y los datos financieros sincronizados. Esta acción no se puede deshacer.',
+      header: esInvitado ? 'Borrar datos de invitado' : 'Eliminar perfil y datos',
+      message: esInvitado
+        ? 'Se borrarán permanentemente los registros de Finzy guardados en este dispositivo. Esta acción no se puede deshacer.'
+        : 'Se eliminarán permanentemente tu perfil de Finzy y los datos financieros sincronizados. Esta acción no se puede deshacer.',
       inputs: [{ name: 'confirmacion', type: 'text', placeholder: 'Escribe ELIMINAR' }],
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
         {
-          text: 'Eliminar definitivamente', role: 'destructive',
+          text: esInvitado ? 'Borrar datos' : 'Eliminar definitivamente', role: 'destructive',
           handler: async (data) => {
             if (data.confirmacion?.trim().toUpperCase() !== 'ELIMINAR') {
               await this.mostrarToast('Escribe ELIMINAR para confirmar.', 'warning');

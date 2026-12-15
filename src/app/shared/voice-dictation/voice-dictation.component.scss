@@ -5,7 +5,19 @@
   border-bottom: 1px solid var(--ion-border-color);
   background: rgba(var(--ion-color-primary-rgb), 0.035);
 
-  ion-button { --border-radius: 12px; margin: 0; font-weight: 700; }
+  ion-button {
+    --border-radius: 12px;
+    margin: 0;
+    font-weight: 700;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  ion-button.is-listening {
+    --color: var(--ion-color-danger);
+    --border-color: var(--ion-color-danger);
+    --background: rgba(var(--color-danger-rgb), .08);
+    animation: voice-pulse 1.5s ease-out infinite;
+  }
+  ion-button.is-listening ion-icon { animation: voice-mic-bounce 900ms ease-in-out infinite; }
   p {
     margin: 8px 2px 0;
     color: var(--ion-color-medium);
@@ -15,6 +27,22 @@
   }
   .voice-message { color: var(--ion-color-warning-shade); }
   .voice-error { color: var(--ion-color-danger); }
+}
+
+@keyframes voice-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(var(--color-danger-rgb), .3); }
+  70% { box-shadow: 0 0 0 9px rgba(var(--color-danger-rgb), 0); }
+  100% { box-shadow: 0 0 0 0 rgba(var(--color-danger-rgb), 0); }
+}
+
+@keyframes voice-mic-bounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.14); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-entry ion-button.is-listening,
+  .voice-entry ion-button.is-listening ion-icon { animation: none; }
 }
 
 .voice-result {

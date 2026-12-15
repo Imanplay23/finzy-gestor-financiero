@@ -103,8 +103,9 @@
       <ion-select 
         class="selector"
         interface="popover"
+        #selectorDivisa
         [value]="authService.usuario()?.divisa ?? 'DOP'"
-        (ionChange)="cambiarDivisa($event.detail.value)">
+        (ionChange)="cambiarDivisa($event.detail.value, selectorDivisa)">
         @for (d of divisas; track d.valor) {
           <ion-select-option class="selector" [value]="d.valor">{{ d.label }}</ion-select-option>
         }
@@ -139,10 +140,10 @@
     </ion-item>
   </ion-card>
 
-  <!-- Mi cuenta -->
+  <!-- Perfil de usuario -->
   <ion-card>
     <ion-card-header>
-      <ion-card-title>Mi cuenta</ion-card-title>
+      <ion-card-title>Mi perfil</ion-card-title>
     </ion-card-header>
 
     <ion-item lines="full">
@@ -173,15 +174,17 @@
       </ion-item>
     }
 
-    <ion-item button lines="none" (click)="cerrarSesion()">
-      <ion-icon slot="start" size="large" name="log-out-outline" color="danger"></ion-icon>
-      <ion-label color="danger">Cerrar sesión</ion-label>
-    </ion-item>
+    @if (!authService.esInvitado()) {
+      <ion-item button lines="none" (click)="cerrarSesion()">
+        <ion-icon slot="start" size="large" name="log-out-outline" color="danger"></ion-icon>
+        <ion-label color="danger">Cerrar sesión</ion-label>
+      </ion-item>
+    }
     <ion-item button lines="none" (click)="confirmarEliminarCuenta()">
       <ion-icon slot="start" size="large" name="trash-outline" color="danger"></ion-icon>
       <ion-label color="danger">
-        Eliminar cuenta y datos
-        <p>Elimina tu perfil y los datos sincronizados</p>
+        {{ authService.esInvitado() ? 'Borrar datos de invitado' : 'Eliminar perfil y datos' }}
+        <p>{{ authService.esInvitado() ? 'Borra los registros guardados en este dispositivo' : 'Elimina tu perfil y los registros sincronizados' }}</p>
       </ion-label>
     </ion-item>
   </ion-card>
@@ -189,11 +192,16 @@
   <!-- Ayuda -->
   <ion-card>
     <ion-card-header>
-      <ion-card-title>Ayuda y privacidad</ion-card-title>
+      <ion-card-title>Ayuda</ion-card-title>
     </ion-card-header>
     <ion-item button routerLink="/preguntas-frecuentes">
       <ion-icon slot="start" size="large" name="help-circle-outline" color="primary"></ion-icon>
       <ion-label>Preguntas frecuentes<p>Cómo usar Finzy y cuidar tus datos</p></ion-label>
+      <ion-icon slot="end" name="chevron-forward-outline" color="medium"></ion-icon>
+    </ion-item>
+    <ion-item button lines="none" href="mailto:soportefinzy@gmail.com">
+      <ion-icon slot="start" size="large" name="help-circle-outline" color="warning"></ion-icon>
+      <ion-label>Contactar ayuda<p>soportefinzy@gmail.com</p></ion-label>
       <ion-icon slot="end" name="chevron-forward-outline" color="medium"></ion-icon>
     </ion-item>
     <ion-item button (click)="verTutorial()">
@@ -201,6 +209,13 @@
       <ion-label>Ver tutorial de inicio<p>Recorre las funciones principales de Finzy</p></ion-label>
       <ion-icon slot="end" name="chevron-forward-outline" color="medium"></ion-icon>
     </ion-item>
+  </ion-card>
+
+  <!-- Privacidad -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Privacidad</ion-card-title>
+    </ion-card-header>
     <ion-item button lines="none" routerLink="/privacidad">
       <ion-icon slot="start" size="large" name="shield-checkmark-outline" color="primary"></ion-icon>
       <ion-label>Política de privacidad</ion-label>

@@ -8,10 +8,10 @@ import { AuthService } from '../../Core/services/auth.service';
   template: `
     <ion-header><ion-toolbar>
       <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/configuracion" text=""></ion-back-button></ion-buttons>
-      <ion-title>Eliminar cuenta</ion-title>
+      <ion-title>Eliminar perfil</ion-title>
     </ion-toolbar></ion-header>
     <ion-content class="ion-padding delete-content">
-      <ion-card><ion-card-header><ion-card-title>Eliminación de cuenta y datos</ion-card-title></ion-card-header>
+      <ion-card><ion-card-header><ion-card-title>Eliminación de perfil y datos</ion-card-title></ion-card-header>
         <ion-card-content>
           <p>Finzy eliminará tu perfil, datos financieros sincronizados y credenciales. La eliminación es permanente y requiere conexión a internet.</p>
           <p>Si tienes una cuenta de Google, inicia sesión con la misma cuenta que usas en Finzy. Si estás en la aplicación y usas modo invitado, inicia la eliminación desde Configuración.</p>
@@ -49,7 +49,7 @@ export class EliminarCuentaPage {
   async confirmar(): Promise<void> {
     const alert = await this.alerts.create({
       header: 'Eliminar cuenta y datos',
-      message: 'Esta acción elimina de forma permanente tu perfil y los registros financieros sincronizados. Escribe ELIMINAR para confirmarla.',
+      message: 'Esta acción elimina de forma permanente tu perfil de Finzy y los registros financieros sincronizados. Escribe ELIMINAR para confirmarla.',
       inputs: [{ name: 'confirmacion', type: 'text', placeholder: 'ELIMINAR' }],
       buttons: [
         { text: 'Cancelar', role: 'cancel' },

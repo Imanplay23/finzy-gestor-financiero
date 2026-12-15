@@ -23,7 +23,7 @@
 
     <div class="voice-entry">
       <div class="voice-controls">
-        <ion-button class="voice-listen-button" fill="outline" color="primary" (click)="escucharGasto()" [disabled]="guardando || grabandoVoz">
+        <ion-button class="voice-listen-button" fill="outline" color="primary" (click)="escucharGasto()" [class.is-listening]="grabandoVoz" [attr.aria-pressed]="grabandoVoz" [disabled]="guardando || grabandoVoz">
           <ion-icon slot="start" [name]="grabandoVoz ? 'stop-circle-outline' : 'mic-outline'"></ion-icon>
           {{ grabandoVoz ? 'Escuchando…' : etiquetaDictado }}
         </ion-button>
