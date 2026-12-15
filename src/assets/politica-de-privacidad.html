@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0B2545">
+  <meta name="description" content="Política de privacidad de Finzy: conoce qué datos se usan, cómo se protegen y cómo solicitar su eliminación.">
+  <meta name="robots" content="index, follow">
+  <title>Política de privacidad | Finzy</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #0b2545;
+      --navy-2: #153b60;
+      --gold: #c9a227;
+      --ink: #1a2433;
+      --muted: #637083;
+      --paper: #f7f7f5;
+      --card: #fff;
+      --line: #e5e7eb;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); line-height: 1.68; }
+    a { color: #174f85; text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+    .topbar { background: var(--navy); color: #fff; border-bottom: 4px solid var(--gold); }
+    .topbar-inner { max-width: 1120px; min-height: 76px; margin: auto; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; font-size: 1.28rem; font-weight: 750; letter-spacing: -.04em; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; color: var(--navy); background: var(--gold); border-radius: 12px; font-size: 1.15rem; font-weight: 850; }
+    .top-link { color: #f4e7b5; font-size: .92rem; font-weight: 650; text-decoration: none; }
+    .hero { background: linear-gradient(125deg, var(--navy) 0%, var(--navy-2) 72%, #856b24 145%); color: #fff; }
+    .hero-inner { max-width: 1120px; margin: auto; padding: clamp(44px, 8vw, 82px) 28px 52px; }
+    .eyebrow { margin: 0 0 12px; color: #ead68e; font-size: .78rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { max-width: 760px; margin: 0; font-size: clamp(2.1rem, 5vw, 3.65rem); line-height: 1.08; letter-spacing: -.045em; }
+    .lead { max-width: 720px; margin: 20px 0 0; color: #e0e8f0; font-size: clamp(1rem, 2vw, 1.16rem); }
+    .updated { display: inline-flex; align-items: center; gap: 8px; margin-top: 25px; padding: 8px 12px; border: 1px solid #ffffff35; border-radius: 999px; color: #fff; font-size: .86rem; }
+    main { max-width: 1120px; margin: auto; padding: 30px 28px 72px; }
+    .intro { margin: 0 0 22px; padding: 20px 22px; border-left: 4px solid var(--gold); border-radius: 0 14px 14px 0; background: #fffdf6; }
+    .layout { display: grid; grid-template-columns: minmax(205px, 250px) minmax(0, 1fr); align-items: start; gap: 24px; }
+    .contents { position: sticky; top: 18px; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 5px 20px #14213d0a; }
+    .contents h2 { margin: 0 0 12px; color: var(--navy); font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; }
+    .contents ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: .9rem; }
+    .contents li { padding: 4px 0; }
+    .contents a { color: inherit; text-decoration: none; }
+    .contents a:hover { color: var(--navy); text-decoration: underline; }
+    .sections { display: grid; gap: 14px; }
+    .section { scroll-margin-top: 20px; padding: clamp(20px, 4vw, 30px); border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 5px 20px #14213d08; }
+    .section h2 { margin: 0 0 13px; color: var(--navy); font-size: 1.2rem; letter-spacing: -.02em; line-height: 1.3; }
+    .section h3 { margin: 20px 0 7px; color: var(--navy-2); font-size: 1rem; line-height: 1.35; }
+    .section p { margin: 0 0 12px; }
+    .section p:last-child { margin-bottom: 0; }
+    .section ul { margin: 8px 0 14px; padding-left: 22px; }
+    .section li { padding: 2px 0; }
+    .callout { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #f3f6fa; color: #34445a; font-size: .94rem; }
+    .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+    .button { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 12px; background: var(--navy); color: white; font-weight: 700; text-decoration: none; }
+    .button.secondary { border: 1px solid var(--line); background: white; color: var(--navy); }
+    footer { border-top: 1px solid var(--line); background: #fff; }
+    .footer-inner { max-width: 1120px; margin: auto; padding: 24px 28px 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: .88rem; }
+    .footer-inner p { margin: 0; }
+    @media (max-width: 740px) {
+      .topbar-inner { min-height: 64px; padding: 12px 18px; }
+      .brand { font-size: 1.1rem; }
+      .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+      .top-link { font-size: .82rem; }
+      .hero-inner { padding: 44px 20px 38px; }
+      main { padding: 18px 14px 48px; }
+      .intro { padding: 16px; }
+      .layout { grid-template-columns: 1fr; gap: 14px; }
+      .contents { position: static; padding: 16px 18px; }
+      .contents ol { columns: 2; column-gap: 22px; }
+      .section { padding: 20px 18px; border-radius: 15px; }
+      .footer-inner { padding-inline: 18px; }
+    }
+    @media (max-width: 380px) {
+      .top-link { max-width: 112px; text-align: right; }
+      .contents ol { columns: 1; }
+    }
+    @media print {
+      body { background: #fff; }
+      .topbar, .contents, .contact, footer { display: none; }
+      .hero { background: #fff; color: var(--ink); }
+      .hero-inner { padding: 0 0 20px; }
+      .eyebrow, .updated, .lead { color: var(--ink); }
+      main { padding: 0; }
+      .layout { display: block; }
+      .section { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Finzy">
+        <span class="brand-mark" aria-hidden="true">F</span><span>Finzy</span>
+      </a>
+      <a class="top-link" href="mailto:soportefinzy@gmail.com">Contacto de privacidad</a>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-inner">
+      <p class="eyebrow">Transparencia y control</p>
+      <h1 id="page-title">Política de privacidad</h1>
+      <p class="lead">Aquí explicamos qué información utiliza Finzy, para qué se utiliza, con qué servicios se comparte y cómo puedes solicitar su eliminación.</p>
+      <span class="updated">Vigente desde el 14 de diciembre de 2026</span>
+    </div>
+  </section>
+
+  <main>
+    <p class="intro"><strong>En resumen:</strong> Finzy te ayuda a organizar tus finanzas personales. Tus registros financieros se guardan en el dispositivo cuando usas el modo invitado y se sincronizan con tu cuenta de Firebase cuando inicias sesión. No conectamos con bancos ni iniciamos pagos.</p>
+
+    <div class="layout">
+      <nav class="contents" aria-label="Contenido de la política">
+        <h2>En esta página</h2>
+        <ol>
+          <li><a href="#responsable">Responsable y contacto</a></li>
+          <li><a href="#informacion">Información utilizada</a></li>
+          <li><a href="#uso">Cómo la usamos</a></li>
+          <li><a href="#servicios">Servicios externos</a></li>
+          <li><a href="#voz">Dictado por voz</a></li>
+          <li><a href="#almacenamiento">Almacenamiento y seguridad</a></li>
+          <li><a href="#conservacion">Conservación y eliminación</a></li>
+          <li><a href="#opciones">Tus opciones</a></li>
+          <li><a href="#cambios">Cambios a esta política</a></li>
+        </ol>
+      </nav>
+
+      <div class="sections">
+        <section class="section" id="responsable">
+          <h2>1. Responsable y contacto</h2>
+          <p>Esta política corresponde a <strong>Finzy</strong>, una aplicación de gestión financiera personal. Para consultas sobre privacidad, acceso o eliminación de datos, escribe a <a href="mailto:soportefinzy@gmail.com">soportefinzy@gmail.com</a>.</p>
+        </section>
+
+        <section class="section" id="informacion">
+          <h2>2. Información que utiliza Finzy</h2>
+          <h3>Datos de cuenta</h3>
+          <p>Si inicias sesión con Google, Firebase Authentication procesa un identificador de usuario y la información de perfil que Google proporciona, como tu nombre y correo electrónico. En modo invitado se crea una sesión anónima con un identificador técnico; no necesitas proporcionar nombre ni correo para usar ese modo.</p>
+          <h3>Registros financieros y preferencias</h3>
+          <p>La información que añades puede incluir cuentas y saldos, categorías, períodos, presupuestos y límites, ingresos, gastos, traspasos, metas de ahorro y pasivos. También se guardan preferencias necesarias para la app, como divisa y tema. Finzy no solicita credenciales bancarias ni accede a tus cuentas bancarias.</p>
+          <h3>Información de voz</h3>
+          <p>Si usas el dictado, el micrófono captura audio para convertirlo en texto. Finzy utiliza la transcripción para ayudarte a completar los campos del registro. La app no guarda una grabación de audio como historial.</p>
+          <h3>Datos técnicos de servicios</h3>
+          <p>Los proveedores de autenticación, base de datos, reconocimiento de voz y tipos de cambio pueden recibir información técnica necesaria para prestar sus servicios, como solicitudes de red, dirección IP, idioma o datos del dispositivo, según la configuración de tu equipo y las políticas de esos proveedores.</p>
+        </section>
+
+        <section class="section" id="uso">
+          <h2>3. Cómo usamos la información</h2>
+          <p>Usamos la información para mostrar y organizar tus registros, calcular saldos, presupuestos y estadísticas, sincronizar los datos de una cuenta, mantener tu sesión, aplicar tus preferencias y proporcionar las funciones que solicitas, como dictado, conversión de divisas y recordatorios.</p>
+          <p>Finzy no vende tus datos personales ni utiliza tus registros financieros para publicidad personalizada. La app no conecta con instituciones financieras ni efectúa pagos o transferencias bancarias.</p>
+        </section>
+
+        <section class="section" id="servicios">
+          <h2>4. Servicios externos y divulgación</h2>
+          <p>Para ofrecer determinadas funciones, Finzy utiliza los siguientes servicios:</p>
+          <ul>
+            <li><strong>Google Firebase Authentication:</strong> mantiene la sesión de Google o invitado y procesa los identificadores de cuenta.</li>
+            <li><strong>Google Cloud Firestore:</strong> almacena y sincroniza los datos de perfil y los registros financieros cuando usas una cuenta autenticada.</li>
+            <li><strong>Servicio de reconocimiento de voz del dispositivo o navegador:</strong> procesa el audio solicitado para devolver una transcripción; el procesamiento puede ocurrir en el dispositivo o mediante el proveedor de voz disponible.</li>
+            <li><strong>ExchangeRate-API:</strong> proporciona tasas para conversión. Finzy envía los códigos de las divisas solicitadas, no tus movimientos ni saldos. El proveedor puede recibir datos técnicos de la solicitud. Consulta su <a href="https://www.exchangerate-api.com/terms" target="_blank" rel="noopener noreferrer">política y términos</a>.</li>
+          </ul>
+          <p>Google procesa información de acuerdo con sus condiciones y políticas de privacidad. Puedes consultar la <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">información de privacidad de Firebase</a> y la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">política de privacidad de Google</a>. No autorizamos a estos servicios a usar los registros financieros para fines publicitarios de Finzy.</p>
+          <p>Las alertas de presupuesto, vencimientos, metas y recordatorios se programan como notificaciones locales en el dispositivo. No son notificaciones push enviadas desde un servidor de Finzy.</p>
+        </section>
+
+        <section class="section" id="voz">
+          <h2>5. Dictado por voz</h2>
+          <p>El dictado es opcional y solo se inicia cuando tocas el control de micrófono. Android, el navegador o el proveedor de voz habilitado puede procesar el audio para generar texto. La disponibilidad del reconocimiento en el dispositivo depende del modelo, el sistema operativo y el idioma; si no está disponible, el reconocimiento puede requerir conexión y procesamiento por el servicio de voz correspondiente.</p>
+          <p>Finzy usa el texto devuelto para completar campos y asignar una categoría cuando puede reconocerla. Revisa los datos antes de guardar. Puedes denegar el permiso del micrófono o dejar de usar el dictado sin perder acceso al resto de la app.</p>
+        </section>
+
+        <section class="section" id="almacenamiento">
+          <h2>6. Almacenamiento y seguridad</h2>
+          <p><strong>Modo invitado:</strong> los registros se guardan localmente en el almacenamiento de la app o del navegador en el dispositivo utilizado. No se sincronizan con Firestore mientras permanezcan como datos de invitado. Si vinculas los datos con una cuenta nueva, Finzy puede migrarlos a esa cuenta.</p>
+          <p><strong>Cuenta autenticada:</strong> los registros se guardan en Cloud Firestore bajo tu identificador de usuario. Las reglas de acceso de Finzy restringen cada perfil y sus registros a la sesión autenticada correspondiente. Firebase utiliza conexiones cifradas para transmitir datos y aplica medidas de seguridad de su plataforma.</p>
+          <p>Los datos locales de invitado se guardan en el almacenamiento del dispositivo y no tienen cifrado adicional implementado por Finzy. Protege el acceso a tu dispositivo y evita compartirlo si contiene información financiera.</p>
+        </section>
+
+        <section class="section" id="conservacion">
+          <h2>7. Conservación y eliminación</h2>
+          <p>Los datos sincronizados se conservan mientras la cuenta esté activa o hasta que solicites su eliminación. Al completar la eliminación de la cuenta, Finzy borra el perfil y los registros asociados de Firestore y solicita a Firebase Authentication borrar la identidad. La operación requiere conexión a internet.</p>
+          <p>Los datos de invitado que no se hayan vinculado a una cuenta permanecen en el dispositivo donde se crearon hasta que los borres desde la app o elimines los datos de Finzy desde la configuración del dispositivo o del navegador. La caché local del dispositivo puede necesitar borrarse por separado.</p>
+          <p>Para borrar tu cuenta, abre <a href="/eliminar-cuenta">la página de eliminación</a> o usa Configuración dentro de Finzy. La página te guiará para iniciar sesión y confirmar la solicitud.</p>
+          <div class="callout">La eliminación de la cuenta es permanente. Si tienes registros locales de invitado que deseas conservar, vincúlalos a tu cuenta antes de solicitarla.</div>
+        </section>
+
+        <section class="section" id="opciones">
+          <h2>8. Tus opciones</h2>
+          <ul>
+            <li>Puedes consultar y editar tus registros desde las pantallas de Finzy.</li>
+            <li>Puedes elegir si usas el modo invitado o inicias sesión con Google.</li>
+            <li>Puedes administrar los permisos del micrófono y las notificaciones en los ajustes del dispositivo o navegador.</li>
+            <li>Puedes solicitar la eliminación de la cuenta y de los datos sincronizados desde Configuración o desde <a href="/eliminar-cuenta">la página de eliminación</a>.</li>
+            <li>Para cualquier solicitud o pregunta relacionada con datos personales, escribe a <a href="mailto:soportefinzy@gmail.com">soportefinzy@gmail.com</a>.</li>
+          </ul>
+        </section>
+
+        <section class="section" id="cambios">
+          <h2>9. Cambios a esta política</h2>
+          <p>Podemos actualizar esta política cuando cambien Finzy, sus servicios o sus prácticas de datos. Publicaremos la versión vigente en esta misma página y actualizaremos la fecha indicada al inicio. Si un cambio requiere aviso o consentimiento adicional, lo comunicaremos dentro de la app.</p>
+          <div class="contact">
+            <a class="button" href="mailto:soportefinzy@gmail.com?subject=Privacidad%20de%20Finzy">Contactar a Finzy</a>
+            <a class="button secondary" href="/eliminar-cuenta">Solicitar eliminación de cuenta</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <p>© 2026 Finzy · Política de privacidad</p>
+      <p>Contacto: <a href="mailto:soportefinzy@gmail.com">soportefinzy@gmail.com</a></p>
+    </div>
+  </footer>
+</body>
+</html>

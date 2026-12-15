@@ -11,6 +11,10 @@
     ],
     "rewrites": [
       {
+        "source": "/privacidad",
+        "destination": "/assets/politica-de-privacidad.html"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
