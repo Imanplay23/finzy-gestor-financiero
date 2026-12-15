@@ -112,11 +112,20 @@ export class PeriodoService {
     this.periodoActivo.set(null);
   }
 
-  async ajustarPresupuestoPorTraspaso(cuentaId: string, delta: number): Promise<void> {
+  async ajustarPresupuestoPorTraspaso(
+    cuentaId: string,
+    delta: number,
+    crearPeriodoSiNoExiste = false,
+  ): Promise<void> {
     if (this.authService.esInvitado()) {
       const periodo = this.guestStorage.getAll<Periodo>('periodos')
         .find(p => p.cuentaId === cuentaId && p.activo);
-      if (!periodo) return;
+      if (!periodo) {
+        if (crearPeriodoSiNoExiste && delta > 0) {
+          this.crearPeriodoRecibido(cuentaId, delta, true);
+        }
+        return;
+      }
       this.guestStorage.update('periodos', periodo.id, {
         presupuesto: (periodo.presupuesto ?? 0) + delta,
       });
@@ -131,11 +140,47 @@ export class PeriodoService {
     const ref = collection(this.firestore, `usuarios/${uid}/periodos`);
     const q = query(ref, where('cuentaId', '==', cuentaId), where('activo', '==', true), limit(1));
     const snap = await getDocs(q);
-    if (snap.empty) return;
+    if (snap.empty) {
+      if (crearPeriodoSiNoExiste && delta > 0) {
+        this.crearPeriodoRecibido(cuentaId, delta, false);
+      }
+      return;
+    }
     const periodoDoc = snap.docs[0];
     const datos = periodoDoc.data() as Periodo;
     updateDoc(periodoDoc.ref, { presupuesto: (datos.presupuesto ?? 0) + delta })
       .catch((e) => console.error('Error al ajustar presupuesto por traspaso:', e));
+  }
+
+  /** Crea un periodo para una cuenta que recibe dinero y todavía no tiene uno activo. */
+  private crearPeriodoRecibido(cuentaId: string, montoRecibido: number, esInvitado: boolean): void {
+    const uid = esInvitado ? 'guest' : this.authService.uid!;
+    const tipo = this.authService.usuario()?.tipoPeriodo ?? 'mensual';
+    const fechaInicio = this.hoy();
+    const nuevo: Omit<Periodo, 'id'> = {
+      cuentaId,
+      uid,
+      tipo,
+      fechaInicio,
+      fechaFin: this.calcularFechaFin(fechaInicio, tipo),
+      presupuesto: round(montoRecibido),
+      activo: true,
+      creadoEn: Date.now(),
+    };
+
+    if (esInvitado) {
+      this.guestStorage.add('periodos', nuevo);
+      if (this.cuentaIdActual === cuentaId) this.refrescarPeriodoLocal(cuentaId);
+      return;
+    }
+
+    const ref = collection(this.firestore, `usuarios/${uid}/periodos`);
+    const nuevoRef = doc(ref);
+    setDoc(nuevoRef, nuevo).catch((e) => console.error('Error al crear periodo por traspaso:', e));
+    // No cambiar el periodo visible si el usuario está en otra cuenta.
+    if (this.cuentaIdActual === cuentaId) {
+      this.periodoActivo.set({ ...nuevo, id: nuevoRef.id });
+    }
   }
 
   async actualizarPresupuesto(periodoId: string, presupuesto: number): Promise<void> {

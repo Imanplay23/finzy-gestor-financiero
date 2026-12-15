@@ -90,7 +90,7 @@ export class TraspasoService {
       await this.cuentaService.actualizarSaldo(cuentaOrigenId, -monto);
       await this.cuentaService.actualizarSaldo(cuentaDestinoId, efectivoDestino);
       await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaOrigenId, -monto);
-      await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaDestinoId, efectivoDestino);
+      await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaDestinoId, efectivoDestino, true);
       
       if (this.cuentaIdActual) this.refrescarLocal(this.cuentaIdActual);
     } else {
@@ -107,7 +107,7 @@ export class TraspasoService {
       await this.cuentaService.actualizarSaldo(cuentaOrigenId, -monto);
       await this.cuentaService.actualizarSaldo(cuentaDestinoId, efectivoDestino);
       await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaOrigenId, -monto);
-      await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaDestinoId, efectivoDestino);
+      await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaDestinoId, efectivoDestino, true);
     }
   }
 
