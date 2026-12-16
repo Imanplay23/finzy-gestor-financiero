@@ -34,8 +34,8 @@
           </ion-button>
         }
       </div>
-      <p>Di el monto y {{ tipo === 'gasto' ? 'en qué lo gastaste' : 'de dónde vino el ingreso' }}. Si detectamos monto y categoría, lo registramos automáticamente.</p>
-      <p class="voice-privacy">El audio se procesa en el dispositivo o con su servicio de voz, según compatibilidad. Finzy asigna la categoría localmente.</p>
+      <p>Dicta el movimiento y Finzy intentará completar el monto, la descripción y la categoría. Revisa los campos antes de guardar.</p>
+      <p class="voice-privacy">Finzy completa los campos con reglas locales; la transcripción no se envía a un agente de IA.</p>
       @if (!vozDisponible) {
         <p class="voice-unavailable">El reconocimiento no está disponible en este dispositivo; puedes completar el formulario manualmente.</p>
       }

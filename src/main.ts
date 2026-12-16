@@ -1,39 +1,54 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouteReuseStrategy, provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
-import { provideFirebaseApp, initializeApp, getApp } from '@angular/fire/app';
+import { provideFirebaseApp } from '@angular/fire/app';
 import { provideFirestore, initializeFirestore, enableIndexedDbPersistence } from '@angular/fire/firestore';
 import { provideAuth, getAuth } from '@angular/fire/auth';
 import { provideHttpClient } from '@angular/common/http';
+import { Capacitor } from '@capacitor/core';
+import { initializeApp } from 'firebase/app';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 
 import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
 import { environment } from './environments/environment';
 
-bootstrapApplication(AppComponent, {
+const firebaseApp = initializeApp(environment.firebase);
+
+// App Check web queda activo en navegador. Android arranca sin esperar un
+// proveedor App Check nativo.
+if (!Capacitor.isNativePlatform() && environment.production && environment.appCheckRecaptchaEnterpriseSiteKey) {
+  initializeAppCheck(firebaseApp, {
+    provider: new ReCaptchaEnterpriseProvider(environment.appCheckRecaptchaEnterpriseSiteKey),
+    isTokenAutoRefreshEnabled: true,
+  });
+} else if (!Capacitor.isNativePlatform() && !environment.production) {
+  (globalThis as typeof globalThis & { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean })
+    .FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  initializeAppCheck(firebaseApp, {
+    provider: new ReCaptchaEnterpriseProvider('local-debug-provider'),
+    isTokenAutoRefreshEnabled: true,
+  });
+}
+
+void bootstrapApplication(AppComponent, {
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideIonicAngular(),
     provideRouter(routes, withPreloading(PreloadAllModules)),
     provideHttpClient(),
-    provideFirebaseApp(() => initializeApp(environment.firebase)),
+    provideFirebaseApp(() => firebaseApp),
     provideAuth(() => getAuth()),
     provideFirestore(() => {
-      // ignoreUndefinedProperties evita que Firestore lance
-      // "Unsupported field value: undefined" cuando se guardan campos
-      // opcionales sin valor (nota, divisaOrigen, divisaDestino, etc.),
-      // que era la causa de que varios traspasos y otros registros
-      // fallaran silenciosamente al guardar.
-      const firestore = initializeFirestore(getApp(), {
+      const firestore = initializeFirestore(firebaseApp, {
         ignoreUndefinedProperties: true,
       });
       enableIndexedDbPersistence(firestore).catch((e) => {
-        // Si esto falla (ej. la app abierta en otra pestaña, o el navegador
-        // no soporta IndexedDB), la app sigue funcionando pero SIN caché
-        // offline — se deja este log para que no pase inadvertido.
         console.warn('No se pudo habilitar la persistencia offline de Firestore:', e);
       });
       return firestore;
     }),
   ],
+}).catch((error) => {
+  console.error('No se pudo iniciar Finzy:', error);
 });

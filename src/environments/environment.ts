@@ -1,5 +1,6 @@
 export const environment = {
   production: false,
+  appCheckRecaptchaEnterpriseSiteKey: '',
   firebase: {
     apiKey: 'AIzaSyCqI-1K8S44BoPK8c79ir9WRohV5Ep_LUU',
     authDomain: 'finzy-aa2b8.firebaseapp.com',

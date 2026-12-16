@@ -212,6 +212,14 @@ export class NuevoGastoModal implements OnInit {
 
   private async aplicarDictado(transcripcion: string): Promise<void> {
     this.textoReconocido = transcripcion;
+    this.aplicarDictadoLocal(transcripcion);
+    await this.mensaje(
+      'Dictado reconocido. Revisa el monto, la categoría y la descripción antes de guardar.',
+      'success',
+    );
+  }
+
+  private aplicarDictadoLocal(transcripcion: string): void {
     const normalizada = this.normalizar(transcripcion);
     const importe = this.extraerMonto(normalizada);
     if (importe !== null) this.monto = importe;
@@ -235,14 +243,13 @@ export class NuevoGastoModal implements OnInit {
       if (otros) this.categoriaId = otros.id;
     }
 
-    if (importe !== null && coincidencia && this.descripcion) {
-      await this.guardar();
-    } else {
-      const aviso = importe === null
-        ? `Oí el ${this.tipo}, pero no detecté el monto. Revísalo y completa los datos.`
-        : 'No pude asignar una categoría con seguridad. Revisa el formulario antes de guardar.';
-      await this.error(aviso);
-    }
+  }
+
+  private async mensaje(msg: string, color: 'success' | 'warning'): Promise<void> {
+    const toast = await this.toastCtrl.create({
+      message: msg, duration: 3000, color, position: 'top',
+    });
+    await toast.present();
   }
 
   private buscarCategoria(texto: string): { id: string } | null {
