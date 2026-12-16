@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "685126373464-1rseqbl076o5n437rrp2no0dckmclfm8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "finzy.movil.app",
+            "certificate_hash": "2469f5bf0677899585461ed2076b360d5a9d6bf6"
+          }
+        },
+        {
           "client_id": "685126373464-gftcd4be03hk0mr5apbveav4745idasb.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

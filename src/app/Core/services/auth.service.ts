@@ -127,7 +127,11 @@ export class AuthService {
         // luego autenticamos el SDK JS (@angular/fire) con ella.
         const result = await FirebaseAuthentication.signInWithGoogle();
         const idToken = result.credential?.idToken;
-        if (!idToken) return;
+        if (!idToken) {
+          throw new Error(
+            'Google no devolvió el token de acceso. Verifica la huella SHA-1 de Play y actualiza google-services.json.',
+          );
+        }
         const credential = GoogleAuthProvider.credential(idToken);
         // No llamamos a procesarUsuario() a mano: signInWithCredential
         // SIEMPRE cambia el usuario actual, así que onAuthStateChanged se
