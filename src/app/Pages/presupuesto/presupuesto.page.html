@@ -6,7 +6,7 @@
     </ion-title>
   </ion-toolbar>
   <ion-toolbar>
-    <ion-segment [value]="segmento()" (ionChange)="cambiarSegmento($event)">
+    <ion-segment data-tour="budget-tabs" [value]="segmento()" (ionChange)="cambiarSegmento($event)">
       <ion-segment-button value="periodo">
         <ion-label>Periodo</ion-label>
       </ion-segment-button>
@@ -25,7 +25,7 @@
   @if (segmento() === 'periodo') {
 
     @if (!periodoService.periodoActivo()) {
-      <div class="empty-state">
+      <div class="empty-state" data-tour="period-empty">
         <ion-icon name="calendar-outline" class="empty-icon"></ion-icon>
         <h3>Sin periodo activo</h3>
         <p>Crea un periodo para empezar a controlar tu balance inicial.</p>
@@ -36,7 +36,7 @@
       </div>
     } @else {
 
-      <div class="periodo-activo-card">
+      <div class="periodo-activo-card" data-tour="period-summary">
 
         <div class="periodo-header">
           <div class="periodo-badge-wrap">
@@ -184,7 +184,7 @@
 
   @if (segmento() === 'metas') {
     @if (metaService.metas().length === 0) {
-      <div class="empty-state">
+      <div class="empty-state" data-tour="meta-example">
         <ion-icon name="trophy-outline" class="empty-icon"></ion-icon>
         <h3>Sin metas de ahorro</h3>
         <p>Define cuánto quieres ahorrar y haz seguimiento de tu progreso.</p>
@@ -196,7 +196,7 @@
     } @else {
       @if (metaService.metasActivas().length > 0) {
         <div class="section-header"><h3>En progreso</h3></div>
-        @for (m of metaService.metasActivas(); track m.id) {
+        @for (m of metaService.metasActivas(); track m.id; let first = $first) {
           <ion-item-sliding>
             <ion-item-options side="start">
               <ion-item-option color="primary" (click)="editarMeta(m)">
@@ -204,7 +204,7 @@
               </ion-item-option>
             </ion-item-options>
 
-            <ion-item class="meta-card" lines="none" button (click)="aportarMeta(m)">
+            <ion-item class="meta-card" [attr.data-tour]="first ? 'meta-example' : null" lines="none" button (click)="aportarMeta(m)">
               <ion-label>
                 <div class="meta-top">
                   <span class="meta-icon"><ion-icon name="flag-outline"></ion-icon></span>
@@ -252,9 +252,9 @@
 
       @if (metaService.metasCompletadas().length > 0) {
         <div class="section-header"><h3>Completadas</h3></div>
-        @for (m of metaService.metasCompletadas(); track m.id) {
+        @for (m of metaService.metasCompletadas(); track m.id; let first = $first) {
           <ion-item-sliding>
-            <ion-item class="meta-card completada" lines="none">
+            <ion-item class="meta-card completada" [attr.data-tour]="first && metaService.metasActivas().length === 0 ? 'meta-example' : null" lines="none">
               <ion-icon name="trophy-outline" slot="start" color="warning"></ion-icon>
               <ion-label>
                 <h2>{{ m.nombre }}</h2>
@@ -274,7 +274,7 @@
 
   @if (segmento() === 'pasivos') {
     @if (pasivoService.pasivos().length === 0) {
-      <div class="empty-state">
+      <div class="empty-state" data-tour="pasivo-example">
         <ion-icon name="card-outline" class="empty-icon"></ion-icon>
         <h3>Sin pasivos</h3>
         <p>Registra tus deudas y cuotas para saber cuánto debes.</p>
@@ -293,7 +293,7 @@
         </div>
 
         <div class="section-header"><h3>Pendientes</h3></div>
-        @for (p of pasivoService.pasivosActivos(); track p.id) {
+        @for (p of pasivoService.pasivosActivos(); track p.id; let first = $first) {
           <ion-item-sliding>
             <ion-item-options side="start">
               <ion-item-option color="primary" (click)="editarPasivo(p)">
@@ -301,7 +301,7 @@
               </ion-item-option>
             </ion-item-options>
 
-            <ion-item class="pasivo-card" lines="none" button (click)="abonarPasivo(p)">
+            <ion-item class="pasivo-card" [attr.data-tour]="first ? 'pasivo-example' : null" lines="none" button (click)="abonarPasivo(p)">
               <ion-label>
                 <div class="pasivo-top">
                   <span class="pasivo-icon" [class.pasivo-overdue]="pasivoVencido(p)"><ion-icon [name]="pasivoVencido(p) ? 'alert-circle-outline' : 'card-outline'"></ion-icon></span>
@@ -361,9 +361,9 @@
 
       @if (pasivoService.pasivosLiquidados().length > 0) {
         <div class="section-header"><h3>Liquidados</h3></div>
-        @for (p of pasivoService.pasivosLiquidados(); track p.id) {
+        @for (p of pasivoService.pasivosLiquidados(); track p.id; let first = $first) {
           <ion-item-sliding>
-            <ion-item class="pasivo-card liquidado" lines="none">
+            <ion-item class="pasivo-card liquidado" [attr.data-tour]="first && pasivoService.pasivosActivos().length === 0 ? 'pasivo-example' : null" lines="none">
               <ion-icon name="checkmark-circle-outline" slot="start" color="success"></ion-icon>
               <ion-label>
                 <h2>{{ p.descripcion }}</h2>
@@ -385,7 +385,7 @@
 
 @if (segmento() === 'metas' || segmento() === 'pasivos') {
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-    <ion-fab-button (click)="abrirNuevo()">
+    <ion-fab-button data-tour="budget-add" (click)="abrirNuevo()">
       <ion-icon name="add-outline"></ion-icon>
     </ion-fab-button>
   </ion-fab>

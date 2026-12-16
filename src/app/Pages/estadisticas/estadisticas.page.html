@@ -6,7 +6,7 @@
     </ion-title>
   </ion-toolbar>
   <ion-toolbar>
-    <ion-segment [value]="segmento()" (ionChange)="cambiarSegmento($event)">
+    <ion-segment data-tour="stats-tabs" [value]="segmento()" (ionChange)="cambiarSegmento($event)">
       <ion-segment-button value="cuenta">
         <ion-label>Esta cuenta</ion-label>
       </ion-segment-button>
@@ -23,14 +23,14 @@
   @if (segmento() === 'cuenta') {
 
     @if (!periodoService.periodoActivo()) {
-      <div class="empty-state">
+      <div class="empty-state" data-tour="stats-summary">
         <ion-icon name="bar-chart-outline" class="empty-icon"></ion-icon>
         <p>Configura un presupuesto para ver tus estadísticas.</p>
       </div>
     } @else {
 
       <!-- Resumen del periodo -->
-      <ion-card class="resumen-card">
+      <ion-card class="resumen-card" data-tour="stats-summary">
         <ion-card-content>
           <div class="resumen-row">
             <div class="resumen-item">

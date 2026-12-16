@@ -30,6 +30,7 @@ import { NuevaMetaModal } from '../../modals/nueva-meta/nueva-meta.modal';
 import { NuevoPasivoModal } from '../../modals/nuevo-pasivo/nuevo-pasivo.modal';
 import { DetallePeriodoModal } from '../../modals/detalle-periodo/detalle-periodo.modal';
 import { MetaAhorro, Pasivo, Periodo, Divisa } from '../../Core/models';
+import { GuiaPaso, TutorialService } from '../../shared/onboarding-tutorial/tutorial.service';
 
 type Segmento = 'periodo' | 'metas' | 'pasivos';
 
@@ -50,6 +51,7 @@ export class PresupuestoPage {
   private modalCtrl = inject(ModalController);
   private alertCtrl = inject(AlertController);
   private toastCtrl = inject(ToastController);
+  private tutorialService = inject(TutorialService);
 
   periodoService = inject(PeriodoService);
   transaccionService = inject(TransaccionService);
@@ -199,6 +201,10 @@ export class PresupuestoPage {
       fastFoodOutline, carOutline, gameControllerOutline, medkitOutline,
       schoolOutline, ellipsisHorizontalOutline, scaleOutline, pricetagOutline,
     });
+  }
+
+  ionViewDidEnter(): void {
+    window.setTimeout(() => void this.mostrarGuiaSegmento(), 350);
   }
 
   private pasivosExpandidos = signal<Set<string>>(new Set());
@@ -499,6 +505,41 @@ export class PresupuestoPage {
 
   cambiarSegmento(ev: CustomEvent): void {
     this.segmento.set(ev.detail.value as Segmento);
+    window.setTimeout(() => void this.mostrarGuiaSegmento(), 250);
+  }
+
+  private async mostrarGuiaSegmento(): Promise<void> {
+    const pasos: Record<Segmento, GuiaPaso[]> = {
+      periodo: [
+        {
+          target: '[data-tour="budget-tabs"]', eyebrow: 'Presupuesto · Periodo',
+          title: 'Organiza tu dinero por periodos',
+          description: 'El periodo define el balance inicial y el tiempo que quieres controlar: semanal, quincenal o mensual.',
+        },
+        this.periodoService.periodoActivo()
+          ? {
+              target: '[data-tour="period-summary"]', eyebrow: 'Presupuesto · Periodo',
+              title: 'Sigue tu balance',
+              description: 'Consulta lo gastado, lo ingresado, el disponible y los límites de cada categoría.',
+            }
+          : {
+              target: '[data-tour="period-empty"]', eyebrow: 'Presupuesto · Periodo',
+              title: 'Empieza con tu balance inicial',
+              description: 'Pulsa Crear periodo para definir el monto disponible y la duración de tu primer periodo.',
+            },
+      ],
+      metas: [
+        { target: '[data-tour="budget-tabs"]', eyebrow: 'Presupuesto · Metas', title: 'Ahorra para tus planes', description: 'Aquí puedes crear metas, registrar aportes y seguir cuánto te falta.' },
+        { target: '[data-tour="meta-example"]', eyebrow: 'Presupuesto · Metas', title: 'Revisa el progreso', description: 'Toca una meta para aportar. Desliza a la derecha para editarla y a la izquierda para eliminarla.' },
+        { target: '[data-tour="budget-add"]', eyebrow: 'Presupuesto · Metas', title: 'Crea una meta', description: 'Usa este botón para definir el objetivo, el monto y la fecha que quieres alcanzar.' },
+      ],
+      pasivos: [
+        { target: '[data-tour="budget-tabs"]', eyebrow: 'Presupuesto · Pasivos', title: 'Controla tus deudas', description: 'Consulta aquí los pasivos, sus fechas, cuotas y saldos pendientes.' },
+        { target: '[data-tour="pasivo-example"]', eyebrow: 'Presupuesto · Pasivos', title: 'Abona y revisa el saldo', description: 'Toca un pasivo para registrar un abono. Desliza a la derecha para editarlo y a la izquierda para eliminarlo.' },
+        { target: '[data-tour="budget-add"]', eyebrow: 'Presupuesto · Pasivos', title: 'Registra un pasivo', description: 'Añade una deuda para dar seguimiento al monto pendiente y sus fechas de pago.' },
+      ],
+    };
+    await this.tutorialService.mostrarSiCorresponde(this.segmento(), pasos[this.segmento()]);
   }
 
   async abrirNuevoPeriodo(): Promise<void> {

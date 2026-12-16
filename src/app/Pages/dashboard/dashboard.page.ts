@@ -1,4 +1,4 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, effect, inject, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
@@ -18,6 +18,7 @@ import { CuentaService } from '../../Core/services/cuenta.service';
 import { AuthService } from '../../Core/services/auth.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 import { Cuenta } from '../../Core/models';
+import { TutorialService } from '../../shared/onboarding-tutorial/tutorial.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -32,6 +33,8 @@ import { Cuenta } from '../../Core/models';
 })
 export class DashboardPage {
   private router = inject(Router);
+  private tutorialService = inject(TutorialService);
+  private inicioBalanceRedirigido = false;
 
   transaccionService = inject(TransaccionService);
   periodoService = inject(PeriodoService);
@@ -93,6 +96,46 @@ export class DashboardPage {
       walletOutline, cardOutline, cashOutline, businessOutline,
       phonePortraitOutline, briefcaseOutline, homeOutline, carOutline,
     });
+
+    effect(() => {
+      const usuario = this.authService.usuario();
+      const cuenta = this.cuentaService.cuentaActiva();
+      if (!usuario || !cuenta || !this.periodoService.periodoInicialCargado()
+        || !this.periodoService.historialInicialCargado() || this.inicioBalanceRedirigido) return;
+
+      const debeConfigurar = this.tutorialService.debePedirBalanceInicial(
+        usuario.uid,
+        !!this.periodoService.periodoActivo(),
+        this.periodoService.historial().length > 0,
+      );
+      if (!debeConfigurar) return;
+
+      this.inicioBalanceRedirigido = true;
+      this.tutorialService.cerrar(false);
+      window.setTimeout(() => {
+        void this.router.navigate(['/balance-inicial']);
+      }, 250);
+    });
+  }
+
+  ionViewDidEnter(): void {
+    if (!this.periodoService.periodoActivo()) return;
+    void this.tutorialService.mostrarSiCorresponde('dashboard', [
+      {
+        target: '[data-tour="dashboard-accounts"]',
+        eyebrow: 'Inicio · Cuentas',
+        title: 'Tus cuentas de dinero',
+        description: 'Cambia entre efectivo, banco u otras cuentas. Cada una conserva sus propios movimientos y balance.',
+      },
+      {
+        target: '[data-tour="dashboard-balance"]',
+        eyebrow: 'Inicio · Balance',
+        title: this.periodoService.periodoActivo() ? 'Tu resumen financiero' : 'Configura tu balance inicial',
+        description: this.periodoService.periodoActivo()
+          ? 'Aquí ves el balance inicial, los ingresos, los gastos y lo que tienes disponible.'
+          : 'Al configurar el balance principal, Finzy te devuelve a Inicio para que empieces a registrar movimientos.',
+      },
+    ]);
   }
 
   seleccionarCuenta(cuenta: Cuenta): void {

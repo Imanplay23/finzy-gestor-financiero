@@ -18,15 +18,19 @@ export class PeriodoService {
 
   readonly periodoActivo = signal<Periodo | null>(null);
   readonly historial = signal<Periodo[]>([]);
+  readonly periodoInicialCargado = signal(false);
+  readonly historialInicialCargado = signal(false);
 
   private periodoSub?: Subscription;
   private cuentaIdActual: string | null = null;
 
   iniciarPeriodoActivo(cuentaId: string): void {
     this.cuentaIdActual = cuentaId;
+    this.periodoInicialCargado.set(false);
 
     if (this.authService.esInvitado()) {
       this.refrescarPeriodoLocal(cuentaId);
+      this.periodoInicialCargado.set(true);
       return;
     }
 
@@ -39,7 +43,10 @@ export class PeriodoService {
       limit(1),
     );
     this.periodoSub = (collectionData(q, { idField: 'id' }) as any).subscribe(
-      (data: Periodo[]) => this.periodoActivo.set(data.length > 0 ? data[0] : null),
+      (data: Periodo[]) => {
+        this.periodoActivo.set(data.length > 0 ? data[0] : null);
+        this.periodoInicialCargado.set(true);
+      },
     );
   }
 
@@ -47,15 +54,20 @@ export class PeriodoService {
     this.periodoSub?.unsubscribe();
     this.periodoSub = undefined;
     this.periodoActivo.set(null);
+    this.historial.set([]);
+    this.periodoInicialCargado.set(false);
+    this.historialInicialCargado.set(false);
     this.cuentaIdActual = null;
   }
 
   async cargarHistorial(cuentaId: string): Promise<void> {
+    this.historialInicialCargado.set(false);
     if (this.authService.esInvitado()) {
       const periodos = this.guestStorage.getAll<Periodo>('periodos')
         .filter(p => p.cuentaId === cuentaId && !p.activo)
         .sort((a, b) => b.creadoEn - a.creadoEn);
       this.historial.set(periodos);
+      this.historialInicialCargado.set(true);
       return;
     }
 
@@ -66,8 +78,15 @@ export class PeriodoService {
       where('activo', '==', false),
       orderBy('creadoEn', 'desc'),
     );
-    const snap = await getDocs(q);
-    this.historial.set(snap.docs.map((d) => ({ ...d.data(), id: d.id } as Periodo)));
+    try {
+      const snap = await getDocs(q);
+      this.historial.set(snap.docs.map((d) => ({ ...d.data(), id: d.id } as Periodo)));
+    } catch (error) {
+      console.warn('No se pudo cargar el historial de periodos:', error);
+      this.historial.set([]);
+    } finally {
+      this.historialInicialCargado.set(true);
+    }
   }
 
   async crear(cuentaId: string, presupuesto: number, tipo: TipoPeriodo): Promise<string> {

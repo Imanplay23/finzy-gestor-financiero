@@ -19,6 +19,11 @@ export const routes: Routes = [
     loadComponent: () => import('./Pages/login/login.page').then((m) => m.LoginPage),
   },
   {
+    path: 'balance-inicial',
+    loadComponent: () => import('./Pages/balance-inicial/balance-inicial.page').then((m) => m.BalanceInicialPage),
+    canActivate: [authGuard],
+  },
+  {
     path: 'tabs',
     loadComponent: () => import('./tabs/tabs.page').then((m) => m.TabsPage),
     canActivate: [authGuard],

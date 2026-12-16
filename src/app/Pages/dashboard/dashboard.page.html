@@ -22,7 +22,7 @@
   </div>
 
   <!-- Selector de cuenta -->
-  <ion-card class="selector-wallet-card">
+  <ion-card class="selector-wallet-card" data-tour="dashboard-accounts">
     <ion-card-title>
       <div class="cuentas-header">
         <span>Mis cuentas</span>
@@ -52,7 +52,7 @@
 
   <!-- Sin presupuesto -->
   @if (!periodoService.periodoActivo()) {
-    <div class="empty-state">
+    <div class="empty-state" data-tour="dashboard-balance">
       <ion-icon name="wallet-outline" class="empty-icon"></ion-icon>
       <p>Aún no tienes un balance inicial configurado.</p>
       <ion-button fill="outline" (click)="irAPresupuesto()">
@@ -63,7 +63,7 @@
 
   <!-- Resumen de presupuesto -->
   @if (periodoService.periodoActivo(); as periodo) {
-    <div class="resumen-card">
+    <div class="resumen-card" data-tour="dashboard-balance">
       <div class="resumen-top">
         <div class="resumen-item">
           <small>Balance Inicial</small>

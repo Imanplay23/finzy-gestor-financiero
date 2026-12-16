@@ -1,0 +1,66 @@
+<ion-content class="balance-content">
+  <main class="balance-layout">
+    <header class="balance-brand">
+      <img src="assets/brand/logo-mark-dark.png" alt="" />
+      <span>Finzy</span>
+    </header>
+
+    <section class="balance-intro">
+      <span class="balance-kicker">PRIMER PASO</span>
+      <h1>Empecemos con tu balance</h1>
+      <p>Indica cuánto dinero tienes disponible ahora. Finzy usará ese monto para iniciar el seguimiento de esta cuenta.</p>
+    </section>
+
+    <section class="balance-form" aria-label="Configuración del balance inicial">
+      <div class="balance-account">
+        <span class="account-icon"><ion-icon name="wallet-outline"></ion-icon></span>
+        <span><small>Cuenta principal</small><strong>{{ cuentaService.cuentaActiva()?.nombre ?? 'Principal' }}</strong></span>
+        <span class="currency-badge">{{ divisa }}</span>
+      </div>
+
+      <ion-item class="amount-field" lines="none">
+        <ion-icon slot="start" name="cash-outline"></ion-icon>
+        <ion-label position="stacked">Dinero disponible</ion-label>
+        <ion-input
+          type="number"
+          inputmode="decimal"
+          min="0.01"
+          step="0.01"
+          placeholder="0.00"
+          [ngModel]="monto()"
+          (ngModelChange)="monto.set($event === '' ? null : +$event)">
+        </ion-input>
+      </ion-item>
+      <p class="balance-hint">Este es el saldo con el que empiezas. No se registrará como un ingreso.</p>
+
+      <div class="period-choice">
+        <div class="period-heading">
+          <span class="period-icon"><ion-icon name="calendar-outline"></ion-icon></span>
+          <span><strong>¿Cada cuánto quieres organizarlo?</strong><small>Puedes cambiarlo más adelante.</small></span>
+        </div>
+        <ion-segment [value]="tipo()" (ionChange)="cambiarTipo($event)" aria-label="Frecuencia del periodo">
+          @for (opcion of tipos; track opcion.value) {
+            <ion-segment-button [value]="opcion.value">
+              <ion-label>{{ opcion.label }}</ion-label>
+              <small>{{ opcion.detalle }}</small>
+            </ion-segment-button>
+          }
+        </ion-segment>
+      </div>
+
+      @if (monto() && monto()! > 0) {
+        <div class="balance-preview">
+          <span>Balance de inicio</span>
+          <strong>{{ monto() | appCurrency:divisa }}</strong>
+        </div>
+      }
+
+      <ion-button class="save-balance" expand="block" [disabled]="guardando() || !monto() || monto()! <= 0" (click)="guardar()">
+        {{ guardando() ? 'Guardando…' : 'Guardar y continuar' }}
+      </ion-button>
+      <ion-button class="skip-balance" expand="block" fill="clear" [disabled]="guardando()" (click)="posponer()">
+        Lo haré más tarde
+      </ion-button>
+    </section>
+  </main>
+</ion-content>

@@ -14,7 +14,7 @@
   </ion-toolbar>
 
   <ion-toolbar>
-    <ion-segment class="segmentos-movimientos" [value]="segmento()" (ionChange)="cambiarSegmento($event)">
+    <ion-segment class="segmentos-movimientos" data-tour="movement-segments" [value]="segmento()" (ionChange)="cambiarSegmento($event)">
       <ion-segment-button class="segment-gastos" value="gastos">
         <ion-icon name="arrow-down"></ion-icon>
         <ion-label>Gastos</ion-label>
@@ -119,14 +119,14 @@
   <!-- ── GASTOS ── -->
   @if (segmento() === 'gastos') {
     @if (gastosFiltrados().length === 0) {
-      <div class="empty-state">
+      <div class="empty-state" data-tour="movement-empty">
         <ion-icon name="receipt-outline" class="empty-icon"></ion-icon>
         <p>Sin gastos que mostrar</p>
       </div>
     }
     <ion-list>
-      @for (t of gastosFiltrados(); track t.id) {
-        <ion-item-sliding>
+      @for (t of gastosFiltrados(); track t.id; let first = $first) {
+        <ion-item-sliding [attr.data-tour]="first ? 'movement-row' : null">
           <ion-item>
             <div slot="start" class="cat-dot" [style.background]="getCategoriaColor(t)"></div>
             <ion-label>
@@ -156,14 +156,14 @@
   <!-- ── INGRESOS ── -->
   @if (segmento() === 'ingresos') {
     @if (ingresosFiltrados().length === 0) {
-      <div class="empty-state">
+      <div class="empty-state" data-tour="movement-empty">
         <ion-icon name="trending-up-outline" class="empty-icon"></ion-icon>
         <p>Sin ingresos que mostrar</p>
       </div>
     }
     <ion-list>
-      @for (t of ingresosFiltrados(); track t.id) {
-        <ion-item-sliding>
+      @for (t of ingresosFiltrados(); track t.id; let first = $first) {
+        <ion-item-sliding [attr.data-tour]="first ? 'movement-row' : null">
           <ion-item>
             <ion-label>
               <h2>{{ t.descripcion }}</h2>
@@ -192,14 +192,14 @@
   <!-- ── TRASPASOS ── -->
   @if (segmento() === 'traspasos') {
     @if (traspasosFiltrados().length === 0) {
-      <div class="empty-state">
+      <div class="empty-state" data-tour="movement-empty">
         <ion-icon name="swap-horizontal-outline" class="empty-icon"></ion-icon>
         <p>Sin traspasos que mostrar</p>
       </div>
     }
     <ion-list>
-      @for (tr of traspasosFiltrados(); track tr.id) {
-        <ion-item-sliding>
+      @for (tr of traspasosFiltrados(); track tr.id; let first = $first) {
+        <ion-item-sliding [attr.data-tour]="first ? 'movement-row' : null">
           <ion-item>
             <div slot="start" class="cat-dot" style="background: var(--ion-color-tertiary)">
               <ion-icon name="swap-horizontal-outline" style="font-size:14px; color:#fff"></ion-icon>
@@ -223,7 +223,7 @@
 
 <!-- FAB contextual: color e icono cambian según el segmento activo -->
 <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-  <ion-fab-button [color]="fabColor()" (click)="abrirNuevo()">
+  <ion-fab-button data-tour="movement-add" [color]="fabColor()" (click)="abrirNuevo()">
     <ion-icon [name]="fabIcon()"></ion-icon>
   </ion-fab-button>
 </ion-fab>

@@ -20,6 +20,7 @@ import { CuentaService } from '../../Core/services/cuenta.service';
 import { AuthService } from '../../Core/services/auth.service';
 import { ThemeService } from '../../Core/services/theme.service';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
+import { TutorialService } from '../../shared/onboarding-tutorial/tutorial.service';
 
 @Component({
   standalone: true,
@@ -40,12 +41,28 @@ export class EstadisticasPage {
   cuentaService = inject(CuentaService);
   authService = inject(AuthService);
   themeService = inject(ThemeService);
+  private tutorialService = inject(TutorialService);
 
   segmento = signal< SegmentValue| undefined | 'cuenta' | 'general'>('cuenta');
 
   cambiarSegmento(ev: Event): void {
     const val = (ev as CustomEvent).detail.value as 'cuenta' | 'general';
     this.segmento.set(val);
+  }
+
+  ionViewDidEnter(): void {
+    window.setTimeout(() => void this.tutorialService.mostrarSiCorresponde('estadisticas', [
+      {
+        target: '[data-tour="stats-tabs"]', eyebrow: 'Estadísticas',
+        title: 'Explora tus reportes',
+        description: 'Consulta los datos de la cuenta activa o cambia a General para comparar tus cuentas.',
+      },
+      {
+        target: '[data-tour="stats-summary"]', eyebrow: 'Estadísticas · Resumen',
+        title: 'Lee tus números',
+        description: 'El resumen y los gráficos se actualizan con los movimientos y el periodo seleccionado.',
+      },
+    ]), 350);
   }
 
   // ── Esta cuenta ──────────────────────────────────────────────────────────

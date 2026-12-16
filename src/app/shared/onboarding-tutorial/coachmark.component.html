@@ -1,0 +1,24 @@
+@if (tutorial.activa(); as guia) {
+  <div class="guide-blocker" aria-hidden="true"></div>
+  <div class="guide-focus" aria-hidden="true"
+    [style.top.px]="guia.rect.top - 6"
+    [style.left.px]="guia.rect.left - 6"
+    [style.width.px]="guia.rect.width + 12"
+    [style.height.px]="guia.rect.height + 12">
+  </div>
+  <section class="guide-card" role="dialog" aria-modal="true" aria-live="polite" [ngStyle]="panelStyle(guia.rect)">
+    <div class="guide-heading">
+      <span>{{ guia.pasos[guia.indice].eyebrow }}</span>
+      <button type="button" class="guide-close" aria-label="Cerrar guía" (click)="omitir()">×</button>
+    </div>
+    <h2>{{ guia.pasos[guia.indice].title }}</h2>
+    <p>{{ guia.pasos[guia.indice].description }}</p>
+    <footer>
+      <span>{{ guia.indice + 1 }} de {{ guia.pasos.length }}</span>
+      <div>
+        <ion-button fill="clear" size="small" (click)="omitir()">Omitir</ion-button>
+        <ion-button size="small" (click)="siguiente()">{{ guia.indice + 1 === guia.pasos.length ? 'Listo' : 'Siguiente' }}</ion-button>
+      </div>
+    </footer>
+  </section>
+}

@@ -7,7 +7,7 @@ import {
   IonItemSliding, IonItemOptions, IonItemOption,
   IonNote, IonSelect, IonSelectOption, IonButtons, IonBackButton } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   moonOutline, sunnyOutline, calendarOutline, cashOutline,
   personCircleOutline, logOutOutline, informationCircleOutline,
@@ -61,6 +61,7 @@ export class ConfiguracionPage {
   private toastCtrl = inject(ToastController);
   private modalCtrl = inject(ModalController);
   private tutorialService = inject(TutorialService);
+  private router = inject(Router);
   private firestore = inject(Firestore);
   private guestStorage = inject(GuestStorageService);
   private loadingCtrl = inject(LoadingController);
@@ -94,7 +95,42 @@ export class ConfiguracionPage {
   actualizandoTasas = false;
 
   verTutorial(): void {
-    void this.tutorialService.openAgain();
+    void this.tutorialService.repetirDesdeInicio().then(() => this.router.navigate(['/tabs/dashboard']));
+  }
+
+  ionViewDidEnter(): void {
+    window.setTimeout(() => void this.tutorialService.mostrarSiCorresponde('configuracion', [
+      {
+        target: '[data-tour="settings-appearance"]', eyebrow: 'Configuración · Apariencia',
+        title: 'Adapta Finzy a tu gusto',
+        description: 'Cambia entre el modo claro y oscuro desde aquí.',
+      },
+      {
+        target: '[data-tour="settings-accounts"]', eyebrow: 'Configuración · Cuentas',
+        title: 'Administra tus cuentas',
+        description: 'Agrega, edita o elimina tus cuentas de dinero. Desliza una cuenta para ver sus acciones.',
+      },
+      {
+        target: '[data-tour="settings-categories"]', eyebrow: 'Configuración · Categorías',
+        title: 'Organiza los movimientos a tu manera',
+        description: 'Personaliza las categorías disponibles para gastos e ingresos.',
+      },
+      {
+        target: '[data-tour="settings-currency"]', eyebrow: 'Configuración · Divisa',
+        title: 'Elige tu moneda y actualiza tasas',
+        description: 'Finzy te advierte qué montos se convertirán antes de cambiar la divisa de toda la app.',
+      },
+      {
+        target: '[data-tour="settings-notifications"]', eyebrow: 'Configuración · Alertas',
+        title: 'Mantén tus recordatorios al día',
+        description: 'Reprograma avisos de gastos, límites por categoría, vencimientos y metas.',
+      },
+      {
+        target: '[data-tour="settings-help"]', eyebrow: 'Configuración · Ayuda',
+        title: 'Encuentra respuestas o vuelve a la guía',
+        description: 'Consulta las preguntas frecuentes, escribe a soporte o reinicia las guías de Finzy.',
+      },
+    ]), 350);
   }
 
   get ultimaActualizacionTasas(): string | null {

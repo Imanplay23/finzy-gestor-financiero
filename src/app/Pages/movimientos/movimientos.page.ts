@@ -59,6 +59,7 @@ import { NuevoGastoModal } from '../../modals/nuevo-gasto/nuevo-gasto.modal';
 import { NuevoTraspasoModal } from '../../modals/nuevo-traspaso/nuevo-traspaso.modal';
 import { DiferenciabalanceModal } from '../../modals/diferencia-balance/diferencia-balance.modal';
 import { Transaccion } from '../../Core/models';
+import { TutorialService } from '../../shared/onboarding-tutorial/tutorial.service';
 
 type Segmento = 'gastos' | 'ingresos' | 'traspasos';
 type Orden = 'fecha' | 'monto-desc' | 'monto-asc';
@@ -102,6 +103,7 @@ export class MovimientosPage {
   private modalCtrl = inject(ModalController);
   private toastCtrl = inject(ToastController);
   private alertCtrl = inject(AlertController);
+  private tutorialService = inject(TutorialService);
 
   transaccionService = inject(TransaccionService);
   traspasoService = inject(TraspasoService);
@@ -186,6 +188,26 @@ export class MovimientosPage {
     this.busqueda.set('');
     this.busquedaTraspaso.set('');
     this.categoriaFiltro.set('todas');
+  }
+
+  ionViewDidEnter(): void {
+    window.setTimeout(() => void this.tutorialService.mostrarSiCorresponde('movimientos', [
+      {
+        target: '[data-tour="movement-segments"]', eyebrow: 'Movimientos · Tipos',
+        title: 'Elige qué vas a registrar',
+        description: 'Cambia entre gastos, ingresos y traspasos. El botón + se adapta al tipo seleccionado.',
+      },
+      {
+        target: '[data-tour="movement-row"], [data-tour="movement-empty"]', eyebrow: 'Movimientos · Acciones',
+        title: 'Edita o elimina con un gesto',
+        description: 'En gastos e ingresos, desliza a la derecha para editar o copiar y a la izquierda para eliminar. En traspasos, desliza a la izquierda para eliminar.',
+      },
+      {
+        target: '[data-tour="movement-add"]', eyebrow: 'Movimientos · Nuevo',
+        title: 'Agrega un movimiento',
+        description: 'Pulsa + para registrar el tipo que seleccionaste. También puedes usar el dictado de voz.',
+      },
+    ]), 350);
   }
 
   constructor() {
