@@ -6,6 +6,7 @@ import { closeOutline, saveOutline, checkmarkOutline } from 'ionicons/icons';
 import { CuentaService } from '../../Core/services/cuenta.service';
 import { ExchangeRateService } from '../../Core/services/exchange-rate.service';
 import { Cuenta, IconoCuenta, ICONOS_CUENTA, COLORES_CUENTA, Divisa } from '../../Core/models';
+import { KeyboardFlowDirective } from '../../shared/keyboard-flow/keyboard-flow.directive';
 
 @Component({
   selector: 'app-nueva-cuenta-modal',
@@ -15,7 +16,7 @@ import { Cuenta, IconoCuenta, ICONOS_CUENTA, COLORES_CUENTA, Divisa } from '../.
     FormsModule,
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput, IonIcon, IonSelect,
-    IonSelectOption
+    IonSelectOption, KeyboardFlowDirective,
 ],
 })
 export class NuevaCuentaModal implements OnInit {

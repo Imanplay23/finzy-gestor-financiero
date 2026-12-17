@@ -40,6 +40,7 @@ export class AuthService {
   private router = inject(Router);
   private guestStorage = inject(GuestStorageService);
   private migrationService = inject(MigrationService);
+  private uidCuentaNueva: string | null = null;
 
   readonly usuario = signal<Usuario | null>(null);
   readonly cargando = signal(true);
@@ -55,7 +56,15 @@ export class AuthService {
   }
 
   constructor() {
-    onAuthStateChanged(this.auth, (firebaseUser) => this.procesarUsuario(firebaseUser));
+    onAuthStateChanged(this.auth, async (firebaseUser) => {
+      try {
+        const esNuevo = await this.procesarUsuario(firebaseUser);
+        this.uidCuentaNueva = firebaseUser && esNuevo ? firebaseUser.uid : null;
+      } catch (error) {
+        console.error('No se pudo cargar la sesión del usuario:', error);
+        this.cargando.set(false);
+      }
+    });
   }
 
   /**
@@ -68,7 +77,7 @@ export class AuthService {
    * invitado nunca se ejecutaba al vincular una cuenta de Google nueva — la
    * app se quedaba "en modo invitado" indefinidamente.
    */
-  private async procesarUsuario(firebaseUser: User | null): Promise<void> {
+  private async procesarUsuario(firebaseUser: User | null): Promise<boolean> {
     if (firebaseUser) {
       if (!this.guestStorage.hasData()) this.datosInvitadoConservados.set(false);
       this._uid = firebaseUser.uid;
@@ -108,6 +117,8 @@ export class AuthService {
       );
       this.email.set(firebaseUser.email ?? '');
       this.usuario.set(usuario);
+      this.cargando.set(false);
+      return esNuevo;
     } else {
       this._uid = null;
       this.datosInvitadoConservados.set(false);
@@ -115,12 +126,16 @@ export class AuthService {
       this.displayName.set('Usuario');
       this.email.set('');
       this.usuario.set(null);
+      this.uidCuentaNueva = null;
     }
     this.cargando.set(false);
+    return false;
   }
 
   async loginConGoogle(redirigir = true): Promise<void> {
     try {
+      this.uidCuentaNueva = null;
+      let usuarioAutenticado: User;
       if (Capacitor.isNativePlatform()) {
         // En nativo, signInWithPopup no funciona dentro del WebView.
         // Usamos el plugin nativo para obtener la credencial de Google y
@@ -137,11 +152,19 @@ export class AuthService {
         // SIEMPRE cambia el usuario actual, así que onAuthStateChanged se
         // dispara solo. Llamarlo también aquí lo ejecutaría dos veces para
         // el mismo login (ver el comentario en vincularConGoogle).
-        await signInWithCredential(this.auth, credential);
+        const credencial = await signInWithCredential(this.auth, credential);
+        usuarioAutenticado = credencial.user;
       } else {
-        await signInWithPopup(this.auth, new GoogleAuthProvider());
+        const credencial = await signInWithPopup(this.auth, new GoogleAuthProvider());
+        usuarioAutenticado = credencial.user;
       }
-      if (redirigir) this.router.navigate(['/tabs/dashboard']);
+      if (redirigir) {
+        await this.esperarUsuarioProcesado(usuarioAutenticado.uid);
+        const rutaInicial = this.uidCuentaNueva === usuarioAutenticado.uid
+          ? '/balance-inicial'
+          : '/tabs/dashboard';
+        await this.router.navigate([rutaInicial], { replaceUrl: true });
+      }
     } catch (e) {
       console.error('Error al iniciar sesión con Google:', e);
       throw e;
@@ -150,7 +173,16 @@ export class AuthService {
 
   async entrarComoInvitado(): Promise<void> {
     await signInAnonymously(this.auth);
-    this.router.navigate(['/tabs/dashboard']);
+    await this.router.navigate(['/balance-inicial'], { replaceUrl: true });
+  }
+
+  private async esperarUsuarioProcesado(uid: string): Promise<void> {
+    // Evita elegir la ruta antes de que onAuthStateChanged termine de leer o
+    // crear el perfil, que es donde sabemos si esta cuenta es nueva.
+    for (let intento = 0; intento < 120; intento++) {
+      if (this.usuario()?.uid === uid && !this.cargando()) return;
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 50));
+    }
   }
 
   async vincularConGoogle(): Promise<void> {

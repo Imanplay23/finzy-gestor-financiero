@@ -13,6 +13,7 @@ import { saveOutline, closeOutline, micOutline, stopCircleOutline } from 'ionico
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { CategoriaService } from '../../Core/services/categoria.service';
 import { Transaccion } from '../../Core/models';
+import { KeyboardFlowDirective } from '../../shared/keyboard-flow/keyboard-flow.directive';
 
 interface ReconocimientoVoz {
   lang: string;
@@ -39,6 +40,7 @@ type VentanaConVoz = Window & {
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput,
     IonSelect, IonSelectOption, IonIcon, IonCard,
+    KeyboardFlowDirective,
   ],
 })
 export class NuevoGastoModal implements OnInit {

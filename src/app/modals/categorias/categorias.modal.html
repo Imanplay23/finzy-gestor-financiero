@@ -9,7 +9,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content class="ion-padding" appKeyboardFlow>
 
   <p class="contador">{{ categorias().length }} / {{ max }} categorías · desliza para editar o eliminar</p>
 
@@ -21,7 +21,6 @@
           <ion-item lines="none" class="edit-input-item">
             <ion-input
               [(ngModel)]="nombreEdicion"
-              (keyup.enter)="guardarEdicion()"
               autofocus>
             </ion-input>
           </ion-item>
@@ -40,7 +39,7 @@
           </div>
           <div class="edit-actions">
             <ion-button fill="clear" color="medium" (click)="cancelarEdicion()">Cancelar</ion-button>
-            <ion-button fill="solid" color="success" (click)="guardarEdicion()">
+            <ion-button class="modal-btn" fill="solid" color="success" (click)="guardarEdicion()">
               <ion-icon slot="start" name="save-outline"></ion-icon>
               Guardar
             </ion-button>
@@ -80,7 +79,6 @@
         <ion-input
           [(ngModel)]="nuevoNombre"
           placeholder="Nombre de la categoría"
-          (keyup.enter)="agregar()"
           autofocus>
         </ion-input>
       </ion-item>
@@ -99,7 +97,7 @@
       </div>
       <div class="edit-actions">
         <ion-button fill="clear" color="medium" (click)="cancelarNuevo()">Cancelar</ion-button>
-        <ion-button fill="solid" color="success" (click)="agregar()">
+        <ion-button class="modal-btn" fill="solid" color="success" (click)="agregar()">
           <ion-icon slot="start" name="save-outline"></ion-icon>
           Agregar
         </ion-button>

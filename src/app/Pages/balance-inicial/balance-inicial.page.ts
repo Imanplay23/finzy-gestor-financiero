@@ -13,6 +13,7 @@ import { PeriodoService } from '../../Core/services/periodo.service';
 import { TutorialService } from '../../shared/onboarding-tutorial/tutorial.service';
 import { TipoPeriodo } from '../../Core/models';
 import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
+import { KeyboardFlowDirective } from '../../shared/keyboard-flow/keyboard-flow.directive';
 
 @Component({
   selector: 'app-balance-inicial',
@@ -23,6 +24,7 @@ import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
     FormsModule, AppCurrencyPipe,
     IonContent, IonButton, IonIcon, IonInput, IonItem, IonLabel,
     IonSegment, IonSegmentButton,
+    KeyboardFlowDirective,
   ],
 })
 export class BalanceInicialPage {

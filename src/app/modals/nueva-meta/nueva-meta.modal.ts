@@ -12,6 +12,7 @@ import { CuentaService } from '../../Core/services/cuenta.service';
 import { MetaAhorro } from '../../Core/models';
 import { VoiceDictationComponent } from '../../shared/voice-dictation/voice-dictation.component';
 import { cleanVoiceName, extractVoiceAmount, extractVoiceDate } from '../../shared/voice-dictation/voice-finance.parser';
+import { KeyboardFlowDirective } from '../../shared/keyboard-flow/keyboard-flow.directive';
 
 @Component({
   selector: 'app-nueva-meta-modal',
@@ -21,6 +22,7 @@ import { cleanVoiceName, extractVoiceAmount, extractVoiceDate } from '../../shar
     FormsModule,
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput, IonIcon, IonCard, VoiceDictationComponent,
+    KeyboardFlowDirective,
   ],
 })
 export class NuevaMetaModal implements OnInit {

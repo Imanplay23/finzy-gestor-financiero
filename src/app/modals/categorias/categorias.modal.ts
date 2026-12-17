@@ -9,6 +9,7 @@ import {
 import { addIcons } from 'ionicons';
 import { closeOutline, createOutline, trashOutline, addCircleOutline, saveOutline, checkmarkOutline } from 'ionicons/icons';
 import { CategoriaService, CategoriaDoc, MAX_CATEGORIAS, COLORES_CATEGORIA } from '../../Core/services/categoria.service';
+import { KeyboardFlowDirective } from '../../shared/keyboard-flow/keyboard-flow.directive';
 
 @Component({
   selector: 'app-categorias-modal',
@@ -19,6 +20,7 @@ import { CategoriaService, CategoriaDoc, MAX_CATEGORIAS, COLORES_CATEGORIA } fro
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonIcon, IonList, IonItem, IonItemSliding,
     IonItemOptions, IonItemOption, IonLabel, IonInput,
+    KeyboardFlowDirective,
   ],
 })
 export class CategoriasModal {

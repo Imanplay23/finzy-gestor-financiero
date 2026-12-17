@@ -11,6 +11,7 @@ import { addIcons } from 'ionicons';
 import { closeOutline, saveOutline, calendarOutline, cashOutline, timeOutline } from 'ionicons/icons';
 import { PeriodoService } from '../../Core/services/periodo.service';
 import { TipoPeriodo } from '../../Core/models';
+import { KeyboardFlowDirective } from '../../shared/keyboard-flow/keyboard-flow.directive';
 
 @Component({
   selector: 'app-nuevo-periodo-modal',
@@ -22,6 +23,7 @@ import { TipoPeriodo } from '../../Core/models';
     IonButtons, IonButton, IonItem, IonLabel, IonInput,
     IonSelect, IonSelectOption, IonIcon, IonCard, IonCardContent,
     IonNote,
+    KeyboardFlowDirective,
   ],
 })
 export class NuevoPeriodoModal {

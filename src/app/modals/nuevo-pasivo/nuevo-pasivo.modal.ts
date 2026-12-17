@@ -14,6 +14,7 @@ import { AuthService } from '../../Core/services/auth.service';
 import { Pasivo, Divisa } from '../../Core/models';
 import { VoiceDictationComponent } from '../../shared/voice-dictation/voice-dictation.component';
 import { cleanVoiceName, extractVoiceAmount, extractVoiceDate } from '../../shared/voice-dictation/voice-finance.parser';
+import { KeyboardFlowDirective } from '../../shared/keyboard-flow/keyboard-flow.directive';
 
 @Component({
   selector: 'app-nuevo-pasivo-modal',
@@ -24,6 +25,7 @@ import { cleanVoiceName, extractVoiceAmount, extractVoiceDate } from '../../shar
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput, IonIcon, IonCard,
     IonSelect, IonSelectOption, VoiceDictationComponent,
+    KeyboardFlowDirective,
   ],
 })
 export class NuevoPasivoModal implements OnInit {

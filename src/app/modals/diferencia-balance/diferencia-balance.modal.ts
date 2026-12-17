@@ -9,6 +9,7 @@ import { addIcons } from 'ionicons';
 import { saveOutline, closeOutline, scaleOutline } from 'ionicons/icons';
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { CategoriaService } from '../../Core/services/categoria.service';
+import { KeyboardFlowDirective } from '../../shared/keyboard-flow/keyboard-flow.directive';
 
 @Component({
   selector: 'app-diferencia-balance-modal',
@@ -18,6 +19,7 @@ import { CategoriaService } from '../../Core/services/categoria.service';
     FormsModule,
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput, IonIcon, IonCard, IonNote,
+    KeyboardFlowDirective,
   ],
 })
 export class DiferenciabalanceModal {

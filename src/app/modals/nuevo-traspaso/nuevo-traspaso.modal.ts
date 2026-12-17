@@ -15,6 +15,7 @@ import { ExchangeRateService } from '../../Core/services/exchange-rate.service';
 import { Cuenta } from '../../Core/models';
 import { VoiceDictationComponent } from '../../shared/voice-dictation/voice-dictation.component';
 import { extractVoiceAmount, normalizeVoiceText } from '../../shared/voice-dictation/voice-finance.parser';
+import { KeyboardFlowDirective } from '../../shared/keyboard-flow/keyboard-flow.directive';
 
 @Component({
   selector: 'app-nuevo-traspaso-modal',
@@ -25,6 +26,7 @@ import { extractVoiceAmount, normalizeVoiceText } from '../../shared/voice-dicta
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonButton, IonItem, IonLabel, IonInput,
     IonSelect, IonSelectOption, IonIcon, IonCard, IonCardContent, IonNote, VoiceDictationComponent,
+    KeyboardFlowDirective,
   ],
 })
 export class NuevoTraspasoModal implements OnInit {

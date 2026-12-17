@@ -1,4 +1,4 @@
-<ion-content class="balance-content">
+<ion-content class="balance-content" appKeyboardFlow>
   <main class="balance-layout">
     <header class="balance-brand">
       <img src="assets/brand/logo-mark-dark.png" alt="" />
@@ -24,9 +24,11 @@
         <ion-input
           type="number"
           inputmode="decimal"
+          enterkeyhint="done"
           min="0.01"
           step="0.01"
           placeholder="0.00"
+          name="monto-inicial"
           [ngModel]="monto()"
           (ngModelChange)="monto.set($event === '' ? null : +$event)">
         </ion-input>
@@ -55,7 +57,7 @@
         </div>
       }
 
-      <ion-button class="save-balance" expand="block" [disabled]="guardando() || !monto() || monto()! <= 0" (click)="guardar()">
+      <ion-button class="save-balance" expand="block" [disabled]="guardando() || !cuentaService.cuentaActiva() || !monto() || monto()! <= 0" (click)="guardar()">
         {{ guardando() ? 'Guardando…' : 'Guardar y continuar' }}
       </ion-button>
       <ion-button class="skip-balance" expand="block" fill="clear" [disabled]="guardando()" (click)="posponer()">

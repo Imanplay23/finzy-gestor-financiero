@@ -30,13 +30,20 @@ export class LoginPage {
     try {
       await this.authService.loginConGoogle();
     } catch (e: any) {
+      console.error('[Login] Falló el inicio de sesión con Google', {
+        code: e?.code,
+        message: e?.message,
+        cause: e?.cause,
+      });
       // El usuario cerró el selector de cuenta: no es un error a mostrar.
       const cancelado = e?.code === 'auth/popup-closed-by-user'
         || (e?.message ?? '').toLowerCase().includes('cancel');
       if (!cancelado) {
+        const detalle = e?.message ?? 'No se pudo iniciar sesión con Google';
+        const codigo = e?.code ? ` (código: ${e.code})` : '';
         const toast = await this.toastCtrl.create({
-          message: e?.message ?? 'No se pudo iniciar sesión con Google',
-          duration: 3000,
+          message: `${detalle}${codigo}`,
+          duration: 6000,
           color: 'danger',
           position: 'bottom',
         });
