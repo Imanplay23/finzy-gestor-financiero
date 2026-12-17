@@ -140,7 +140,7 @@ export class AuthService {
         // En nativo, signInWithPopup no funciona dentro del WebView.
         // Usamos el plugin nativo para obtener la credencial de Google y
         // luego autenticamos el SDK JS (@angular/fire) con ella.
-        const result = await FirebaseAuthentication.signInWithGoogle();
+        const result = await this.obtenerCredencialGoogleNativa();
         const idToken = result.credential?.idToken;
         if (!idToken) {
           throw new Error(
@@ -182,6 +182,28 @@ export class AuthService {
     for (let intento = 0; intento < 120; intento++) {
       if (this.usuario()?.uid === uid && !this.cargando()) return;
       await new Promise<void>((resolve) => window.setTimeout(resolve, 50));
+    }
+  }
+
+  private async obtenerCredencialGoogleNativa() {
+    try {
+      return await FirebaseAuthentication.signInWithGoogle();
+    } catch (error: any) {
+      const detalle = [error?.message, error?.errorMessage, error?.code]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      const sinCredenciales = detalle.includes('no credentials available')
+        || detalle.includes('no credential available')
+        || detalle.includes('nocredentialexception');
+
+      if (!sinCredenciales) throw error;
+
+      // Credential Manager puede no devolver credenciales aunque el usuario
+      // tenga una cuenta de Google en el dispositivo. Reintentamos con el
+      // selector de Google Play Services que el plugin aún soporta.
+      console.warn('[Google Auth] Credential Manager no encontró credenciales; abriendo selector alternativo.');
+      return FirebaseAuthentication.signInWithGoogle({ useCredentialManager: false });
     }
   }
 
@@ -234,7 +256,7 @@ export class AuthService {
 
     if (Capacitor.isNativePlatform()) {
       // En nativo obtenemos la credencial vía el plugin y la vinculamos en el SDK JS.
-      const result = await FirebaseAuthentication.signInWithGoogle();
+      const result = await this.obtenerCredencialGoogleNativa();
       const idToken = result.credential?.idToken;
       console.log('[vincularOIniciarSesion] idToken obtenido=', !!idToken, 'email plugin=', (result.user as any)?.email);
       if (!idToken) throw new Error('No se pudo obtener el token de Google');
@@ -304,7 +326,7 @@ export class AuthService {
     // Firebase exige autenticación reciente para borrar una cuenta Google.
     if (!user.isAnonymous && user.providerData.some((p) => p.providerId === 'google.com')) {
       if (Capacitor.isNativePlatform()) {
-        const result = await FirebaseAuthentication.signInWithGoogle();
+        const result = await this.obtenerCredencialGoogleNativa();
         const idToken = result.credential?.idToken;
         if (!idToken) throw new Error('No se pudo verificar tu cuenta de Google.');
         await reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken));

@@ -32,6 +32,7 @@ import {
   IonFabButton,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
+import { Router } from '@angular/router';
 import {
   trashOutline,
   createOutline,
@@ -58,6 +59,7 @@ import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 import { NuevoGastoModal } from '../../modals/nuevo-gasto/nuevo-gasto.modal';
 import { NuevoTraspasoModal } from '../../modals/nuevo-traspaso/nuevo-traspaso.modal';
 import { DiferenciabalanceModal } from '../../modals/diferencia-balance/diferencia-balance.modal';
+import { NuevaCuentaModal } from '../../modals/nueva-cuenta/nueva-cuenta.modal';
 import { Transaccion } from '../../Core/models';
 import { TutorialService } from '../../shared/onboarding-tutorial/tutorial.service';
 
@@ -103,6 +105,7 @@ export class MovimientosPage {
   private modalCtrl = inject(ModalController);
   private toastCtrl = inject(ToastController);
   private alertCtrl = inject(AlertController);
+  private router = inject(Router);
   private tutorialService = inject(TutorialService);
 
   transaccionService = inject(TransaccionService);
@@ -276,10 +279,7 @@ export class MovimientosPage {
 
     if (seg === 'traspasos') {
       if (this.cuentaService.cuentas().length < 2) {
-        await this.toast(
-          'Necesitas al menos 2 cuentas para hacer un traspaso.',
-          'warning',
-        );
+        await this.guiarCreacionCuentaParaTraspaso();
         return;
       }
       const modal = await this.modalCtrl.create({
@@ -295,10 +295,7 @@ export class MovimientosPage {
 
     const periodo = this.periodoService.periodoActivo();
     if (!periodo) {
-      await this.toast(
-        'Crea un periodo activo antes de registrar movimientos.',
-        'warning',
-      );
+      await this.guiarConfiguracionPeriodo();
       return;
     }
     const modal = await this.modalCtrl.create({
@@ -313,7 +310,7 @@ export class MovimientosPage {
   async abrirDiferenciabalance(): Promise<void> {
     const periodo = this.periodoService.periodoActivo();
     if (!periodo) {
-      await this.toast('Crea un periodo activo antes de registrar movimientos.', 'warning');
+      await this.guiarConfiguracionPeriodo();
       return;
     }
     const modal = await this.modalCtrl.create({
@@ -329,7 +326,10 @@ export class MovimientosPage {
 
   async editar(t: Transaccion): Promise<void> {
     const periodo = this.periodoService.periodoActivo();
-    if (!periodo) return;
+    if (!periodo) {
+      await this.guiarConfiguracionPeriodo();
+      return;
+    }
     const modal = await this.modalCtrl.create({
       component: NuevoGastoModal,
       componentProps: { transaccion: t, periodoId: periodo.id },
@@ -346,7 +346,7 @@ export class MovimientosPage {
   async usarComoPlantilla(t: Transaccion): Promise<void> {
     const periodo = this.periodoService.periodoActivo();
     if (!periodo) {
-      await this.toast('Crea un periodo activo antes de registrar movimientos.', 'warning');
+      await this.guiarConfiguracionPeriodo();
       return;
     }
     const modal = await this.modalCtrl.create({
@@ -409,5 +409,44 @@ export class MovimientosPage {
       position: 'top',
     });
     await t.present();
+  }
+
+  private async guiarConfiguracionPeriodo(): Promise<void> {
+    const alert = await this.alertCtrl.create({
+      header: 'Configura tu balance primero',
+      message: 'Para registrar gastos, ingresos o diferencias, necesitas un periodo activo. Configura cuánto dinero tienes disponible y el periodo se creará automáticamente.',
+      buttons: [
+        { text: 'Ahora no', role: 'cancel' },
+        {
+          text: 'Configurar balance',
+          handler: async () => { await this.router.navigate(['/balance-inicial']); },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  private async guiarCreacionCuentaParaTraspaso(): Promise<void> {
+    const alert = await this.alertCtrl.create({
+      header: 'Necesitas otra cuenta',
+      message: 'Un traspaso mueve dinero entre dos cuentas tuyas. Crea una cuenta de destino para continuar.',
+      buttons: [
+        { text: 'Ahora no', role: 'cancel' },
+        { text: 'Crear cuenta', role: 'crear-cuenta' },
+      ],
+    });
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    if (role !== 'crear-cuenta') return;
+
+    const modal = await this.modalCtrl.create({
+      component: NuevaCuentaModal,
+      componentProps: { cuenta: null, canDismiss: true },
+      breakpoints: [0, 0.95, 1],
+      initialBreakpoint: 0.95,
+    });
+    await modal.present();
+    const { data } = await modal.onWillDismiss();
+    if (data?.guardado) await this.toast('Cuenta creada. Ya puedes hacer el traspaso.', 'success');
   }
 }

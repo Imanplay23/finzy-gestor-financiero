@@ -179,7 +179,17 @@ export class ConfiguracionPage {
 
   async eliminarCuenta(cuenta: Cuenta): Promise<void> {
     if (this.cuentaService.cuentas().length <= 1) {
-      await this.mostrarToast('Debes tener al menos una cuenta', 'warning');
+      const alert = await this.alertCtrl.create({
+        header: 'Conserva al menos una cuenta',
+        message: 'Finzy necesita una cuenta para guardar balances y movimientos. Crea otra cuenta antes de eliminar esta.',
+        buttons: [
+          { text: 'Ahora no', role: 'cancel' },
+          { text: 'Crear cuenta', role: 'crear-cuenta' },
+        ],
+      });
+      await alert.present();
+      const { role } = await alert.onDidDismiss();
+      if (role === 'crear-cuenta') await this.abrirNuevaCuenta();
       return;
     }
 
@@ -245,6 +255,7 @@ export class ConfiguracionPage {
     const alert = await this.alertCtrl.create({
       header: 'Cambiar divisa',
       message: conversion.mensaje,
+      cssClass: 'currency-conversion-alert',
       buttons: [
         { text: 'Cancelar', role: 'cancel', handler: () => { selector.value = actual; } },
         {
@@ -358,10 +369,14 @@ export class ConfiguracionPage {
         const convertido = Object.entries(totales).reduce(
           (total, [divisa, monto]) => total + monto * (factoresPorDivisa[divisa] ?? 1), 0,
         );
-        return `<p><strong>${nombre}:</strong><br>${antes}<br>≈ ${this.formatearMonto(convertido, nueva)}</p>`;
-      }).join('');
+        return `${nombre}:\n${antes}\n≈ ${this.formatearMonto(convertido, nueva)}`;
+      }).join('\n\n');
 
-    const mensaje = `<p>Estos son los montos guardados que se convertirán a ${nueva}. Los importes finales son estimados y usan las tasas consultadas ahora:</p>${contenido}<p><strong>Los pasivos conservarán su divisa original.</strong> ¿Deseas continuar?</p>`;
+    const mensaje = [
+      `Estos son los montos guardados que se convertirán a ${nueva}. Los importes finales son estimados y usan las tasas consultadas ahora:`,
+      contenido,
+      'Los pasivos conservarán su divisa original. ¿Deseas continuar?',
+    ].filter(Boolean).join('\n\n');
     return { factoresPorDivisa, mensaje };
   }
 

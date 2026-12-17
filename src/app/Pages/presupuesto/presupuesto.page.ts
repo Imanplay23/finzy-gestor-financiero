@@ -28,6 +28,7 @@ import { AppCurrencyPipe } from '../../Core/pipes/currency.pipe';
 import { NuevoPeriodoModal } from '../../modals/nuevo-periodo/nuevo-periodo.modal';
 import { NuevaMetaModal } from '../../modals/nueva-meta/nueva-meta.modal';
 import { NuevoPasivoModal } from '../../modals/nuevo-pasivo/nuevo-pasivo.modal';
+import { NuevaCuentaModal } from '../../modals/nueva-cuenta/nueva-cuenta.modal';
 import { DetallePeriodoModal } from '../../modals/detalle-periodo/detalle-periodo.modal';
 import { MetaAhorro, Pasivo, Periodo, Divisa } from '../../Core/models';
 import { GuiaPaso, TutorialService } from '../../shared/onboarding-tutorial/tutorial.service';
@@ -544,7 +545,28 @@ export class PresupuestoPage {
 
   async abrirNuevoPeriodo(): Promise<void> {
     const cuenta = this.cuentaService.cuentaActiva();
-    if (!cuenta) return;
+    if (!cuenta) {
+      const alert = await this.alertCtrl.create({
+        header: 'Primero crea una cuenta',
+        message: 'El periodo necesita una cuenta donde registrar el balance y los movimientos.',
+        buttons: [
+          { text: 'Ahora no', role: 'cancel' },
+          { text: 'Crear cuenta', role: 'crear-cuenta' },
+        ],
+      });
+      await alert.present();
+      const { role } = await alert.onDidDismiss();
+      if (role === 'crear-cuenta') {
+        const modalCuenta = await this.modalCtrl.create({
+          component: NuevaCuentaModal,
+          componentProps: { cuenta: null, canDismiss: true },
+          breakpoints: [0, 0.95, 1],
+          initialBreakpoint: 0.95,
+        });
+        await modalCuenta.present();
+      }
+      return;
+    }
 
     const modal = await this.modalCtrl.create({
       component: NuevoPeriodoModal,
