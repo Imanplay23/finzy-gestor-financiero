@@ -140,7 +140,12 @@ export class AuthService {
         // En nativo, signInWithPopup no funciona dentro del WebView.
         // Usamos el plugin nativo para obtener la credencial de Google y
         // luego autenticamos el SDK JS (@angular/fire) con ella.
-        const result = await this.obtenerCredencialGoogleNativa();
+        let result: Awaited<ReturnType<AuthService['obtenerCredencialGoogleNativa']>>;
+        try {
+          result = await this.obtenerCredencialGoogleNativa();
+        } catch (error: any) {
+          throw this.errorInicioGoogle('Selector de Google', error);
+        }
         const idToken = result.credential?.idToken;
         if (!idToken) {
           throw new Error(
@@ -152,8 +157,12 @@ export class AuthService {
         // SIEMPRE cambia el usuario actual, así que onAuthStateChanged se
         // dispara solo. Llamarlo también aquí lo ejecutaría dos veces para
         // el mismo login (ver el comentario en vincularConGoogle).
-        const credencial = await signInWithCredential(this.auth, credential);
-        usuarioAutenticado = credencial.user;
+        try {
+          const credencial = await signInWithCredential(this.auth, credential);
+          usuarioAutenticado = credencial.user;
+        } catch (error: any) {
+          throw this.errorInicioGoogle('Firebase', error);
+        }
       } else {
         const credencial = await signInWithPopup(this.auth, new GoogleAuthProvider());
         usuarioAutenticado = credencial.user;
@@ -205,6 +214,18 @@ export class AuthService {
       console.warn('[Google Auth] Credential Manager no encontró credenciales; abriendo selector alternativo.');
       return FirebaseAuthentication.signInWithGoogle({ useCredentialManager: false });
     }
+  }
+
+  private errorInicioGoogle(etapa: string, error: any): Error {
+    const mensaje = typeof error?.message === 'string' ? error.message : '';
+    const codigo = typeof error?.code === 'string' || typeof error?.code === 'number'
+      ? String(error.code) : (mensaje.match(/^\s*(\d{1,3})\s*:/)?.[1] ?? '');
+    if (codigo === '12501' || /cancel(?:ed|led|ado|ada)/i.test(mensaje)) {
+      return Object.assign(new Error('Inicio de sesión cancelado.'), { code: 'auth/popup-closed-by-user' });
+    }
+    // Los mensajes nativos pueden incluir datos de la cuenta. Solo mostramos
+    // la etapa y el código para diagnosticar el fallo desde una versión de Play.
+    return new Error(`No se pudo iniciar sesión. ${etapa}${codigo ? ` (${codigo})` : ''}.`);
   }
 
   async vincularConGoogle(): Promise<void> {
