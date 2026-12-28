@@ -1,8 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
   Firestore, collection, collectionData,
-  doc, setDoc, deleteDoc, getDoc, query, where, or,
-  getDocs, writeBatch,
+  doc, query, where, or,
+  getDocs, writeBatch, increment,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Traspaso } from '../models';
@@ -97,17 +97,22 @@ export class TraspasoService {
       const uid = this.authService.uid!;
       const ref = collection(this.firestore, `usuarios/${uid}/traspasos`);
 
-      // Id generado en el cliente (sin red): no bloqueamos la UI esperando el
-      // ack del servidor, que offline no llega hasta reconectar. El resto de
-      // los ajustes (saldos, presupuestos) también quedan aplicados al
-      // instante en el caché local de cada servicio.
+      // A single batch keeps the transfer ledger and both account balances in
+      // sync, including when Firestore is queueing writes offline.
       const nuevaRef = doc(ref);
-      setDoc(nuevaRef, { ...nuevo, uid }).catch((e) => console.error('Error al guardar traspaso:', e));
+      const batch = writeBatch(this.firestore);
+      batch.set(nuevaRef, { ...nuevo, uid });
+      batch.update(doc(this.firestore, `usuarios/${uid}/cuentas/${cuentaOrigenId}`), { saldo: increment(-monto) });
+      batch.update(doc(this.firestore, `usuarios/${uid}/cuentas/${cuentaDestinoId}`), { saldo: increment(efectivoDestino) });
+      void batch.commit().catch((e) => console.error('Error al sincronizar traspaso:', e));
 
-      await this.cuentaService.actualizarSaldo(cuentaOrigenId, -monto);
-      await this.cuentaService.actualizarSaldo(cuentaDestinoId, efectivoDestino);
-      await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaOrigenId, -monto);
-      await this.periodoService.ajustarPresupuestoPorTraspaso(cuentaDestinoId, efectivoDestino, true);
+      // Budget periods are separate documents. Keep this work local-first and
+      // independent from the transfer form; the transfer itself is already
+      // atomically queued above.
+      void this.periodoService.ajustarPresupuestoPorTraspaso(cuentaOrigenId, -monto, false, `${nuevaRef.id}:origen`)
+        .catch((e) => console.error('Error al ajustar presupuesto de origen:', e));
+      void this.periodoService.ajustarPresupuestoPorTraspaso(cuentaDestinoId, efectivoDestino, true, `${nuevaRef.id}:destino`)
+        .catch((e) => console.error('Error al ajustar presupuesto de destino:', e));
     }
   }
 
@@ -128,18 +133,22 @@ export class TraspasoService {
 
     const uid = this.authService.uid!;
     const ref = doc(this.firestore, `usuarios/${uid}/traspasos/${id}`);
-    // Lectura puntual: con persistencia offline habilitada, se resuelve desde
-    // el caché local al instante si no hay red, no se queda esperando.
-    const snap = await getDoc(ref);
-    if (snap.exists()) {
-      const t = snap.data() as Omit<Traspaso, 'id'>;
+    // Deletions originate from the visible transfer list, which is populated
+    // from Firestore's local cache. Avoid a server-backed point read here:
+    // it can reject or wait when the requested transfer is not cached.
+    const t = this.traspasos().find(x => x.id === id);
+    if (t) {
       const efectivoDestino = t.montoDestino ?? t.monto;
-      await this.cuentaService.actualizarSaldo(t.cuentaOrigenId, t.monto);
-      await this.cuentaService.actualizarSaldo(t.cuentaDestinoId, -efectivoDestino);
-      await this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaOrigenId, t.monto);
-      await this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaDestinoId, -efectivoDestino);
+      const batch = writeBatch(this.firestore);
+      batch.delete(ref);
+      batch.update(doc(this.firestore, `usuarios/${uid}/cuentas/${t.cuentaOrigenId}`), { saldo: increment(t.monto) });
+      batch.update(doc(this.firestore, `usuarios/${uid}/cuentas/${t.cuentaDestinoId}`), { saldo: increment(-efectivoDestino) });
+      void batch.commit().catch((e) => console.error('Error al sincronizar eliminación de traspaso:', e));
+      void this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaOrigenId, t.monto, false, `${id}:revertir-origen`)
+        .catch((e) => console.error('Error al revertir presupuesto de origen:', e));
+      void this.periodoService.ajustarPresupuestoPorTraspaso(t.cuentaDestinoId, -efectivoDestino, false, `${id}:revertir-destino`)
+        .catch((e) => console.error('Error al revertir presupuesto de destino:', e));
     }
-    deleteDoc(ref).catch((e) => console.error('Error al eliminar traspaso:', e));
   }
 
   /**

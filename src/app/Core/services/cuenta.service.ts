@@ -11,6 +11,7 @@ import {
   orderBy,
   getDocs,
   writeBatch,
+  increment,
 } from '@angular/fire/firestore';
 import { Subscription } from 'rxjs';
 import { Cuenta } from '../models';
@@ -126,11 +127,11 @@ export class CuentaService {
     }
 
     const uid = this.authService.uid!;
-    const cuenta = this.cuentas().find((c) => c.id === id);
-    if (!cuenta) return;
-    const nuevoSaldo = (cuenta.saldo ?? 0) + delta;
     const ref = doc(this.firestore, `usuarios/${uid}/cuentas/${id}`);
-    updateDoc(ref, { saldo: nuevoSaldo }).catch((e) => console.error('Error al actualizar saldo:', e));
+    // A field increment avoids overwriting a newer balance with a stale value
+    // when multiple queued offline updates are synchronized later.
+    void updateDoc(ref, { saldo: increment(delta) })
+      .catch((e) => console.error('Error al sincronizar saldo:', e));
   }
 
   async actualizar(

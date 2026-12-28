@@ -10,6 +10,8 @@ export interface Transaccion {
   fecha: string;
   hora: string;
   eliminado: boolean;
+  /** Whether this movement has already been included in Cuenta.saldo. */
+  saldoAplicado?: boolean;
   creadoEn: number;
   refId?: string;
   refTipo?: 'meta' | 'pasivo';

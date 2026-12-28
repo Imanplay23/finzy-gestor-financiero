@@ -2,7 +2,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { RouteReuseStrategy, provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
 import { provideFirebaseApp } from '@angular/fire/app';
-import { provideFirestore, initializeFirestore, enableIndexedDbPersistence } from '@angular/fire/firestore';
+import { provideFirestore, initializeFirestore, enableMultiTabIndexedDbPersistence } from '@angular/fire/firestore';
 import { provideAuth, getAuth } from '@angular/fire/auth';
 import { provideHttpClient } from '@angular/common/http';
 import { Capacitor } from '@capacitor/core';
@@ -43,8 +43,8 @@ void bootstrapApplication(AppComponent, {
       const firestore = initializeFirestore(firebaseApp, {
         ignoreUndefinedProperties: true,
       });
-      enableIndexedDbPersistence(firestore).catch((e) => {
-        console.warn('No se pudo habilitar la persistencia offline de Firestore:', e);
+      enableMultiTabIndexedDbPersistence(firestore).catch((e) => {
+        console.warn('No se pudo habilitar la persistencia local de Firestore; los cambios offline podrían no sobrevivir al cierre de la app:', e);
       });
       return firestore;
     }),

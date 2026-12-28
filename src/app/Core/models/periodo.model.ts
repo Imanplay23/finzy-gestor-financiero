@@ -11,6 +11,8 @@ export interface Periodo {
   presupuesto: number;
   /** Límites opcionales por categoría para este periodo. */
   presupuestosCategoria?: Record<string, number>;
+  /** Idempotency keys for transfer budget adjustments queued offline. */
+  ajustesTraspaso?: string[];
   activo: boolean;
   totalGastado?: number;
   totalIngresado?: number;

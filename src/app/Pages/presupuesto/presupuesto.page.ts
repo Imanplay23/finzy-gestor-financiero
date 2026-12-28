@@ -19,6 +19,7 @@ import {
   schoolOutline, ellipsisHorizontalOutline, scaleOutline, pricetagOutline,
 } from 'ionicons/icons';
 import { PeriodoService } from '../../Core/services/periodo.service';
+import { AuthService } from '../../Core/services/auth.service';
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { CuentaService } from '../../Core/services/cuenta.service';
 import { MetaService } from '../../Core/services/meta.service';
@@ -55,6 +56,7 @@ export class PresupuestoPage {
   private tutorialService = inject(TutorialService);
 
   periodoService = inject(PeriodoService);
+  authService = inject(AuthService);
   transaccionService = inject(TransaccionService);
   cuentaService = inject(CuentaService);
   metaService = inject(MetaService);
@@ -313,7 +315,7 @@ export class PresupuestoPage {
       subHeader: `Ahorrado: ${formatoMonto(m.montoActual, divisaCuenta)} de ${formatoMonto(m.montoObjetivo, divisaCuenta)}`,
       message: `Te faltan ${formatoMonto(this.restanteMeta(m), divisaCuenta)} para completar esta meta. Disponible en tu cuenta: ${formatoMonto(saldoDisponible, divisaCuenta)}.`,
       cssClass: 'aporte-meta-alert',
-      inputs: [{ name: 'monto', type: 'number', placeholder: `Monto en ${divisaCuenta}`, min: 0, max: saldoDisponible, attributes: { inputmode: 'decimal', step: '0.01' } }],
+      inputs: [{ name: 'monto', type: 'number', placeholder: `Monto en ${divisaCuenta}`, min: 0, max: Math.min(saldoDisponible, this.restanteMeta(m)), attributes: { inputmode: 'decimal', step: '0.01' } }],
       buttons: [
         { text: 'Ahora no', role: 'cancel', cssClass: 'alert-cancel' },
         {
@@ -326,24 +328,24 @@ export class PresupuestoPage {
               this.toast('Saldo insuficiente para este aporte', 'danger');
               return false;
             }
-            await this.metaService.aportar(m.id, monto);
-            const periodo = this.periodoService.periodoActivo();
-            if (periodo) {
-              const catId = this.categoriaService.categoriaMetaAhorro()?.id ?? 'meta_ahorro';
-              // 👇 MODIFICADO: Ahora incluimos las referencias del ID y del tipo para aislar el historial
-              await this.transaccionService.agregar({
-                tipo: 'gasto',
-                descripcion: `Meta: ${m.nombre}`,
-                monto,
-                categoriaId: catId,
-                fecha: new Date().toISOString().split('T')[0],
-                hora: this.transaccionService.horaFormateada(),
-                periodoId: periodo.id,
-                refId: m.id,
-                refTipo: 'meta',
-                divisaOrigen: this.cuentaService.cuentaActiva()?.divisa,
-              });
+            if (monto > this.restanteMeta(m)) {
+              this.toast('El aporte supera lo que falta para completar la meta', 'danger');
+              return false;
             }
+            const periodo = this.periodoService.periodoActivo();
+            const catId = this.categoriaService.categoriaMetaAhorro()?.id ?? 'meta_ahorro';
+            await this.transaccionService.aportarAMeta(m, monto, {
+              tipo: 'gasto',
+              descripcion: `Meta: ${m.nombre}`,
+              monto,
+              categoriaId: catId,
+              fecha: new Date().toISOString().split('T')[0],
+              hora: this.transaccionService.horaFormateada(),
+              periodoId: periodo?.id ?? '',
+              refId: m.id,
+              refTipo: 'meta',
+              divisaOrigen: this.cuentaService.cuentaActiva()?.divisa,
+            });
             this.toast('Aporte registrado', 'success');
             return true;
           },
@@ -449,27 +451,36 @@ export class PresupuestoPage {
               this.toast('Saldo insuficiente para este abono', 'danger');
               return false;
             }
-            try {
-              await this.pasivoService.abonar(p.id, monto, divisaCuenta as Divisa);
-            } catch {
-              this.toast('No se pudo obtener la tasa de cambio. Intenta de nuevo.', 'danger');
-              return false;
-            }
             const periodo = this.periodoService.periodoActivo();
-            if (periodo) {
-              const catId = this.categoriaService.categoriaPagoPasivo()?.id ?? 'pago_pasivo';
-              await this.transaccionService.agregar({
-                tipo: 'gasto',
-                descripcion: `Pasivo: ${p.descripcion}`,
-                monto,
-                categoriaId: catId,
-                fecha: new Date().toISOString().split('T')[0],
-                hora: this.transaccionService.horaFormateada(),
-                periodoId: periodo.id,
-                refId: p.id,
-                refTipo: 'pasivo',
-                divisaOrigen: divisaCuenta,
-              });
+            const catId = this.categoriaService.categoriaPagoPasivo()?.id ?? 'pago_pasivo';
+            const movimiento = {
+              tipo: 'gasto' as const,
+              descripcion: `Pasivo: ${p.descripcion}`,
+              monto,
+              categoriaId: catId,
+              fecha: new Date().toISOString().split('T')[0],
+              hora: this.transaccionService.horaFormateada(),
+              periodoId: periodo?.id ?? '',
+              refId: p.id,
+              refTipo: 'pasivo' as const,
+              divisaOrigen: divisaCuenta,
+            };
+            try {
+              if (this.authService.esInvitado()) {
+                await this.pasivoService.abonar(p.id, monto, divisaCuenta as Divisa);
+                await this.transaccionService.agregar(movimiento);
+              } else {
+                await this.pasivoService.abonarConMovimiento(p.id, monto, divisaCuenta as Divisa, movimiento);
+              }
+            } catch (error) {
+              const mensaje = error instanceof Error ? error.message : '';
+              this.toast(
+                mensaje.includes('supera el saldo pendiente')
+                  ? 'El abono supera la deuda pendiente. Ajusta el monto.'
+                  : 'No se pudo registrar el abono. Revisa la conexión o la tasa de cambio.',
+                'danger',
+              );
+              return false;
             }
             this.toast('Abono registrado', 'success');
             return true;
