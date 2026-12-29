@@ -12,6 +12,7 @@ import { CuentaService } from '../../Core/services/cuenta.service';
 import { MetaAhorro } from '../../Core/models';
 import { VoiceDictationComponent } from '../../shared/voice-dictation/voice-dictation.component';
 import { cleanVoiceName, extractVoiceAmount, extractVoiceDate } from '../../shared/voice-dictation/voice-finance.parser';
+import { VoiceAiFields } from '../../shared/voice-dictation/voice-ai.service';
 import { KeyboardFlowDirective } from '../../shared/keyboard-flow/keyboard-flow.directive';
 
 @Component({
@@ -71,6 +72,15 @@ export class NuevaMetaModal implements OnInit {
     ];
     if (fecha && fecha < this.hoy) void this.error('La fecha reconocida ya pasó. Elige una fecha futura para la meta.');
     else if (faltantes.length) void this.error(`${faltantes.join(' y ')} antes de guardar.`);
+  }
+
+  aplicarInterpretacion(fields: VoiceAiFields): void {
+    if (fields.description) this.nombre = fields.description;
+    if (fields.amount !== null && fields.amount > 0) this.montoObjetivo = fields.amount;
+    if (fields.dueDate && fields.dueDate >= this.hoy) this.fechaLimite = fields.dueDate;
+    if (fields.dueDate && fields.dueDate < this.hoy) {
+      void this.error('La IA reconoció una fecha pasada. Elige una fecha futura para la meta.');
+    }
   }
 
   async guardar(): Promise<void> {

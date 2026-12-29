@@ -1,11 +1,13 @@
 <section class="voice-entry" aria-live="polite">
   <ion-button expand="block" fill="outline" color="primary" (click)="toggle()" [class.is-listening]="listening" [attr.aria-pressed]="listening" [disabled]="processing && !listening || !available">
     <ion-icon slot="start" [name]="listening ? 'stop-circle-outline' : 'mic-outline'"></ion-icon>
-    {{ listening ? 'Detener dictado' : processing ? 'Preparando micrófono…' : label }}
+    {{ listening ? 'Detener dictado' : processing ? 'Procesando voz…' : label }}
   </ion-button>
   <p>{{ hint }}</p>
   @if (!available) { <p class="voice-message">El dictado no está disponible en este dispositivo. Puedes completar el formulario manualmente.</p> }
-  @if (voiceUsesService) { <p class="voice-message">El reconocimiento puede procesarse con el servicio de voz del dispositivo.</p> }
+  @if (voiceAiUsed) { <p class="voice-message">Audio transcrito e interpretado con IA. Revisa los campos antes de guardar.</p> }
+  @else if (voiceUsesService) { <p class="voice-message">El reconocimiento puede procesarse con el servicio de voz del dispositivo.</p> }
+  @if (fallbackMessage) { <p class="voice-message">{{ fallbackMessage }}</p> }
   @if (errorMessage) { <p class="voice-error">{{ errorMessage }}</p> }
   @if (recognizedText) { <div class="voice-result"><strong>Texto reconocido:</strong> “{{ recognizedText }}”</div> }
 </section>

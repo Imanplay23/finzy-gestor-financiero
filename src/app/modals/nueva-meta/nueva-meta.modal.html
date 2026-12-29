@@ -13,7 +13,9 @@
   <app-voice-dictation
     label="Dictar meta"
     hint="Di el nombre, el monto objetivo y la fecha: “vacaciones, 30 mil pesos, 20 de diciembre de 2026”. Revisa los campos antes de guardar."
-    (transcript)="aplicarDictado($event)">
+    aiMode="goal"
+    (transcript)="aplicarDictado($event)"
+    (interpretation)="aplicarInterpretacion($event)">
   </app-voice-dictation>
 
   <ion-card class="form-card">

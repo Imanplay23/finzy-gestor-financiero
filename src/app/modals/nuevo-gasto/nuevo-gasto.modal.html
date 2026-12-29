@@ -21,36 +21,14 @@
       </ion-input>
     </ion-item>
 
-    <div class="voice-entry">
-      <div class="voice-controls">
-        <ion-button class="voice-listen-button" fill="outline" color="primary" (click)="escucharGasto()" [class.is-listening]="grabandoVoz" [attr.aria-pressed]="grabandoVoz" [disabled]="guardando || grabandoVoz">
-          <ion-icon slot="start" [name]="grabandoVoz ? 'stop-circle-outline' : 'mic-outline'"></ion-icon>
-          {{ grabandoVoz ? 'Escuchando…' : etiquetaDictado }}
-        </ion-button>
-        @if (grabandoVoz) {
-          <ion-button class="voice-stop-button" color="danger" fill="solid" (click)="detenerDictado()">
-            <ion-icon slot="start" name="stop-circle-outline"></ion-icon>
-            Detener
-          </ion-button>
-        }
-      </div>
-      <p>Dicta el movimiento y Finzy intentará completar el monto, la descripción y la categoría. Revisa los campos antes de guardar.</p>
-      <p class="voice-privacy">Finzy completa los campos con reglas locales; la transcripción no se envía a un agente de IA.</p>
-      @if (!vozDisponible) {
-        <p class="voice-unavailable">El reconocimiento no está disponible en este dispositivo; puedes completar el formulario manualmente.</p>
-      }
-      @if (vozProcesaEnServicio) {
-        <p class="voice-unavailable">El audio se procesa con el servicio de voz del dispositivo. La asignación de categoría se realiza localmente en Finzy.</p>
-      }
-      @if (textoReconocido) {
-        <div class="voice-result">
-          <strong>Entendido:</strong> “{{ textoReconocido }}”
-          @if (categoriaDetectadaPorVoz && monto) {
-            <span>· {{ categoriaService.nombrePorId(categoriaId) }} · {{ monto }}</span>
-          }
-        </div>
-      }
-    </div>
+    <app-voice-dictation
+      [label]="etiquetaDictado"
+      hint="Dicta el movimiento y Finzy completará descripción, monto y categoría. Revisa los campos antes de guardar."
+      [aiMode]="tipo === 'gasto' ? 'expense' : 'income'"
+      [categories]="categoriasParaVoz"
+      (transcript)="aplicarDictadoLocal($event)"
+      (interpretation)="aplicarInterpretacion($event)">
+    </app-voice-dictation>
 
     <ion-item lines="full">
       <ion-label position="stacked">Monto</ion-label>

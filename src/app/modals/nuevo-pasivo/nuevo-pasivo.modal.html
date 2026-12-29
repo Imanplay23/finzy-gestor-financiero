@@ -13,7 +13,9 @@
   <app-voice-dictation
     label="Dictar pasivo"
     hint="Di el nombre, el monto total y el vencimiento: “préstamo del auto, 80 mil pesos, vence el 15 de junio de 2027”. Revisa los datos."
-    (transcript)="aplicarDictado($event)">
+    aiMode="liability"
+    (transcript)="aplicarDictado($event)"
+    (interpretation)="aplicarInterpretacion($event)">
   </app-voice-dictation>
 
   <ion-card class="form-card">

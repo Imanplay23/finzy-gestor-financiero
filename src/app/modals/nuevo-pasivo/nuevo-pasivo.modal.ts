@@ -14,6 +14,7 @@ import { AuthService } from '../../Core/services/auth.service';
 import { Pasivo, Divisa } from '../../Core/models';
 import { VoiceDictationComponent } from '../../shared/voice-dictation/voice-dictation.component';
 import { cleanVoiceName, extractVoiceAmount, extractVoiceDate } from '../../shared/voice-dictation/voice-finance.parser';
+import { VoiceAiFields } from '../../shared/voice-dictation/voice-ai.service';
 import { KeyboardFlowDirective } from '../../shared/keyboard-flow/keyboard-flow.directive';
 
 @Component({
@@ -90,6 +91,15 @@ export class NuevoPasivoModal implements OnInit {
     ];
     if (fecha && fecha < this.hoy) void this.error('La fecha reconocida ya pasó. Elige un vencimiento futuro.');
     else if (faltantes.length) void this.error(`${faltantes.join(' y ')} antes de guardar.`);
+  }
+
+  aplicarInterpretacion(fields: VoiceAiFields): void {
+    if (fields.description) this.descripcion = fields.description;
+    if (fields.amount !== null && fields.amount > 0) this.montoTotal = fields.amount;
+    if (fields.dueDate && fields.dueDate >= this.hoy) this.fechaVencimiento = fields.dueDate;
+    if (fields.dueDate && fields.dueDate < this.hoy) {
+      void this.error('La IA reconoció una fecha pasada. Elige un vencimiento futuro.');
+    }
   }
 
   async guardar(): Promise<void> {

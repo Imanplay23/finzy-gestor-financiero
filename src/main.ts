@@ -4,6 +4,7 @@ import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalo
 import { provideFirebaseApp } from '@angular/fire/app';
 import { provideFirestore, initializeFirestore, enableMultiTabIndexedDbPersistence } from '@angular/fire/firestore';
 import { provideAuth, getAuth } from '@angular/fire/auth';
+import { provideFunctions, getFunctions } from '@angular/fire/functions';
 import { provideHttpClient } from '@angular/common/http';
 import { Capacitor } from '@capacitor/core';
 import { initializeApp } from 'firebase/app';
@@ -39,6 +40,7 @@ void bootstrapApplication(AppComponent, {
     provideHttpClient(),
     provideFirebaseApp(() => firebaseApp),
     provideAuth(() => getAuth()),
+    provideFunctions(() => getFunctions(firebaseApp, 'us-central1')),
     provideFirestore(() => {
       const firestore = initializeFirestore(firebaseApp, {
         ignoreUndefinedProperties: true,

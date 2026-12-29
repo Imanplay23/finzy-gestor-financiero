@@ -68,6 +68,23 @@ npm start
 
 La aplicación se abrirá en el navegador en `http://localhost:4200`
 
+### Dictado con IA (gastos, ingresos, metas y pasivos)
+
+El dictado asistido usa una función callable de Firebase y requiere un proyecto Firebase con Functions habilitado en el plan Blaze. Configura una clave de OpenAI como secreto; no la agregues a los archivos del cliente:
+
+```bash
+firebase functions:secrets:set OPENAI_API_KEY
+cd functions
+npm install
+npm run build
+cd ..
+firebase deploy --only functions:interpretVoice
+```
+
+La función requiere Firebase Authentication (también acepta sesiones anónimas), limita el uso por usuario y procesa grabaciones de hasta 12 segundos. En caso de error, la app vuelve al dictado disponible en el dispositivo o navegador.
+
+Para usar Firestore en desarrollo cuando App Check está enforced, ejecuta la app y copia el token `App Check debug token` que aparece en la consola del navegador. Regístralo en **Firebase Console → App Check → Apps → tu app web → Manage debug tokens**. Firebase rechazará el token hasta que lo registres; no lo compartas ni lo agregues al repositorio. La clave de reCAPTCHA Enterprise de producción debe tener autorizado el dominio publicado.
+
 ## 🌐 Usar y publicar la versión web
 
 El servidor de desarrollo permite abrir Finzy en un navegador de teléfono o computadora:

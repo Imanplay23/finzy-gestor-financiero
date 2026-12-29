@@ -1,6 +1,4 @@
 import { Component, inject, Input, OnInit } from '@angular/core';
-import { Capacitor } from '@capacitor/core';
-import { SpeechRecognition } from '@capgo/capacitor-speech-recognition';
 import { FormsModule } from '@angular/forms';
 import {
   ModalController, ToastController,
@@ -9,27 +7,13 @@ import {
   IonSelect, IonSelectOption, IonIcon, IonCard,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { saveOutline, closeOutline, micOutline, stopCircleOutline } from 'ionicons/icons';
+import { saveOutline, closeOutline } from 'ionicons/icons';
 import { TransaccionService } from '../../Core/services/transaccion.service';
 import { CategoriaService } from '../../Core/services/categoria.service';
 import { Transaccion } from '../../Core/models';
 import { KeyboardFlowDirective } from '../../shared/keyboard-flow/keyboard-flow.directive';
-
-interface ReconocimientoVoz {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  onresult: ((evento: { results: ArrayLike<ArrayLike<{ transcript: string }>>; resultIndex: number }) => void) | null;
-  onerror: ((evento: { error: string }) => void) | null;
-  onend: (() => void) | null;
-  start(): void;
-  stop(): void;
-}
-
-type VentanaConVoz = Window & {
-  SpeechRecognition?: new () => ReconocimientoVoz;
-  webkitSpeechRecognition?: new () => ReconocimientoVoz;
-};
+import { VoiceDictationComponent } from '../../shared/voice-dictation/voice-dictation.component';
+import { VoiceAiCategory, VoiceAiFields } from '../../shared/voice-dictation/voice-ai.service';
 
 @Component({
   selector: 'app-nuevo-gasto-modal',
@@ -41,6 +25,7 @@ type VentanaConVoz = Window & {
     IonButtons, IonButton, IonItem, IonLabel, IonInput,
     IonSelect, IonSelectOption, IonIcon, IonCard,
     KeyboardFlowDirective,
+    VoiceDictationComponent,
   ],
 })
 export class NuevoGastoModal implements OnInit {
@@ -63,20 +48,13 @@ export class NuevoGastoModal implements OnInit {
   fechaInput = new Date().toISOString().split('T')[0];
   horaInput = new Date().toTimeString().slice(0, 5);
   guardando = false;
-  grabandoVoz = false;
-  textoReconocido = '';
-  vozProcesaEnServicio = false;
-  reconocimientoVoz?: ReconocimientoVoz;
-  categoriaDetectadaPorVoz = false;
-
-  get vozDisponible(): boolean {
-    if (Capacitor.isNativePlatform()) return true;
-    const w = window as VentanaConVoz;
-    return !!(w.SpeechRecognition ?? w.webkitSpeechRecognition);
-  }
 
   get categorias() {
     return this.tipo === 'gasto' ? this.categoriaService.categoriasGasto() : this.categoriaService.categoriasIngreso();
+  }
+
+  get categoriasParaVoz(): VoiceAiCategory[] {
+    return this.categorias.map((categoria) => ({ id: categoria.id, name: categoria.nombre }));
   }
 
   get esEdicion(): boolean {
@@ -96,7 +74,7 @@ export class NuevoGastoModal implements OnInit {
   get etiquetaDictado(): string { return this.tipo === 'gasto' ? 'Dictar gasto' : 'Dictar ingreso'; }
 
   constructor() {
-    addIcons({ saveOutline, closeOutline, micOutline, stopCircleOutline });
+    addIcons({ saveOutline, closeOutline });
   }
 
   ngOnInit(): void {
@@ -118,110 +96,18 @@ export class NuevoGastoModal implements OnInit {
   }
 
   cancelar(): void {
-    this.reconocimientoVoz?.stop();
-    if (Capacitor.isNativePlatform()) void SpeechRecognition.stop().catch(() => undefined);
     this.modalCtrl.dismiss();
   }
 
-  async escucharGasto(): Promise<void> {
-    if (Capacitor.isNativePlatform()) {
-      if (this.grabandoVoz) {
-        await SpeechRecognition.stop().catch(() => undefined);
-        return;
-      }
-      await this.escucharGastoNativo();
-      return;
-    }
-
-    const w = window as VentanaConVoz;
-    const Constructor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-    if (!Constructor) {
-      void this.error('El reconocimiento de voz no está disponible en este dispositivo. Puedes escribir el movimiento manualmente.');
-      return;
-    }
-    if (this.grabandoVoz) {
-      this.reconocimientoVoz?.stop();
-      return;
-    }
-
-    const reconocimiento = new Constructor();
-    reconocimiento.lang = 'es-DO';
-    reconocimiento.interimResults = false;
-    reconocimiento.continuous = false;
-    reconocimiento.onresult = (evento) => {
-      const resultado = evento.results[evento.resultIndex]?.[0]?.transcript?.trim();
-      if (resultado) void this.aplicarDictado(resultado);
-    };
-    reconocimiento.onerror = (evento) => {
-      this.grabandoVoz = false;
-      void this.error(evento.error === 'not-allowed'
-        ? 'Activa el permiso del micrófono para dictar este movimiento.'
-        : 'No se entendió el audio. Inténtalo de nuevo o escribe el movimiento.');
-    };
-    reconocimiento.onend = () => { this.grabandoVoz = false; };
-    this.reconocimientoVoz = reconocimiento;
-    try {
-      reconocimiento.start();
-      this.grabandoVoz = true;
-    } catch {
-      this.grabandoVoz = false;
-      void this.error('No se pudo iniciar el micrófono. Inténtalo de nuevo.');
+  aplicarInterpretacion(fields: VoiceAiFields): void {
+    if (fields.description) this.descripcion = fields.description.slice(0, 60);
+    if (fields.amount !== null && fields.amount > 0) this.monto = fields.amount;
+    if (fields.categoryId && this.categorias.some((categoria) => categoria.id === fields.categoryId)) {
+      this.categoriaId = fields.categoryId;
     }
   }
 
-  async detenerDictado(): Promise<void> {
-    if (Capacitor.isNativePlatform()) {
-      await SpeechRecognition.stop().catch(() => undefined);
-    } else {
-      this.reconocimientoVoz?.stop();
-    }
-    this.grabandoVoz = false;
-  }
-
-  private async escucharGastoNativo(): Promise<void> {
-    this.grabandoVoz = true;
-    try {
-      const permisos = await SpeechRecognition.requestPermissions();
-      if (permisos.speechRecognition !== 'granted') {
-        throw new Error('Activa el permiso del micrófono para dictar este movimiento.');
-      }
-      const { available } = await SpeechRecognition.available();
-      if (!available) throw new Error('El reconocimiento de voz no está disponible en este dispositivo.');
-
-      const idioma = 'es-ES';
-      const { available: disponibleSinConexion } =
-        await SpeechRecognition.isOnDeviceRecognitionAvailable({ language: idioma });
-      this.vozProcesaEnServicio = !disponibleSinConexion;
-      const resultado = await SpeechRecognition.start({
-        language: idioma,
-        maxResults: 1,
-        partialResults: false,
-        popup: false,
-        useOnDeviceRecognition: disponibleSinConexion,
-      });
-      const transcripcion = resultado.matches?.[0]?.trim();
-      if (transcripcion) await this.aplicarDictado(transcripcion);
-      else await this.error('No se entendió el audio. Inténtalo de nuevo o escribe el movimiento.');
-    } catch (error: any) {
-      const mensaje = error?.message ?? '';
-      await this.error(mensaje.includes('permiso') || mensaje.includes('disponible')
-        ? mensaje
-        : 'No se pudo reconocer la voz. Revisa los permisos y vuelve a intentarlo.');
-    } finally {
-      this.grabandoVoz = false;
-    }
-  }
-
-  private async aplicarDictado(transcripcion: string): Promise<void> {
-    this.textoReconocido = transcripcion;
-    this.aplicarDictadoLocal(transcripcion);
-    await this.mensaje(
-      'Dictado reconocido. Revisa el monto, la categoría y la descripción antes de guardar.',
-      'success',
-    );
-  }
-
-  private aplicarDictadoLocal(transcripcion: string): void {
+  aplicarDictadoLocal(transcripcion: string): void {
     const normalizada = this.normalizar(transcripcion);
     const importe = this.extraerMonto(normalizada);
     if (importe !== null) this.monto = importe;
@@ -238,20 +124,12 @@ export class NuevoGastoModal implements OnInit {
     this.descripcion = (descripcionLimpia || transcripcion).slice(0, 60);
 
     const coincidencia = this.buscarCategoria(normalizada);
-    this.categoriaDetectadaPorVoz = !!coincidencia;
     if (coincidencia) this.categoriaId = coincidencia.id;
     else {
       const otros = this.categorias.find((c) => this.normalizar(c.nombre) === 'otros');
       if (otros) this.categoriaId = otros.id;
     }
 
-  }
-
-  private async mensaje(msg: string, color: 'success' | 'warning'): Promise<void> {
-    const toast = await this.toastCtrl.create({
-      message: msg, duration: 3000, color, position: 'top',
-    });
-    await toast.present();
   }
 
   private buscarCategoria(texto: string): { id: string } | null {

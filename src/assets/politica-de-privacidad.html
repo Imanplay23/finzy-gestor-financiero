@@ -145,7 +145,7 @@
           <h3>Registros financieros y preferencias</h3>
           <p>La información que añades puede incluir cuentas y saldos, categorías, períodos, presupuestos y límites, ingresos, gastos, traspasos, metas de ahorro y pasivos. También se guardan preferencias necesarias para la app, como divisa y tema. Finzy no solicita credenciales bancarias ni accede a tus cuentas bancarias.</p>
           <h3>Información de voz</h3>
-          <p>Si usas el dictado, el micrófono captura audio para convertirlo en texto. Finzy utiliza la transcripción para ayudarte a completar los campos del registro. La app no guarda una grabación de audio como historial.</p>
+          <p>Si usas el dictado, el micrófono captura audio para convertirlo en texto. En los formularios de gastos, ingresos, metas y pasivos, Finzy puede enviar la grabación y el contexto mínimo del formulario a OpenAI para transcribirla e identificar los campos. Si esa función no está disponible, se usa el reconocimiento del dispositivo o navegador. Finzy no guarda una grabación de audio como historial.</p>
           <h3>Datos técnicos de servicios</h3>
           <p>Los proveedores de autenticación, base de datos, reconocimiento de voz y tipos de cambio pueden recibir información técnica necesaria para prestar sus servicios, como solicitudes de red, dirección IP, idioma o datos del dispositivo, según la configuración de tu equipo y las políticas de esos proveedores.</p>
         </section>
@@ -163,6 +163,7 @@
             <li><strong>Google Firebase Authentication:</strong> mantiene la sesión de Google o invitado y procesa los identificadores de cuenta.</li>
             <li><strong>Google Cloud Firestore:</strong> almacena y sincroniza los datos de perfil y los registros financieros cuando usas una cuenta autenticada.</li>
             <li><strong>Servicio de reconocimiento de voz del dispositivo o navegador:</strong> procesa el audio solicitado para devolver una transcripción; el procesamiento puede ocurrir en el dispositivo o mediante el proveedor de voz disponible.</li>
+            <li><strong>OpenAI:</strong> cuando está disponible el dictado asistido, recibe la grabación y la transcripción junto con el tipo de formulario y las categorías permitidas para devolver los campos reconocidos. Finzy no envía tus registros financieros existentes ni guarda la grabación como historial.</li>
             <li><strong>ExchangeRate-API:</strong> proporciona tasas para conversión. Finzy envía los códigos de las divisas solicitadas, no tus movimientos ni saldos. El proveedor puede recibir datos técnicos de la solicitud. Consulta su <a href="https://www.exchangerate-api.com/terms" target="_blank" rel="noopener noreferrer">política y términos</a>.</li>
           </ul>
           <p>Google procesa información de acuerdo con sus condiciones y políticas de privacidad. Puedes consultar la <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">información de privacidad de Firebase</a> y la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">política de privacidad de Google</a>. No autorizamos a estos servicios a usar los registros financieros para fines publicitarios de Finzy.</p>
@@ -171,8 +172,8 @@
 
         <section class="section" id="voz">
           <h2>5. Dictado por voz</h2>
-          <p>El dictado es opcional y solo se inicia cuando tocas el control de micrófono. Android, el navegador o el proveedor de voz habilitado puede procesar el audio para generar texto. La disponibilidad del reconocimiento en el dispositivo depende del modelo, el sistema operativo y el idioma; si no está disponible, el reconocimiento puede requerir conexión y procesamiento por el servicio de voz correspondiente.</p>
-          <p>Finzy usa el texto devuelto para completar campos y asignar una categoría cuando puede reconocerla. Revisa los datos antes de guardar. Puedes denegar el permiso del micrófono o dejar de usar el dictado sin perder acceso al resto de la app.</p>
+          <p>El dictado es opcional y solo se inicia cuando tocas el control de micrófono. En los formularios de gastos, ingresos, metas y pasivos, Finzy intenta grabar hasta 12 segundos y enviar el audio a una función de Finzy, que lo envía a OpenAI para transcripción e interpretación. Requiere conexión a internet. Si la grabación o el servicio de IA no está disponible, Finzy intenta usar el reconocimiento del dispositivo o navegador.</p>
+          <p>OpenAI recibe el audio y, para interpretar los campos, el texto transcrito, el tipo de formulario, la fecha local y la lista de categorías disponibles cuando corresponde. La clave de OpenAI se mantiene en el servidor de Finzy. Finzy no guarda el audio como historial. Revisa descripción, monto, categoría y fecha antes de guardar; el dictado nunca registra un movimiento automáticamente. Puedes denegar el permiso del micrófono o dejar de usar el dictado sin perder acceso al resto de la app.</p>
         </section>
 
         <section class="section" id="almacenamiento">
